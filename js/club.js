@@ -89,7 +89,7 @@ function vTransfers() {
   return band("TRANSFERS", "移籍情報", true) + `<div class="wrap narrow">
     ${T.length ? `<div class="tiles" style="margin-bottom:8px"><div class="tile"><span>獲得（${ins.length}人）</span><b>${money(spend) || "-"}</b></div>
       <div class="tile"><span>放出（${outs.length}人）</span><b>${money(income) || "-"}</b></div>
-      <div class="tile"><span>収支</span><b>${spend || income ? (income - spend >= 0 ? "+" : "") + money(income - spend) : "-"}</b></div></div>` : ""}
+      <div class="tile"><span>収支</span><b>${spend || income ? (income - spend >= 0 ? "+" : "") + money(income - spend) : money(0)}</b></div></div>` : ""}
     ${ins.length ? sec("IN", "加入") + `<div class="tblock">${ins.map(trRow).join("")}</div>` : ""}
     ${outs.length ? sec("OUT", "退団") + `<div class="tblock">${outs.map(trRow).join("")}</div>` : ""}
     ${etc.length ? sec("OTHERS", "その他") + `<div class="tblock">${etc.map(trRow).join("")}</div>` : ""}
