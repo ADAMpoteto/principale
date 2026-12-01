@@ -61,7 +61,6 @@ a.pcard{color:inherit;text-decoration:none}
 .nx-crest .logo{width:100%;height:100%;font-size:10cqw}
 .ps-c h3{margin:0;padding:12px 14px;font-size:14px;border-bottom:2px solid var(--navy);display:flex;align-items:baseline;gap:4px}
 .inj-ab a{display:flex;align-items:center;gap:12px;background:var(--white);border:1px solid var(--line);border-left:3px solid #c8102e;padding:10px 14px;color:inherit}
-.rn-c .logo{width:20cqw;height:20cqw;object-fit:contain}
 /* 写真がない選手は背番号 */
 .face.num.ph{font-family:var(--en);font-weight:800}
 .h2s-g a{color:inherit}
