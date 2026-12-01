@@ -81,9 +81,9 @@ function vPlayer(name) {
       ${bySeason.map(({ se, x }) => `<tr><td class="l" style="padding-left:16px">${esc(se)}</td><td>${x.apps}</td><td>${x.g}</td><td>${x.a}</td><td>${rt(x.rating)}</td><td>${x.mom}</td></tr>`).join("")}
       ${all && bySeason.length > 1 ? `<tr class="me"><td class="l" style="padding-left:16px">通算</td><td>${all.apps}</td><td>${all.g}</td><td>${all.a}</td><td>${rt(all.rating)}</td><td>${all.mom}</td></tr>` : ""}</tbody></table></div>` : ""}
     ${(() => { const LL = D.loans.filter(x => same(x.name, name)); if (!LL.length) return "";
-      return sec("LOAN", "期限付き移籍先での成績") + `<div class="tw"><table class="t lt"><thead><tr><th class="l" style="padding-left:16px">シーズン</th><th class="l">クラブ</th><th>出場</th><th>得点</th><th>アシスト</th><th class="mh">平均評価</th><th class="mh">更新日</th></tr></thead><tbody>
+      return sec("LOAN", "期限付き移籍先での成績") + `<div class="tw"><table class="t lt"><thead><tr><th class="l" style="padding-left:16px">シーズン</th><th class="l">クラブ</th><th>出場</th><th>得点</th><th>アシスト</th><th class="t-mh">平均評価</th><th class="t-mh">更新日</th></tr></thead><tbody>
         ${LL.map(x => `<tr><td class="l" style="padding-left:16px">${esc(x.season)}</td><td class="club l"><div>${logo(x.club, "sm")}<span>${esc(x.club)}${leagueOf(x.club) ? `<small style="display:block;color:var(--tx3);font-weight:500;font-size:11px">${esc(leagueOf(x.club))}</small>` : ""}</span></div></td>
-          <td>${x.apps ?? ""}</td><td>${x.g ?? ""}</td><td>${x.a ?? ""}</td><td class="mh">${rt(x.rating)}</td><td class="mh">${dotY(x.date)}</td></tr>`).join("")}</tbody></table></div>`; })()}
+          <td>${x.apps ?? ""}</td><td>${x.g ?? ""}</td><td>${x.a ?? ""}</td><td class="t-mh">${rt(x.rating)}</td><td class="t-mh">${dotY(x.date)}</td></tr>`).join("")}</tbody></table></div>`; })()}
     ${tr.length ? sec("TRANSFER", "移籍歴") + `<div class="tblock">${tr.map(trRow).join("")}</div>` : ""}
     <p class="back"><a class="btn" href="#/squad">PLAYERS</a></p></div>`;
 }

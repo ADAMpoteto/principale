@@ -101,8 +101,8 @@ function allTime(all, big) {
   const L = D.played;
   if (!all.n) return sec("ALL-TIME", "通算成績") + `<div class="panel">${empty("まだ試合がありません。")}</div>`;
   const pc = (a, b) => b ? fmtN(a / b * 100, 1) : "-", av = (a, b) => b ? fmtN(a / b, 2) : "-";
-  const head = `<thead><tr><th class="l" style="padding-left:16px"></th><th>試合</th><th>勝</th><th>分</th><th>敗</th><th class="mh">得点</th><th class="mh">失点</th><th>得失差</th><th>勝率</th></tr></thead>`;
-  const row = (lab, r) => `<tr><td class="l" style="padding-left:16px">${lab}</td><td>${r.n}</td><td>${r.w}</td><td>${r.d}</td><td>${r.l}</td><td class="mh">${r.gf}</td><td class="mh">${r.ga}</td><td>${r.gf - r.ga > 0 ? "+" : ""}${r.gf - r.ga}</td><td>${pc(r.w, r.n)}%</td></tr>`;
+  const head = `<thead><tr><th class="l" style="padding-left:16px"></th><th>試合</th><th>勝</th><th>分</th><th>敗</th><th class="t-mh">得点</th><th class="t-mh">失点</th><th>得失差</th><th>勝率</th></tr></thead>`;
+  const row = (lab, r) => `<tr><td class="l" style="padding-left:16px">${lab}</td><td>${r.n}</td><td>${r.w}</td><td>${r.d}</td><td>${r.l}</td><td class="t-mh">${r.gf}</td><td class="t-mh">${r.ga}</td><td>${r.gf - r.ga > 0 ? "+" : ""}${r.gf - r.ga}</td><td>${pc(r.w, r.n)}%</td></tr>`;
   const tbl = rows => `<div class="tw"><table class="t at">${head}<tbody>${rows.join("")}</tbody></table></div>`;
   const H = L.filter(m => m.ha === "H"), A = L.filter(m => m.ha === "A"), N0 = L.filter(m => m.ha !== "H" && m.ha !== "A");
   const comps = [...new Set(L.map(m => m.comp))].map(c => [c, L.filter(m => m.comp === c)]).sort((a, b) => b[1].length - a[1].length);

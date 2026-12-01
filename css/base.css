@@ -410,7 +410,7 @@ a.ps-r:hover b{color:var(--blue)}
 .nw{white-space:nowrap}
 .m-only,.rk-card .all.m-only,.ps-more.m-only{display:none}
 @media (max-width:600px){
-  .t .mh{display:none}
+  .t .t-mh{display:none}
   .t .fn{display:none}
   .t .sn{display:inline}
   .tiles>.tile:last-child:nth-child(odd){grid-column:1/-1}
