@@ -22,7 +22,7 @@
 .tb-head small{font-family:var(--en);font-size:13px;font-weight:700;color:var(--tx3);letter-spacing:.06em}
 @media (max-width:600px){.tb-head .tb-cl{width:44px;height:44px}.tb-head b{font-size:18px}}
 /* 順位表：スマホのショート／フル切り替え */
-.tb-tog{display:none}
+.tb-head .tb-tog{display:none}
 @media (max-width:600px){.tb-head .tb-tog{display:grid;flex-direction:row;gap:0}}
 /* 順位表：フルは直近5試合も出し、横スクロール可 */
 @media (max-width:600px){
