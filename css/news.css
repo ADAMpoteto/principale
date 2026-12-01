@@ -175,14 +175,6 @@
 .tw-ft{position:absolute;left:0;right:0;top:104cqw;text-align:center;font-family:var(--en);font-weight:800;font-size:5.6cqw;letter-spacing:.12em;color:rgba(243,215,122,.75);z-index:3}
 .nt-x.is-inj .nx-tag{background:#c8102e;color:#fff}
 /* クラブ名変更のサムネイル */
-.nt-rn{background:radial-gradient(90% 120% at 50% 40%,#1f4a6e 0%,#0f2236 60%,#09141f 100%);justify-content:center;gap:6cqw}
-.rn-c{position:relative;display:flex;flex-direction:column;align-items:center;gap:1.6cqw;width:24cqw}
-.rn-c .logo.ph{font-size:5cqw}
-.rn-c span{font-family:var(--en);font-weight:800;font-size:2.6cqw;color:#fff;letter-spacing:.04em;text-transform:uppercase;text-align:center}
-.rn-c:first-child{opacity:.62;filter:grayscale(.5)}
-.rn-ar{position:relative;width:8cqw;height:1cqw;background:var(--blue,#2e95d6)}
-.rn-ar::after{content:"";position:absolute;right:-1cqw;top:50%;width:3cqw;height:3cqw;border-top:1cqw solid var(--blue,#2e95d6);border-right:1cqw solid var(--blue,#2e95d6);transform:translateY(-50%) rotate(45deg)}
-.rn-h{position:absolute;left:0;right:0;bottom:5cqw;text-align:center;font-family:var(--en);font-style:italic;font-weight:800;font-size:3.4cqw;letter-spacing:.3em;color:rgba(255,255,255,.85)}
 /* ニュースのカテゴリー（細分化） */
 .cat.c-RESULT{background:var(--navy);color:#fff;border-color:var(--navy)}
 .cat.c-PREVIEW{border-color:var(--navy);color:var(--navy);background:#fff}
@@ -229,9 +221,6 @@
 .ac-gray{--ac:#c3ccd5}
 /* 既存デザイン用の補足行 */
 .nx-vs{display:flex;align-items:center;gap:1.2cqw;margin-top:2.4cqw;font-size:2.6cqw;font-weight:700;color:rgba(255,255,255,.85);position:static}
-/* クラブ名変更：旧エンブレムは薄くしない */
-.rn-c:first-child{opacity:1;filter:none}
-.rn-c:first-child span{color:rgba(255,255,255,.7)}
 /* カテゴリー：チーム記録・個人記録は金枠、レンタルは移籍と同じ */
 .cat.c-RECORD,.news .cat.c-RECORD,.cat.c-TEAMREC,.news .cat.c-TEAMREC{border-color:#b8860b;background:#fff;color:#b8860b}
 .cat.c-LOAN,.news .cat.c-LOAN{border-color:var(--blue);background:#fff;color:var(--blue)}
@@ -264,3 +253,6 @@
 .nrel .mlist .mrow:last-child{border-bottom:0}
 .nrel .mrow{grid-template-columns:58px minmax(0,1fr) auto;gap:10px}
 .nrel .prow:has(.ph) .no{visibility:hidden}
+/* クラブ名変更：試合カードと同じ並び（旧エンブレム → 新エンブレム） */
+.nt-rn2 .rn-s{font-size:8.5cqw}
+.nm-top .rn-k{font-family:var(--en);font-style:italic;font-weight:800;font-size:3cqw;letter-spacing:.2em;color:var(--sky)}

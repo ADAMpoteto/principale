@@ -237,7 +237,10 @@ function newsThumb(n) {
       <div class="nm-t">${logo(h.home, "")}<b>${esc(shortOf(h.home))}</b></div>
       <div class="nm-c"><div class="nm-s">${res ? scoreTxt(n.m) : "VS"}</div><small>${res ? "FULL TIME" : dotY(n.m.date)}</small></div>
       <div class="nm-t">${logo(h.away, "")}<b>${esc(shortOf(h.away))}</b></div></div>`; }
-  if (n.rename) return `<div class="nt nt-rn"><div class="rn-c">${logo(oldName(), "")}<span>${esc(oldName())}</span></div><i class="rn-ar"></i><div class="rn-c">${logo(clubName(), "")}<span>${esc(clubName())}</span></div><b class="rn-h">NEW ERA</b></div>`;
+  if (n.rename) return `<div class="nt nt-m2 nt-rn2"><div class="nm-top"><span class="rn-k">CLUB NAME CHANGE</span></div>
+      <div class="nm-t">${logo(oldName(), "")}<b>${esc(oldName())}</b></div>
+      <div class="nm-c"><div class="nm-s rn-s">NEW ERA</div><small>${dotY(n.d)}</small></div>
+      <div class="nm-t">${logo(clubName(), "")}<b>${esc(clubName())}</b></div></div>`;
   if (n.title) return V({ ac: "gold", kick: n.title, head: "CHAMPIONS", crest: true });
   return `<div class="nt nt-c2">${ICON.cup}<div class="nt-w">NEWS</div></div>`;
 }
