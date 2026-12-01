@@ -63,7 +63,9 @@ const flag = nat => (!nat || /日本|japan/i.test(nat)) ? `<svg class="flag" vie
 const isYouth = p => /ユース/.test(p.origin || "") || D.trans.some(t => same(t.name, p.name) && t.kind === "ユース昇格");
 function onLoan(p) {
   if (/レンタル中/.test(p.status || "")) return true;
-  const T = D.trans.filter(t => same(t.name, p.name) && /レンタル移籍|レンタル復帰/.test(t.kind)).sort((x, y) => (x.date || 0) - (y.date || 0));
+  /* 開始日があれば、その日が来るまではまだチームにいる扱い */
+  const ed = t => t.start || t.date, now = gameToday();
+  const T = D.trans.filter(t => same(t.name, p.name) && /レンタル移籍|レンタル復帰/.test(t.kind) && !(ed(t) && ed(t) > now)).sort((x, y) => (ed(x) || 0) - (ed(y) || 0));
   return !!T.length && T[T.length - 1].kind === "レンタル移籍";
 }
 function loanClub(name) {

@@ -153,7 +153,7 @@ async function loadAll() {
       ovr: num(F(o, m + "月総合")), pot: num(F(o, m + "月ポテ")), value: num(F(o, m + "月価値")) }));
   });
   D.growth = D.growth.filter(g => g.ovr != null || g.pot != null || g.value != null).sort((a, b) => (a.date || 0) - (b.date || 0));
-  D.trans = got.tr.map((o, i) => ({ i, season: F(o, "シーズン"), date: pDate(F(o, "日付")), kind: F(o, "区分") || "加入", name: F(o, "名前"), pos: F(o, "ポジション").toUpperCase(),
+  D.trans = got.tr.map((o, i) => ({ i, season: F(o, "シーズン"), date: pDate(F(o, "日付")), start: pDate(F(o, "開始日")) || null, kind: F(o, "区分") || "加入", name: F(o, "名前"), pos: F(o, "ポジション").toUpperCase(),
     age: num(F(o, "年齢")), club: F(o, "相手クラブ"), fee: num(F(o, "移籍金")), years: parseInt(half(F(o, "契約年数")), 10) || null, memo: F(o, "メモ") })).filter(t => t.name);
   D.table = [];
   /* 他クラブの試合が入っている大会は、自分の試合と合わせて順位表を自動で計算する（順位表シートより優先） */
