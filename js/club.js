@@ -79,7 +79,7 @@ function trRow(t) {
   const cl = t.club ? t.club + (leagueOf(t.club) ? `（${leagueOf(t.club)}）` : "") : "";
   const from = cls === "in" ? (cl ? `前所属：${cl}` : "") : cls === "out" ? (cl ? `${t.kind === "レンタル移籍" ? "期限付き移籍先" : "移籍先"}：${cl}` : "") : cl;
   return `<div class="trow"><a class="who" href="#/player/${pslug(t.name)}">${face(t.name)}<div><b><span class="kind ${cls}">${esc(KIND_TXT[t.kind] || t.kind)}</span>${esc(t.name)}</b>
-    <small>${[t.pos, trAge(t) != null ? trAge(t) + "歳" : "", from, t.memo].filter(Boolean).map(esc).join("　")}</small></div></a>
+    <small>${[t.pos, trAge(t) != null ? trAge(t) + "歳" : "", from, t.start ? md(t.start) + "から" : "", t.memo].filter(Boolean).map(esc).join("　")}</small></div></a>
     <div class="fee">${t.fee != null ? money(t.fee) : ""}<small>${dotY(t.date)}</small></div></div>`;
 }
 function vTransfers() {

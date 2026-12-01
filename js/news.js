@@ -282,10 +282,9 @@ function newsBody(n) {
     if (t.kind === "ユース昇格") return P(`${esc(t.name)}選手がアカデミーからトップチームに昇格します！${n.yno ? `\nアカデミーから${n.yno}人目のトップ昇格です。` : ""}`) + (t.memo ? P(esc(t.memo)) : "") + newsProfile(t, pr) + rel(null, [t.name]);
     const tx = { 退団: cl ? `${cl}へ完全移籍することが決まりました。` : "退団することになりました。", レンタル移籍: `${cl || "他クラブ"}へ期限付き移籍することが決まりました。`,
       レンタル復帰: "期限付き移籍先から復帰します。", 加入: "加入することが決まりました。", レンタル加入: "期限付き移籍で加入することが決まりました。" }[t.kind] || `${esc(t.kind)}のお知らせです。`;
-    const kindJ = { 退団: t.club ? "完全移籍" : "退団", レンタル移籍: "期限付き移籍", レンタル復帰: "期限付き移籍から復帰", 加入: "完全移籍で加入", レンタル加入: "期限付き移籍で加入" }[t.kind] || esc(t.kind);
     const out = /^(退団|レンタル移籍)$/.test(t.kind), inn = /^(加入|レンタル加入)$/.test(t.kind);
     return P(`${esc(t.name)}選手が${tx}`)
-      + T([["種別", kindJ], [out ? "移籍先" : "前所属", t.club && (out || inn) ? cl : ""], ["契約期間", t.years ? `${t.years}年` : ""], ["移籍金", t.fee != null ? money(t.fee) : ""], ["メモ", esc(t.memo || "")]])
+      + T([[out ? "移籍先" : "前所属", t.club && (out || inn) ? cl : ""], ["開始日", t.start ? dJ(t.start) : ""], ["契約期間", t.years ? `${t.years}年` : ""], ["移籍金", t.fee != null ? money(t.fee) : ""], ["メモ", esc(t.memo || "")]])
       + newsProfile(t, pr) + rel(null, [t.name]); }
   return P(`${esc(n.season)}シーズン、${esc(n.title)}で優勝しました！\n応援ありがとうございました。`) + `<p class="nbtn"><a class="btn" href="#/club">CLUB</a></p>`;
 }
