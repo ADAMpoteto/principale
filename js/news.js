@@ -283,22 +283,23 @@ function newsBody(n) {
   if (n.tr) { const t = n.tr, pr = prof(t.name) || {}, cl = t.club ? esc(t.club) + (leagueOf(t.club) ? `（${esc(leagueOf(t.club))}）` : "") : "";
     if (t.kind === "契約延長") return P(`${esc(t.name)}選手が契約を${t.years ? `${t.years}年` : ""}更新しました！`) + (t.memo ? P(esc(t.memo)) : "") + newsProfile(t, pr) + rel(null, [t.name]);
     if (t.kind === "ユース昇格") return P(`${esc(t.name)}選手がアカデミーからトップチームに昇格します！${n.yno ? `\nアカデミーから${n.yno}人目のトップ昇格です。` : ""}`) + (t.memo ? P(esc(t.memo)) : "") + newsProfile(t, pr) + rel(null, [t.name]);
-    const tx = { 退団: cl ? `${cl}へ完全移籍することが決まりました。` : "退団することになりました。", レンタル移籍: `${cl || "他クラブ"}へ期限付き移籍することが決まりました。`,
-      レンタル復帰: "期限付き移籍先から復帰します。", 加入: "加入することが決まりました。", レンタル加入: "期限付き移籍で加入することが決まりました。" }[t.kind] || `${esc(t.kind)}のお知らせです。`;
-    const out = /^(退団|レンタル移籍)$/.test(t.kind), inn = /^(加入|レンタル加入)$/.test(t.kind);
-    const loan = /^レンタル(移籍|加入)$/.test(t.kind);
-    return P(`${esc(t.name)}選手が${tx}`)
-      + T([[out ? "移籍先" : "前所属", t.club && (out || inn) ? cl : ""], ["開始日", t.start && !(loan && t.months) ? dJ(t.start) : ""], ["契約期間", trTerm(t, loan)], ["移籍金", t.fee != null ? money(t.fee) : ""], ["メモ", esc(t.memo || "")]])
+    /* 移籍・加入・復帰：Jクラブのリリース文の形。表は出さない */
+    const pos = t.pos || pr.pos || "", g = pos ? POSCAT(pos) : "", ag = trAge(t), who = `${g === "他" ? "" : g}${esc(t.name)}選手${ag != null ? `（${ag}）` : ""}`;
+    const loan = /^レンタル(移籍|加入)$/.test(t.kind), cn = esc(t.club || "");
+    const L = [];
+    if (t.kind === "レンタル移籍") L.push(`このたび、${who}が${cl ? cl + "へ" : ""}期限付き移籍することに決まりましたので、お知らせいたします。`);
+    else if (t.kind === "レンタル加入") L.push(`このたび、${cl ? cl + "より" : ""}${who}が期限付き移籍にて加入することに決まりましたので、お知らせいたします。`);
+    else if (t.kind === "退団") L.push(cl ? `このたび、${who}が${cl}へ完全移籍することに決まりましたので、お知らせいたします。` : `このたび、${who}が退団することになりましたので、お知らせいたします。`);
+    else if (t.kind === "加入") L.push(`このたび、${cl ? cl + "より" : ""}${who}が${cl ? "完全移籍にて" : ""}加入することに決まりましたので、お知らせいたします。`);
+    else if (t.kind === "レンタル復帰") L.push(`このたび、${cl ? cl + "へ" : ""}期限付き移籍していた${who}が復帰することになりましたので、お知らせいたします。`);
+    else L.push(`${who}の${esc(t.kind)}についてお知らせいたします。`);
+    if (loan && t.months) { const s0 = t.start || t.date, e0 = new Date(s0.getFullYear(), s0.getMonth() + t.months, s0.getDate() - 1), f = d => `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日`;
+      L.push(`期限付き移籍期間は、${f(s0)}〜${f(e0)}となります。`); }
+    if (loan && cn) L.push(`なお、契約により期間中、${t.kind === "レンタル移籍" ? esc(clubName()) : cn}と対戦する全ての公式戦に出場することができません。`);
+    if (t.memo) L.push(esc(t.memo));
+    return P(L.join("\n"))
       + newsProfile(t, pr) + rel(null, [t.name]); }
   return P(`${esc(n.season)}シーズン、${esc(n.title)}で優勝しました！\n応援ありがとうございました。`) + `<p class="nbtn"><a class="btn" href="#/club">CLUB</a></p>`;
-}
-/* 契約期間：「2年」「6ヵ月」。レンタルは開始日（なければ日付）からの期間も付ける */
-function trTerm(t, loan) {
-  const n = t.months; if (!n) return "";
-  const txt = n % 12 ? `${n}ヵ月` : `${n / 12}年`, s = t.start || t.date;
-  if (!loan || !s) return txt;
-  const e = new Date(s.getFullYear(), s.getMonth() + n, s.getDate() - 1), f = d => `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}`;
-  return `${txt}（${f(s)}～${f(e)}）`;
 }
 /* 記事の下の選手プロフィール（Jクラブの発表文の形） */
 function newsProfile(t, pr) {
