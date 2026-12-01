@@ -283,10 +283,19 @@ function newsBody(n) {
     const tx = { 退団: cl ? `${cl}へ完全移籍することが決まりました。` : "退団することになりました。", レンタル移籍: `${cl || "他クラブ"}へ期限付き移籍することが決まりました。`,
       レンタル復帰: "期限付き移籍先から復帰します。", 加入: "加入することが決まりました。", レンタル加入: "期限付き移籍で加入することが決まりました。" }[t.kind] || `${esc(t.kind)}のお知らせです。`;
     const out = /^(退団|レンタル移籍)$/.test(t.kind), inn = /^(加入|レンタル加入)$/.test(t.kind);
+    const loan = /^レンタル(移籍|加入)$/.test(t.kind);
     return P(`${esc(t.name)}選手が${tx}`)
-      + T([[out ? "移籍先" : "前所属", t.club && (out || inn) ? cl : ""], ["開始日", t.start ? dJ(t.start) : ""], ["契約期間", t.years ? `${t.years}年` : ""], ["移籍金", t.fee != null ? money(t.fee) : ""], ["メモ", esc(t.memo || "")]])
+      + T([[out ? "移籍先" : "前所属", t.club && (out || inn) ? cl : ""], ["開始日", t.start && !(loan && t.months) ? dJ(t.start) : ""], ["契約期間", trTerm(t, loan)], ["移籍金", t.fee != null ? money(t.fee) : ""], ["メモ", esc(t.memo || "")]])
       + newsProfile(t, pr) + rel(null, [t.name]); }
   return P(`${esc(n.season)}シーズン、${esc(n.title)}で優勝しました！\n応援ありがとうございました。`) + `<p class="nbtn"><a class="btn" href="#/club">CLUB</a></p>`;
+}
+/* 契約期間：「2年」「6ヵ月」。レンタルは開始日（なければ日付）からの期間も付ける */
+function trTerm(t, loan) {
+  const n = t.months; if (!n) return "";
+  const txt = n % 12 ? `${n}ヵ月` : `${n / 12}年`, s = t.start || t.date;
+  if (!loan || !s) return txt;
+  const e = new Date(s.getFullYear(), s.getMonth() + n, s.getDate() - 1), f = d => `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}`;
+  return `${txt}（${f(s)}～${f(e)}）`;
 }
 /* 記事の下の選手プロフィール（Jクラブの発表文の形） */
 function newsProfile(t, pr) {

@@ -62,10 +62,12 @@ const isJP = p => !p.nat || /日本|japan/i.test(p.nat);
 const flag = nat => (!nat || /日本|japan/i.test(nat)) ? `<svg class="flag" viewBox="0 0 30 20" aria-label="日本"><rect width="30" height="20" fill="#fff"/><circle cx="15" cy="10" r="6" fill="#bc002d"/></svg>` : "";
 const isYouth = p => /ユース/.test(p.origin || "") || D.trans.some(t => same(t.name, p.name) && t.kind === "ユース昇格");
 function onLoan(p) {
-  if (/レンタル中/.test(p.status || "")) return true;
-  /* 開始日があれば、その日が来るまではまだチームにいる扱い */
+  /* 開始日があれば、その日が来るまではまだチームにいる扱い（在籍が「レンタル中」でも） */
   const ed = t => t.start || t.date, now = gameToday();
-  const T = D.trans.filter(t => same(t.name, p.name) && /レンタル移籍|レンタル復帰/.test(t.kind) && !(ed(t) && ed(t) > now)).sort((x, y) => (ed(x) || 0) - (ed(y) || 0));
+  const A = D.trans.filter(t => same(t.name, p.name) && /レンタル移籍|レンタル復帰/.test(t.kind)).sort((x, y) => (ed(x) || 0) - (ed(y) || 0));
+  const T = A.filter(t => !(ed(t) && ed(t) > now));
+  if (A.length > T.length && (!T.length || T[T.length - 1].kind !== "レンタル移籍")) return false;
+  if (/レンタル中/.test(p.status || "")) return true;
   return !!T.length && T[T.length - 1].kind === "レンタル移籍";
 }
 function loanClub(name) {
