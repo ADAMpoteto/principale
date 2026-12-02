@@ -2,12 +2,12 @@
 
 /* ---------- ニュース（試合・移籍から自動で作る） ---------- */
 const MON_EN = ["JANUARY", "FEBRUARY", "MARCH", "APRIL", "MAY", "JUNE", "JULY", "AUGUST", "SEPTEMBER", "OCTOBER", "NOVEMBER", "DECEMBER"];
-const NCAT = { CLUB: "チーム", CONTRACT: "契約更新", LOAN: "レンタル", TRANSFER: "移籍", PREVIEW: "試合情報", RESULT: "試合結果", ACADEMY: "トップ昇格", FIRST: "ユース記録", TEAMREC: "チーム記録", RECORD: "個人記録", AWARD: "個人賞", MEDICAL: "メディカル" };
+const NCAT = { CLUB: "チーム", CONTRACT: "契約更新", LOAN: "レンタル", TRANSFER: "移籍", PREVIEW: "試合情報", RESULT: "試合結果", ACADEMY: "トップ昇格", TEAMREC: "チーム記録", FIRST: "個人初記録", RECORD: "個人通算記録", AWARD: "個人賞", MEDICAL: "メディカル" };
 /* 表示用のカテゴリー（n.cat は並び順などの判定用にそのまま使う） */
 const ncat = n => n.cat === "MATCH" ? (n.kind === "result" ? "RESULT" : "PREVIEW")
   : n.cat === "TRANSFER" ? (n.tr && n.tr.kind === "契約延長" ? "CONTRACT" : n.tr && n.tr.kind === "ユース昇格" ? "ACADEMY" : n.tr && /レンタル/.test(n.tr.kind) ? "LOAN" : "TRANSFER")
-  : n.cat === "RECORD" ? (n.ms && n.ms.firsts ? (isYouth(prof(n.ms.who) || { name: n.ms.who }) ? "FIRST" : "RECORD")
-    : n.ms && /^(MOM|TOTW|MONTHLY MVP|AWARD)$/.test(n.ms.en || "") ? "AWARD"
+  : n.cat === "RECORD" ? (n.ms && n.ms.en === "YEARS OLD" ? "FIRST" : n.ms && n.ms.firsts ? (isYouth(prof(n.ms.who) || { name: n.ms.who }) ? "FIRST" : "RECORD")
+    : n.ms && /^(TOTW|MONTHLY MVP|AWARD)$/.test(n.ms.en || "") ? "AWARD"
     : n.ms && n.ms.club ? (/^(CHAMPIONS|PROMOTED|RELEGATED|SEASON REVIEW)$/.test(n.ms.en || "") ? "CLUB" : "TEAMREC") : "RECORD")
   : n.inj ? "MEDICAL" : "CLUB";
 const catTag = n => `<span class="cat c-${ncat(n)}">${NCAT[ncat(n)]}</span>`;
@@ -132,13 +132,14 @@ function ageTxt(birth, d) {
   return { y, days: Math.round((d - b) / 864e5), ms: d - birth };
 }
 function milestones2() {
-  const N = [], mom = {}, rec = { win: 0, unb: 0 }, yng = { debut: null, goal: null }, seen = new Set();
+  const N = [], mom = {}, ht = {}, rec = { win: 0, unb: 0 }, yng = { debut: null, goal: null }, seen = new Set();
   let win = 0, unb = 0;
   const push = (m, id, t, ms) => N.push({ id, d: m.date, cat: "RECORD", m0: m, ms, t });
   D.played.forEach((m, mi) => {
-    /* ハットトリック */
-    m.scorers.filter(x => x.n >= 3 && !/オウン/.test(x.name)).forEach(x => push(m, `r-ht-${m.id}-${nameKey(x.name)}`, `${x.name}選手 ${x.n === 3 ? "ハットトリック達成" : `1試合${x.n}ゴール`}`,
-      { who: x.name, big: x.n, en: x.n === 3 ? "HAT-TRICK" : "GOALS", txt: `${x.name}選手が${x.n === 3 ? "ハットトリック" : `1試合${x.n}ゴール`}を達成しました。` }));
+    /* 通算ハットトリック回数（1試合ごとの記事は出さない）。3回目・5回目・10回目、以降5回ごと */
+    m.scorers.filter(x => x.n >= 3 && !/オウン/.test(x.name)).forEach(x => { const k = nameKey(x.name), c = (ht[k] = (ht[k] || 0) + 1);
+      if (c === 3 || c === 5 || (c >= 10 && c % 5 === 0)) push(m, `r-hts-${k}-${c}`, `${x.name}選手 公式戦通算${c}回目のハットトリック`,
+        { who: x.name, big: c, en: "HAT-TRICKS", txt: `${x.name}選手が公式戦通算${c}回目のハットトリックを達成しました。` }); });
     /* 連勝・無敗 */
     win = m.res === "W" ? win + 1 : 0; unb = m.res === "L" ? 0 : unb + 1;
     const ws = [5, 7, 10, 15, 20].includes(win);
@@ -226,7 +227,7 @@ function newsThumb(n) {
       const head = s.en === "RECORD WIN" ? "RECORD WIN" : s.en === "UNBEATEN" ? `${num} GAMES UNBEATEN` : num ? `${num} ${unit}` : unit;
       return V({ ac: "gold", kick: rec ? "NEW CLUB RECORD" : s.en === "CHAMPIONS" || s.en === "PROMOTED" || s.en === "SEASON REVIEW" || s.en === "RELEGATED" ? String(n.m0 && n.m0.season || "") : "TEAM RECORD", head, crest: true, x: s.en === "RECORD WIN" && m0 ? `<span class="nv-x">${m0.gf}-${m0.ga}　vs ${logo(m0.opp, "")}${esc(m0.opp)}</span>` : vs }); }
     const big = s.big !== "" && s.big != null ? String(s.big) : "";
-    if (s.en === "HAT-TRICK") return V({ ac: "gold", kick: "MATCH RECORD", head: "HAT-TRICK", who: s.who, x: vs });
+    if (s.en === "HAT-TRICKS") return V({ ac: "gold", kick: "MILESTONE", head: `${big} HAT-TRICKS`, who: s.who, x: vs });
     if (s.en === "YEARS OLD") { const deb = /デビュー/.test(n.t || ""); return V({ ac: "gold", kick: "CLUB RECORD", head: deb ? "YOUNGEST DEBUT" : "YOUNGEST SCORER", who: s.who, x: `<span class="nv-x">${esc(s.sub || "")}　vs ${logo(m0.opp, "")}${esc(m0.opp)}</span>` }); }
     if (s.en === "MOM") return V({ ac: "gold", kick: "PLAYER OF THE MATCH", head: `${big} MOM`, who: s.who, x: vs });
     const head = s.en ? (big ? `${big} ${s.en}` : s.en) : `${s.v} ${s.def.en}`;
