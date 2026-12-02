@@ -49,8 +49,8 @@ function rkCard(M, P, label) {
   const R = ranked(P, M); if (!R.length) return "";
   const f = R[0], v = x => fmtN(x, M.d) + (M.u === "%" ? "%" : "");
   return `<div class="rk-card"><a class="rk-top" href="#/player/${pslug(f.p.name)}"><div class="who"><h3>${esc(label || M.k)}</h3><b>${esc(f.p.name)}</b><small>${esc(f.p.pos || "")}</small></div>
-      ${face(f.p.name)}<div class="big${v(f.v).length >= 5 ? " l5" : v(f.v).length >= 4 ? " l4" : ""}">${v(f.v)}</div></a>
-    ${R.slice(1).map((x, i) => `<a class="rk-row${i >= 4 ? " more" : i >= 2 ? " m-more" : ""}" href="#/player/${pslug(x.p.name)}"><span class="n">${i + 2}</span><span class="nm">${esc(x.p.name)}</span><span class="val">${v(x.v)}</span></a>`).join("")}
+      <div class="rk-v">${face(f.p.name)}<div class="big${v(f.v).length >= 5 ? " l5" : v(f.v).length >= 4 ? " l4" : ""}">${v(f.v)}</div></div></a>
+    ${R.slice(1).map((x, i) => `<a class="rk-row${i >= 4 ? " more" : i >= 2 ? " m-more" : ""}" href="#/player/${pslug(x.p.name)}"><span class="n">${R.findIndex(y => y.v === x.v) + 1}</span><span class="nm">${esc(x.p.name)}</span><span class="val">${v(x.v)}</span></a>`).join("")}
     ${R.length > 3 ? `<button type="button" class="all${R.length > 5 ? "" : " m-only"}" onclick="const c=this.parentNode;c.classList.toggle('open');this.textContent=c.classList.contains('open')?'閉じる':'ランキングを見る（${R.length}人）'">ランキングを見る（${R.length}人）</button>` : ""}</div>`;
 }
 const seasonLabel = s => s || "";
