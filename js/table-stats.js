@@ -4,7 +4,7 @@ function vTable() {
   const s = ST.season || D.seasonList[0];
   const st = standing(s, ST.tcomp, false);
   return band("STANDINGS", "順位表", true) + `<div class="wrap narrow">
-    ${st && st.comps.length > 1 ? `<div class="pills" id="tcomp">${st.comps.map(c => `<button class="pill${c === st.comp ? " on" : ""}" data-c="${esc(c)}">${compLogo(c, "pill-cl")}${esc(c)}</button>`).join("")}</div>` : ""}
+    ${st && st.comps.length > 1 ? `<div class="pills pgrid-sp" id="tcomp" style="--pc:${st.comps.length === 4 ? 2 : Math.min(st.comps.length, 3)}">${st.comps.map(c => `<button class="pill${c === st.comp ? " on" : ""}" data-c="${esc(c)}">${compLogo(c, "pill-cl")}${esc(c)}</button>`).join("")}</div>` : ""}
     ${st ? `<div class="tb-v ${ST.tview === "full" ? "full" : "short"}"><div class="tb-head">${compLogo(st.comp, "tb-cl")}<div><b>${esc(st.comp)}</b><small>${esc(s)}シーズン</small></div><div class="tb-tog" id="tview"><button data-v="short" class="${ST.tview !== "full" ? "on" : ""}">ショート</button><button data-v="full" class="${ST.tview === "full" ? "on" : ""}">フル</button></div></div>` + st.html + `</div>` : `<div class="panel">${empty("順位表はまだありません。")}</div>`}
     ${st && (D.rankHist[s + "\t" + st.comp] || []).length > 1 ? sec("POSITION", "順位の推移") + `<div class="chart">${rankChart(D.rankHist[s + "\t" + st.comp], D.table.filter(r => r.season === s && r.comp === st.comp).length)}</div>` : ""}
 </div>`;

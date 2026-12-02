@@ -427,3 +427,5 @@ a.ps-r:hover b{color:var(--blue)}
 .ico .injm svg{width:15px;height:15px}
 .panel .pmr.more{display:none}
 .panel.open .pmr.more{display:grid}
+/* スマホ：大会の切替ボタンは折り返しても枠が崩れないよう格子に並べる */
+@media (max-width:700px){.pills.pgrid-sp{display:grid;grid-template-columns:repeat(var(--pc,2),1fr);width:100%;overflow:visible;border:0;background:none}.pgrid-sp .pill{border:1px solid var(--line2);margin:0 -1px -1px 0;background:var(--white);padding:10px 4px;font-size:12px;text-align:center;white-space:normal}.pgrid-sp .pill:last-child{border-right:1px solid var(--line2)}.pgrid-sp .pill.on{background:var(--navy);color:#fff;border-color:var(--navy)}}

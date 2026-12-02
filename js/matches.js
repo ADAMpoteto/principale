@@ -13,7 +13,7 @@ function vMatches() {
   const r = record(P);
   return band("MATCHES", "試合日程・結果", true) + `<div class="wrap narrow">
     <div class="mtog" id="mview"><button data-v="res" class="${ST.mview === "res" ? "on" : ""}">試合結果<small>${P.length}</small></button><button data-v="fix" class="${ST.mview === "fix" ? "on" : ""}">今後の日程<small>${U.length}</small></button></div>
-    ${comps.length > 2 ? `<div class="pills" id="comp-pills">${comps.map(c => `<button class="pill${c === ST.comp ? " on" : ""}" data-c="${esc(c)}">${esc(c)}</button>`).join("")}</div>` : ""}
+    ${comps.length > 2 ? `<div class="pills pgrid-sp" id="comp-pills" style="--pc:${comps.length === 4 ? 2 : Math.min(comps.length, 3)}">${comps.map(c => `<button class="pill${c === ST.comp ? " on" : ""}" data-c="${esc(c)}">${esc(c)}</button>`).join("")}</div>` : ""}
     ${ST.mview === "res" && r.n ? `<p class="mrec">${r.n}試合　${r.w}勝 ${r.d}分 ${r.l}敗　得点 ${r.gf}　失点 ${r.ga}</p>` : ""}
     <div class="mlist">${Object.keys(groups).map(g => `<div class="mh">${esc(g)}</div>${groups[g].map(matchRow).join("")}`).join("") || `<div class="panel">${empty(ST.mview === "res" ? "試合結果はまだありません。" : "今後の試合はありません。")}</div>`}</div></div>`;
 }
