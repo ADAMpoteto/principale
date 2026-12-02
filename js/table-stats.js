@@ -16,7 +16,7 @@ function vStats(arg) {
   if (arg) {
     const M = PM.find(x => x.k === arg); if (!M) return `<div class="wrap">${empty("項目が見つかりません。")}</div>`;
     const R = ranked(P, M);
-    return band("STATS", M.k, true) + `<div class="wrap narrow"><div class="panel rank-full">${R.map((x, i) => `<a class="rk-row" href="#/player/${pslug(x.p.name)}"><span class="n">${i + 1}</span>${face(x.p.name)}
+    return band("STATS", M.k, true) + `<div class="wrap narrow"><div class="panel rank-full">${R.map(x => `<a class="rk-row" href="#/player/${pslug(x.p.name)}"><span class="n">${R.findIndex(y => y.v === x.v) + 1}</span>${face(x.p.name)}
         <span class="nm">${esc(x.p.name)}<small style="display:block;color:var(--tx3);font-size:12px;font-weight:500">${esc(x.p.pos || "")}　${x.p.apps}試合</small></span><span class="val">${fmtN(x.v, M.d)}${M.u === "%" ? "%" : ""}</span></a>`).join("") || empty("該当する選手がいません。")}</div>
       <p class="back"><a class="btn" href="#/stats">STATS</a></p></div>`;
   }

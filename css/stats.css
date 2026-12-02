@@ -9,7 +9,8 @@
 .rk-top .who small{font-size:12px;color:rgba(255,255,255,.65)}
 .rk-top .big{font-family:var(--en);font-size:52px;font-weight:800;line-height:1;position:relative;padding-bottom:12px}
 .rk-top .big small{font-size:18px}
-.rk-top .face{position:absolute;right:62px;bottom:0;width:72px;height:72px;border-radius:0;opacity:.95}
+.rk-v{display:flex;align-items:flex-end;gap:2px;position:relative}
+.rk-top .face{width:72px;height:72px;border-radius:0;opacity:.95;flex:none}
 .rk-top .face.ph{display:none}
 .rk-row{display:flex;align-items:center;gap:12px;padding:9px 16px;border-bottom:1px solid var(--line)}
 .rk-row .n{width:16px;font-family:var(--en);font-weight:700;color:var(--tx3);font-size:16px}

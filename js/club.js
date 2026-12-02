@@ -48,7 +48,7 @@ function vHistory() {
   const T = S.map(o => o.t).filter(Boolean), up = (() => { let n = 0, b = 0; S.forEach((o, i) => { if (i && o.t && S[i - 1].t && o.t < S[i - 1].t) { n++; b = Math.max(b, n); } else if (i) n = 0; }); return b; })();
   const tc = {}; S.forEach(o => o.titles.forEach(t => (tc[t] = tc[t] || []).push(o.se)));
   const nL = S.reduce((a, o) => a + o.titles.filter(t => tier(t)).length, 0), nC = S.reduce((a, o) => a + o.titles.filter(t => !tier(t)).length, 0);
-  const res = o => o.champ ? `<span class="hx-r win">${ICON.cup}リーグ優勝</span>` : o.cur ? `<span class="hx-r now">シーズン中</span>` : o.rank ? `<span class="hx-r">${o.rank}位</span>` : "";
+  const res = o => o.champ ? `<span class="hx-r win">${ICON.cup}リーグ優勝</span>` : o.cur ? `<span class="hx-r now">シーズン中${o.rank ? `・現在${o.rank}位` : ""}</span>` : o.rank ? `<span class="hx-r">${o.rank}位</span>` : "";
   const node = o => { const R = compRuns(o.se), got = new Set(R.map(x => x.comp));
     /* シートの「獲得タイトル」「FAカップ」にしかないもの（試合が入っていない大会）も出す */
     o.titles.filter(t => t !== o.lg && !got.has(t)).forEach(t => R.push({ comp: t, txt: "優勝", cls: "win", euro: isEuro(t) }));
@@ -138,7 +138,7 @@ function vClub() {
   D.seasons.forEach(x => String(x.titles || "").split(/[、,，\/／]/).map(t => t.trim()).filter(Boolean).forEach(t => titles.push({ t, s: x.season })));
   const tc = {}; titles.forEach(x => (tc[x.t] = tc[x.t] || []).push(x.s));
   const all = record(D.played), P = playerAgg(D.played);
-  const big = D.played.filter(m => m.res === "W").sort((a, b) => (b.gf - b.ga) - (a.gf - a.ga) || b.gf - a.gf)[0];
+  const big = D.played.filter(m => m.res === "W" && m.gf > m.ga).sort((a, b) => (b.gf - b.ga) - (a.gf - a.ga) || b.gf - a.gf)[0];
   const recs = [[PM[0], "通算得点"], [PM[1], "通算アシスト"], [PM[5], "通算出場"]].map(([M, l]) => rkCard(M, P, l)).filter(Boolean);
   const pol = Object.keys(D.conf).filter(k => /^方針\s*\d*$/.test(k)).sort((x, y) => (parseInt(x.replace(/\D/g, "")) || 0) - (parseInt(y.replace(/\D/g, "")) || 0)).map(k => D.conf[k]).filter(Boolean);
   const mgr = staffList().find(p => p.role === "監督"), founded = D.conf["創設年"], sl = D.conf["スローガン"];
