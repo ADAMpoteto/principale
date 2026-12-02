@@ -66,5 +66,5 @@ function gameCard(m, lab) {
       <div class="g-sc">${m.played ? `<b>${scoreTxt(m)}</b>${m.pk ? `<small>PK ${m.ha === "A" ? m.pk.b + "-" + m.pk.a : m.pk.a + "-" + m.pk.b}</small>` : ""}` : `<b class="vs">VS</b>`}</div>
       <div class="g-club">${logo(h.away, "lg")}<span>${esc(h.away)}</span></div></div>
     <div class="g-links">${m.played ? `<a href="#/match/${m.id}">試合詳細</a><a href="javascript:void 0" onclick="ST.mtab='stats';location.hash='#/match/${m.id}'">スタッツ</a><a href="javascript:void 0" onclick="ST.mtab='lineup';location.hash='#/match/${m.id}'">メンバー</a>`
-      : `<a href="#/match/${m.id}">試合情報</a><a href="#/news/n${m.id}">プレビュー</a>`}</div></div>`;
+      : `<a href="#/match/${m.id}">試合情報</a>${m === D.matches.find(x => !x.played) ? `<a href="#/news/n${m.id}">プレビュー</a>` : ""}`}</div></div>`;
 }
