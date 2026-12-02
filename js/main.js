@@ -46,6 +46,13 @@ window.addEventListener("hashchange", () => {
   lastPage = p; sqSpy();
 });
 
+/* 今いるページと同じリンクを押したときは、メニューを閉じてページの先頭へ戻す */
+document.addEventListener("click", e => {
+  const a = e.target.closest && e.target.closest('a[href^="#/"]');
+  if (!a || a.getAttribute("href") !== location.hash) return;
+  e.preventDefault(); const m = $("tabs").classList.contains("open"); setMenu(false); window.scrollTo({ top: 0, behavior: m ? "auto" : "smooth" });
+});
+
 (async function init() {
   $("menu-btn").onclick = () => setMenu(!$("tabs").classList.contains("open"));
   try { await loadAll(); } catch (e) { console.error(e); D.err = "データを読み込めませんでした。"; }
