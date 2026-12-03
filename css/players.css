@@ -200,4 +200,3 @@
 /* 写真の上の札：シャツの紺と同化しないよう、白地＋影で浮かせる */
 .pcard .pos{background:#fff;color:var(--navy);box-shadow:0 2px 6px rgba(0,0,0,.35)}
 .pcard .cap-tag{border:0;background:var(--blue);color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.35)}
-.pcard .cap-tag.c1{background:#b8860b;color:#fff}
