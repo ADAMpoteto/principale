@@ -197,3 +197,7 @@
 .pcard .info .sq-st b i{font-style:italic;font-size:13px;font-weight:700;color:var(--tx3);margin-left:2px}
 .sq-st em{font-style:normal;font-family:var(--en);font-weight:700;font-size:9.5px;letter-spacing:.08em;color:var(--tx3);margin-top:4px;white-space:nowrap}
 .pcard .info small:empty{display:none}
+/* 写真の上の札：シャツの紺と同化しないよう、白地＋影で浮かせる */
+.pcard .pos{background:#fff;color:var(--navy);box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.pcard .cap-tag{border:0;background:var(--blue);color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.pcard .cap-tag.c1{background:#b8860b;color:#fff}
