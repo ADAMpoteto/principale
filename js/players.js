@@ -5,7 +5,7 @@ function capRole(name, se) { se = se || D.seasonList[0]; const x = (D.capRows ||
 const capTag = (name, se, cls) => { const r = capRole(name, se); return r ? `<span class="${cls} ${r === "キャプテン" ? "c1" : "c2"}">${r}</span>` : ""; };
 
 const POSCAT = p => /GK/.test(p) ? "GK" : /(CB|LB|RB|WB|SW)/.test(p) ? "DF" : /(ST|CF|LW|RW|LF|RF|LS|RS)/.test(p) ? "FW" : p ? "MF" : "他";
-/* 選手カードの成績：先発（途中出場）・得点・アシスト。GKは先発（途中出場）・クリーンシート */
+/* 選手カードの成績：出場（うち途中出場）・得点・アシスト。GKは先発（途中出場）・クリーンシート */
 const sqStats = L => `<div class="sq-st">${L.map(([v, sub, k]) => `<span><b>${v}${sub ? `<i>${sub}</i>` : ""}</b><em>${k}</em></span>`).join("")}</div>`;
 function vSquad() {
   const s = ST.season, P = playerAgg(ofSeason(s)), byN = {}; P.forEach(p => byN[nameKey(p.name)] = p);
@@ -19,7 +19,7 @@ function vSquad() {
     return `<a class="pcard${isLoan ? " loan" : ""}" href="#/player/${pslug(p.name)}">
       <div class="ph-wrap">${p.no != null && !isLoan ? `<span class="no">${p.no}</span>` : ""}${isYouth(p) ? `<span class="acad">ACADEMY</span>` : ""}${!isLoan && injAt(p.name) ? `<span class="injb">${ICON_INJ}負傷中</span>` : ""}${face(p.name)}<span class="pos">${esc(p.pos || "")}</span>${isLoan ? "" : capTag(p.name, s, "cap-tag")}</div>
       <div class="info"><b>${flag(p.nat)}${esc(p.name)}</b><small>${isLoan ? (lc ? `${esc(lc)}${leagueOf(lc) ? `（${esc(leagueOf(lc))}）` : ""}` : "期限付き移籍中") : a.apps ? "" : "出場なし"}</small>${isLoan ? (ls ? sqStats([[ls.apps ?? 0, "", "APPS"], [ls.g ?? 0, "", "GOALS"], [ls.a ?? 0, "", "ASSISTS"]]) : "")
-        : a.apps ? sqStats([[a.starts, a.apps - a.starts ? `(${a.apps - a.starts})` : "", "APPS"], ...(/GK/.test(p.pos || a.pos || "") ? [[a.cs, "", "CLEAN SHEETS"]] : [[a.g, "", "GOALS"], [a.a, "", "ASSISTS"]])]) : ""}</div></a>`; };
+        : a.apps ? sqStats([[a.apps, a.apps - a.starts ? `(${a.apps - a.starts})` : "", "APPS"], ...(/GK/.test(p.pos || a.pos || "") ? [[a.cs, "", "CLEAN SHEETS"]] : [[a.g, "", "GOALS"], [a.a, "", "ASSISTS"]])]) : ""}</div></a>`; };
   const out = D.players.filter(p => /退団/.test(p.status));
   const jl = [["GK", "GK"], ["DF", "DF"], ["MF", "MF"], ["FW", "FW"], ["他", "その他"]].filter(([k]) => G[k].length).map(([k, t]) => [`sq-${k}`, t]);
   if (loan.length) jl.push(["sq-loan", "期限付き"]);
