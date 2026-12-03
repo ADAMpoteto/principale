@@ -58,7 +58,6 @@
 .nt-r .face{width:34%;height:auto;aspect-ratio:4/5;border-radius:0;align-self:flex-end;background:transparent}
 .nt-r .face.ph{font-size:0;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20125%22%3E%3Cg%20fill%3D%22%23fff%22%20fill-opacity%3D%22.35%22%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2242%22%20r%3D%2221%22/%3E%3Cpath%20d%3D%22M8%20125c0-28%2018-46%2042-46s42%2018%2042%2046z%22/%3E%3C/g%3E%3C/svg%3E") center bottom/90% auto no-repeat}
 .nt-num{display:block;font-size:2.2em;line-height:.9}
-.cat.c-RECORD{border-color:#bc002d;background:#bc002d;color:#fff}
 .nbtn .btn{margin:0 8px 8px 0}
 /* ===== ニュースのサムネイル：カードの幅に合わせて縮む ===== */
 @media (max-width:900px){.ngrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
@@ -187,13 +186,11 @@
 .cat.c-CLUB{border-color:#bc002d;color:#bc002d}
 .news .cat.c-RESULT{background:var(--navy);color:#fff}
 .cat{white-space:nowrap;flex:none}
-.cat.c-FIRST{border-color:#1f8a4c;background:#1f8a4c;color:#fff}
 .art-pv{margin:20px 0;border:1px solid var(--line)}
 .nm-top .rb{align-items:flex-start}
 /* ニュースカテゴリーの色（クラブ・契約更新・記録） */
 .cat.c-CLUB,.news .cat.c-CLUB{border-color:var(--sky);background:#fff;color:#3a9fd8}
 .cat.c-CONTRACT,.news .cat.c-CONTRACT{border-color:var(--sky);background:var(--sky);color:#fff}
-.cat.c-RECORD,.news .cat.c-RECORD{border-color:transparent;background:#fff;color:#b8860b}
 /* ===== ニュース画像（選手・チーム共通の型。色だけ変える） ===== */
 .nt-v{display:block;padding:0;color:#fff;--ac:var(--sky);background:radial-gradient(120% 140% at 82% 35%,#2b5a80 0%,#1c2833 55%,#111922 100%)}
 .nt-v>*{position:absolute}
@@ -221,8 +218,10 @@
 .ac-gray{--ac:#c3ccd5}
 /* 既存デザイン用の補足行 */
 .nx-vs{display:flex;align-items:center;gap:1.2cqw;margin-top:2.4cqw;font-size:2.6cqw;font-weight:700;color:rgba(255,255,255,.85);position:static}
-/* カテゴリー：チーム記録・個人通算記録は金枠、レンタルは移籍と同じ */
-.cat.c-RECORD,.news .cat.c-RECORD,.cat.c-TEAMREC,.news .cat.c-TEAMREC{border-color:#b8860b;background:#fff;color:#b8860b}
+/* カテゴリー：チーム記録は金枠、レンタルは移籍と同じ */
+.cat.c-TEAMREC,.news .cat.c-TEAMREC{border-color:#b8860b;background:#fff;color:#b8860b}
+/* 初記録・通算記録は個人賞と同じ色 */
+.cat.c-FIRST,.news .cat.c-FIRST,.cat.c-RECORD,.news .cat.c-RECORD,.cat.c-AWARD,.news .cat.c-AWARD{border-color:#b8860b;background:#b8860b;color:#fff}
 .cat.c-LOAN,.news .cat.c-LOAN{border-color:var(--blue);background:#fff;color:var(--blue)}
 .nv-x .logo.ph,.nx-vs .logo.ph{font-size:1.3cqw;overflow:hidden}
 /* ===== ニュース画像：かっこよく ===== */
