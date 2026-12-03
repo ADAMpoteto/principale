@@ -18,8 +18,8 @@ function vSquad() {
   const card = (p, isLoan) => { const a = byN[nameKey(p.name)] || {}, lc = isLoan ? loanClub(p.name) : "", ls = isLoan ? D.loans.filter(x => same(x.name, p.name) && (!s || x.season === s)).pop() : null;
     return `<a class="pcard${isLoan ? " loan" : ""}" href="#/player/${pslug(p.name)}">
       <div class="ph-wrap">${p.no != null && !isLoan ? `<span class="no">${p.no}</span>` : ""}${isYouth(p) ? `<span class="acad">ACADEMY</span>` : ""}${!isLoan && injAt(p.name) ? `<span class="injb">${ICON_INJ}負傷中</span>` : ""}${face(p.name)}<span class="pos">${esc(p.pos || "")}</span>${isLoan ? "" : capTag(p.name, s, "cap-tag")}</div>
-      <div class="info"><b>${flag(p.nat)}${esc(p.name)}</b><small>${isLoan ? (lc ? `${esc(lc)}${leagueOf(lc) ? `（${esc(leagueOf(lc))}）` : ""}` : "期限付き移籍中") : a.apps ? "" : "出場なし"}</small>${isLoan ? (ls ? sqStats([[ls.apps ?? 0, "", "APPS"], [ls.g ?? 0, "", "GOALS"], [ls.a ?? 0, "", "ASSISTS"]]) : "")
-        : a.apps ? sqStats([[a.apps, a.apps - a.starts ? `(${a.apps - a.starts})` : "", "APPS"], ...(/GK/.test(p.pos || a.pos || "") ? [[a.cs, "", "CLEAN SHEETS"]] : [[a.g, "", "GOALS"], [a.a, "", "ASSISTS"]])]) : ""}</div></a>`; };
+      <div class="info"><b>${flag(p.nat)}${esc(p.name)}</b><small>${isLoan ? (lc ? `${esc(lc)}${leagueOf(lc) ? `（${esc(leagueOf(lc))}）` : ""}` : "期限付き移籍中") : ""}</small>${isLoan ? (ls ? sqStats([[ls.apps ?? 0, "", "APPS"], [ls.g ?? 0, "", "GOALS"], [ls.a ?? 0, "", "ASSISTS"]]) : "")
+        : sqStats([[a.apps || 0, a.apps - a.starts ? `(${a.apps - a.starts})` : "", "APPS"], ...(/GK/.test(p.pos || a.pos || "") ? [[a.cs || 0, "", "CLEAN SHEETS"]] : [[a.g || 0, "", "GOALS"], [a.a || 0, "", "ASSISTS"]])])}</div></a>`; };
   const out = D.players.filter(p => /退団/.test(p.status));
   const jl = [["GK", "GK"], ["DF", "DF"], ["MF", "MF"], ["FW", "FW"], ["他", "その他"]].filter(([k]) => G[k].length).map(([k, t]) => [`sq-${k}`, t]);
   if (loan.length) jl.push(["sq-loan", "期限付き"]);
