@@ -288,18 +288,22 @@ function matchLineup(m) {
   const lineY = side => yMap[side] || (yMap[side] = (() => { curSide = side;
     const ys = [...new Set(L(side).filter(l => l.role === "先発" && l.pos !== "GK").map(l => baseXY(l.pos)[1]))].sort((a, b) => a - b), g = [];
     ys.forEach(y => { const last = g[g.length - 1]; if (last && y - last.min <= 8) last.ys.push(y); else g.push({ min: y, ys: [y] }); });
-    const r = {}; g.forEach((gr, i) => { const base = g.length > 1 ? 14 + i * 60 / (g.length - 1) : 44; gr.ys.forEach(y => r[y] = base + (y - gr.min) * 0.6); });
+    /* 5バック（ウイングバックあり）のときは、最終ラインとその前のラインの間を広めに取り、ウイングバックをその真ん中に置く */
+    const wgt = g.map((_, i) => i === g.length - 1 && g.length > 1 && back3(side) && L(side).some(l => l.role === "先発" && /^(LB|RB)$/.test(l.pos)) ? 1.7 : 1).slice(1);
+    const tot = wgt.reduce((a, b) => a + b, 0) || 1; let acc = 0;
+    const r = {}; g.forEach((gr, i) => { if (i) acc += wgt[i - 1]; const base = g.length > 1 ? 14 + acc * 60 / tot : 44; gr.ys.forEach(y => r[y] = base + (y - gr.min) * 0.6); });
+    r.wbGap = g.length > 1 ? wgt[wgt.length - 1] * 60 / tot : 0;
     return r; })());
   const posXY = (pos, side) => { curSide = side; const b = baseXY(pos), x = lineX(side)[pos];
     const y = pos === "GK" ? b[1] : lineY(side)[b[1]] ?? b[1];
-    return [x ?? b[0], isWB(pos, side) ? y - 13 : y]; };
+    return [x ?? b[0], isWB(pos, side) ? y - lineY(side).wbGap * 0.5 : y]; };
   /* 1枚のピッチに両チーム（ホームは下、アウェイは上） */
   const dots = (side, top) => { const used = {};
     return L(side).filter(l => l.role === "先発").map(l => {
       let [x, y] = posXY(l.pos, side);
       const k = x + "," + y; used[k] = (used[k] || 0) + 1; x += (used[k] - 1) * 14 * (used[k] % 2 ? 1 : -1);
       /* 横向きのピッチ：ホームは左から右へ、アウェイは右から左へ攻める */
-      const dep = l.pos === "GK" ? 6.5 : 16 + Math.max(0, Math.min(1, (74 - y) / 60)) * 29;
+      const dep = l.pos === "GK" ? 6.5 : 15 + Math.max(0, Math.min(1, (74 - y) / 60)) * 30;
       const X = top ? 100 - dep : dep, Y = Math.max(9, Math.min(91, top ? 100 - x : x));
       return link(l, `<span class="lp-ph">${face(l.name, "", l.no)}${badges(l)}</span><span class="lp-nm">${hurtIn(m, l) ? INJ_MARK : ""}${l.no != null ? `<b>${l.no}</b>` : ""}${esc(l.name)}</span>`, `lp ${side}${X > 78 ? " rl" : ""}`).replace(/^<(a|div) class="([^"]+)"/, `<$1 class="$2" style="left:${X}%;top:${Y}%"`);
     }).join(""); };
