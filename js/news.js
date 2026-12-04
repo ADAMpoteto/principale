@@ -136,9 +136,9 @@ function milestones2() {
   let win = 0, unb = 0;
   const push = (m, id, t, ms) => N.push({ id, d: m.date, cat: "RECORD", m0: m, ms, t });
   D.played.forEach((m, mi) => {
-    /* 通算ハットトリック回数（1試合ごとの記事は出さない）。3回目・5回目・10回目、以降5回ごと */
+    /* 通算ハットトリック回数（1試合ごとの記事は出さない）。MOMと同じく5回目・10回目、以降10回ごと */
     m.scorers.filter(x => x.n >= 3 && !/オウン/.test(x.name)).forEach(x => { const k = nameKey(x.name), c = (ht[k] = (ht[k] || 0) + 1);
-      if (c === 3 || c === 5 || (c >= 10 && c % 5 === 0)) push(m, `r-hts-${k}-${c}`, `${x.name}選手 公式戦通算${c}回目のハットトリック`,
+      if (c === 5 || (c >= 10 && c % 10 === 0)) push(m, `r-hts-${k}-${c}`, `${x.name}選手 公式戦通算${c}回目のハットトリック`,
         { who: x.name, big: c, en: "HAT-TRICKS", txt: `${x.name}選手が公式戦通算${c}回目のハットトリックを達成しました。` }); });
     /* 連勝・無敗 */
     win = m.res === "W" ? win + 1 : 0; unb = m.res === "L" ? 0 : unb + 1;
