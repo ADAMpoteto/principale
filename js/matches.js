@@ -272,14 +272,17 @@ function matchLineup(m) {
   const lineX = side => xMap[side] || (xMap[side] = (() => { const P = new Set(L(side).filter(l => l.role === "先発").map(l => l.pos)), r = {};
     /* 両サイド（LB・RB など）がいる列は、内側の選手を少し中に寄せて重ならないようにする */
     const INNER = { 1: [50], 2: [38, 62], 3: [32, 50, 68], 4: [28, 43, 57, 72] };
-    ROWS.forEach(row => { const c = row.filter(q => P.has(q) && !(q in WIDE)), wide = row.some(q => P.has(q) && q in WIDE);
+    /* 5バックのときの LB・RB は前に出るので、CB 3枚は内側に寄せず広く並べる */
+    const b3 = P.has("LCB") && P.has("RCB") && P.has("CB");
+    ROWS.forEach(row => { const c = row.filter(q => P.has(q) && !(q in WIDE)), wide = row.some(q => P.has(q) && q in WIDE && !(b3 && (q === "LB" || q === "RB")));
       c.forEach((q, i) => r[q] = ((wide ? INNER : SPREAD)[c.length] || SPREAD[4])[i]); });
     return r; })());
   /* 5バック（センターバック3枚）のときの LB・RB は少し高い位置（ウイングバック） */
   const back3 = side => { const P = L(side).filter(l => l.role === "先発").map(l => l.pos); return P.includes("LCB") && P.includes("RCB") && P.includes("CB"); };
   const baseXY0 = pos => POSXY[pos] || POSXY[{ GK: "GK", DF: "CB", MF: "CM", FW: "ST" }[pos]] || [50, 50];
   let curSide = "";
-  const baseXY = pos => { const b = baseXY0(pos); return (pos === "LB" || pos === "RB") && curSide && back3(curSide) ? [b[0], 72] : b; };
+  const baseXY = pos => baseXY0(pos);
+  const isWB = (pos, side) => (pos === "LB" || pos === "RB") && back3(side);
   /* 縦の位置：いるラインだけを等間隔に並べる（空いたラインで間延びしない） */
   const yMap = {};
   const lineY = side => yMap[side] || (yMap[side] = (() => { curSide = side;
@@ -288,7 +291,8 @@ function matchLineup(m) {
     const r = {}; g.forEach((gr, i) => { const base = g.length > 1 ? 14 + i * 60 / (g.length - 1) : 44; gr.ys.forEach(y => r[y] = base + (y - gr.min) * 0.6); });
     return r; })());
   const posXY = (pos, side) => { curSide = side; const b = baseXY(pos), x = lineX(side)[pos];
-    return [x ?? b[0], pos === "GK" ? b[1] : lineY(side)[b[1]] ?? b[1]]; };
+    const y = pos === "GK" ? b[1] : lineY(side)[b[1]] ?? b[1];
+    return [x ?? b[0], isWB(pos, side) ? y - 13 : y]; };
   /* 1枚のピッチに両チーム（ホームは下、アウェイは上） */
   const dots = (side, top) => { const used = {};
     return L(side).filter(l => l.role === "先発").map(l => {
