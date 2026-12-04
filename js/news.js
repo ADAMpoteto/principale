@@ -22,8 +22,8 @@ const injAt = (name, d = gameNow()) => (D.inj || []).filter(x => same(x.name, na
 const injTerm = x => x.n != null ? `約${x.n}${x.u === "日" ? "日" : x.u === "か月" ? "か月" : "週間"}` : "";
 const md = d => `${d.getMonth() + 1}月${d.getDate()}日`;
 /* 記録達成（選手・チーム）。区切りの数字に届いた試合で1件 */
-const MS_P = { g: { u: "ゴール", en: "GOALS", th: [1, 10, 25, 50, 75, 100], step: 50, first: "初ゴール", fe: "FIRST GOAL" }, a: { u: "アシスト", en: "ASSISTS", th: [1, 10, 25, 50, 75, 100], step: 50, first: "初アシスト", fe: "FIRST ASSIST" },
-  apps: { u: "試合出場", en: "APPS", th: [1, 50, 100], step: 50, first: "トップチームデビュー", fe: "DEBUT" }, cs: { u: "クリーンシート", en: "CLEAN SHEETS", th: [1, 10, 25, 50, 75, 100], step: 50, first: "初クリーンシート", fe: "FIRST CLEAN SHEET" } };
+const MS_P = { g: { u: "ゴール", en: "GOALS", th: [1, 10, 20, 30, 40, 50, 100], step: 50, first: "初ゴール", fe: "FIRST GOAL" }, a: { u: "アシスト", en: "ASSISTS", th: [1, 10, 20, 30, 40, 50, 100], step: 50, first: "初アシスト", fe: "FIRST ASSIST" },
+  apps: { u: "試合出場", en: "APPS", th: [1, 50, 100], step: 50, first: "トップチームデビュー", fe: "DEBUT" }, cs: { u: "クリーンシート", en: "CLEAN SHEETS", th: [1, 10, 20, 30, 40, 50, 100], step: 50, first: "初クリーンシート", fe: "FIRST CLEAN SHEET" } };
 /* クラブはプロ化（記録開始）以前から活動しているので「クラブ初〇〇」は出さない */
 const MS_T = { w: { u: "勝利", en: "WINS", th: [50], step: 50 }, g: { u: "ゴール", en: "GOALS", th: [100], step: 100 },
   n: { u: "試合", en: "MATCHES", th: [100], step: 100 }, cs: { u: "クリーンシート", en: "CLEAN SHEETS", th: [25, 50], step: 50 } };
