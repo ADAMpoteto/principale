@@ -287,11 +287,11 @@ function matchLineup(m) {
   const yMap = {};
   const lineY = side => yMap[side] || (yMap[side] = (() => { curSide = side;
     const ys = [...new Set(L(side).filter(l => l.role === "先発" && l.pos !== "GK").map(l => baseXY(l.pos)[1]))].sort((a, b) => a - b), g = [];
-    ys.forEach(y => { const last = g[g.length - 1]; if (last && y - last.min <= 8) last.ys.push(y); else g.push({ min: y, ys: [y] }); });
+    ys.forEach(y => { const last = g[g.length - 1]; if (last && y - last.min <= 7) last.ys.push(y); else g.push({ min: y, ys: [y] }); });
     /* 5バック（ウイングバックあり）のときは、最終ラインとその前のラインの間を広めに取り、ウイングバックをその真ん中に置く */
     const wgt = g.map((_, i) => i === g.length - 1 && g.length > 1 && back3(side) && L(side).some(l => l.role === "先発" && /^(LB|RB)$/.test(l.pos)) ? 1.7 : 1).slice(1);
     const tot = wgt.reduce((a, b) => a + b, 0) || 1; let acc = 0;
-    const r = {}; g.forEach((gr, i) => { if (i) acc += wgt[i - 1]; const base = g.length > 1 ? 14 + acc * 60 / tot : 44; gr.ys.forEach(y => r[y] = base + (y - gr.min) * 0.6); });
+    const r = {}; g.forEach((gr, i) => { if (i) acc += wgt[i - 1]; const base = g.length > 1 ? 14 + acc * 60 / tot : 44; gr.ys.forEach(y => r[y] = base); });
     r.wbGap = g.length > 1 ? wgt[wgt.length - 1] * 60 / tot : 0;
     return r; })());
   const posXY = (pos, side) => { curSide = side; const b = baseXY(pos), x = lineX(side)[pos];
@@ -312,7 +312,7 @@ function matchLineup(m) {
     return L(side).filter(l => l.role === "先発").map(l => {
       let [x, y] = posXY(l.pos, side);
       const k = x + "," + y; used[k] = (used[k] || 0) + 1; x += (used[k] - 1) * 14 * (used[k] % 2 ? 1 : -1);
-      const X = Math.max(10, Math.min(90, x)), Y = l.pos === "GK" ? 92 : Math.max(9, Math.min(84, y));
+      const X = Math.max(10, Math.min(90, x)), Y = l.pos === "GK" ? 89 : Math.max(9, Math.min(83, y));
       return link(l, `<span class="lp-ph">${face(l.name, "", l.no)}${badges(l)}</span><span class="lp-nm">${hurtIn(m, l) ? INJ_MARK : ""}${l.no != null ? `<b>${l.no}</b>` : ""}${esc(l.name)}</span>`, `lp ${side}${X > 78 ? " rl" : ""}`).replace(/^<(a|div) class="([^"]+)"/, `<$1 class="$2" style="left:${X}%;top:${Y}%"`);
     }).join(""); };
   const t0 = h.hs === "me" ? 0 : 1; /* スマホは自チームのタブを最初に開く */

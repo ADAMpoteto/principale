@@ -410,8 +410,8 @@
 .mtog button small{font-family:var(--en);font-size:12px;color:var(--tx3)}
 .mtog button.on{background:var(--navy);color:#fff}
 .mtog button.on small{color:rgba(255,255,255,.7)}
-.mrow .s{position:relative;width:76px;text-align:center;display:flex;justify-content:center}
-.mrow .s .pk{position:absolute;left:0;right:0;top:100%;margin-top:3px;text-align:center;white-space:nowrap}
+.mrow .s{width:76px;text-align:center;display:flex;flex-direction:column;align-items:center}
+.mrow .s .pk{margin-top:3px;text-align:center;white-space:nowrap}
 @media (max-width:600px){.mrow .s{width:64px}}
 .mr-meta{align-items:center}
 .mh-cn .rb{align-items:center}
@@ -443,3 +443,5 @@
 @media (max-width:700px){.mom-ph.op .logo{width:62px;height:62px}}
 /* スコアの数字を箱の上下中央に（端末によって数字が下にずれるのを防ぐ） */
 .res{line-height:1;text-box:trim-both cap alphabetic}
+/* ピッチ上の選手：丸（顔写真）の中心を位置に合わせる。名前の行数で丸が上下にずれないよう、名前は丸の下にぶら下げる */
+.lp .lp-nm{position:absolute;top:calc(100% + 3px);left:0;right:0;margin:0 auto}
