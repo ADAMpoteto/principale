@@ -54,7 +54,7 @@ function oppColor(c) { const me = hexRGB(D.conf["テーマカラー"]) || [46, 1
   return o ? "#" + o.map(v => v.toString(16).padStart(2, "0")).join("") : "#5f6b77"; }
 /* 評価点の色 */
 const rtChip = (r, cls) => r == null ? "" : `<span class="rt ${rtCls(r)}${cls ? " " + cls : ""}">${fmtN(r, 1)}</span>`;
-function shortOf(c) { if (isMe(c)) return D.conf["略称"] || initials(clubName()); return clubInfo(c).short || initials(c); }
+function shortOf(c) { if (isMe(c)) return D.conf["略称"] || clubInfo(clubName()).short || initials(clubName()); return clubInfo(c).short || initials(c); }
 const clubName2 = c => `<span class="fn">${esc(c)}</span><span class="sn">${esc(shortOf(c))}</span>`;
 const leagueOf = c => { const x = clubInfo(c); return [x.country, x.league].filter(Boolean).join("・"); };
 /* 日本人縛り */
