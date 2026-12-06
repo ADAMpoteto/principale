@@ -40,7 +40,7 @@ async function loadAll() {
   keys.forEach((k, i) => { if (res[i].status === "fulfilled") got[k] = res[i].value; else { got[k] = []; fails++; console.warn(SHEETS[k][0], res[i].reason); } });
   if (fails === keys.length) D.err = "データを読み込めませんでした。時間をおいて再読み込みしてください。";
 
-  got.conf.forEach(o => { const k = F(o, "項目"), v = F(o, "値"); if (k) D.conf[k] = v; });
+  got.conf.forEach(o => { const k = F(o, "項目") || String(Object.values(o)[0] ?? "").trim(), v = F(o, "値"); if (k) D.conf[k] = v; });
   got.li.forEach(o => { const n = F(o, "クラブ"); if (n) D.clubs[nameKey(n)] = { name: n, short: F(o, "略称"), country: F(o, "国"), league: F(o, "リーグ"), color: F(o, "チームカラー"), color2: F(o, "サブカラー") }; });
   const col = D.conf["テーマカラー"]; if (/^#[0-9a-f]{3,8}$/i.test(col || "")) document.documentElement.style.setProperty("--me", col);
 
