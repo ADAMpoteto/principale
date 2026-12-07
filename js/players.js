@@ -9,7 +9,7 @@ const POSCAT = p => /GK/.test(p) ? "GK" : /(CB|LB|RB|WB|SW)/.test(p) ? "DF" : /(
 const sqStats = L => `<div class="sq-st">${L.map(([v, sub, k]) => `<span><b>${v}${sub ? `<i>${sub}</i>` : ""}</b><em>${k}</em></span>`).join("")}</div>`;
 function vSquad() {
   const s = ST.season, P = playerAgg(ofSeason(s)), byN = {}; P.forEach(p => byN[nameKey(p.name)] = p);
-  let list = D.players.filter(p => !/退団/.test(p.status));
+  let list = D.players.filter(p => !gone(p));
   if (!list.length) list = P.map(p => ({ name: p.name, pos: p.pos || "", status: "在籍" }));
   const loan = list.filter(onLoan); list = list.filter(p => !onLoan(p));
   const G = { GK: [], DF: [], MF: [], FW: [], 他: [] };
@@ -18,18 +18,26 @@ function vSquad() {
   const card = (p, isLoan) => { const a = byN[nameKey(p.name)] || {}, lc = isLoan ? loanClub(p.name) : "", ls = isLoan ? D.loans.filter(x => same(x.name, p.name) && (!s || x.season === s)).pop() : null;
     return `<a class="pcard${isLoan ? " loan" : ""}" href="#/player/${pslug(p.name)}">
       <div class="ph-wrap">${p.no != null && !isLoan ? `<span class="no">${p.no}</span>` : ""}${isYouth(p) ? `<span class="acad">ACADEMY</span>` : ""}${!isLoan && injAt(p.name) ? `<span class="injb">${ICON_INJ}負傷中</span>` : ""}${face(p.name)}<span class="pos">${esc(p.pos || "")}</span>${isLoan ? "" : capTag(p.name, s, "cap-tag")}</div>
-      <div class="info"><b>${flag(p.nat)}${esc(p.name)}</b><small>${isLoan ? (lc ? `${esc(lc)}${leagueOf(lc) ? `（${esc(leagueOf(lc))}）` : ""}` : "期限付き移籍中") : ""}</small>${isLoan ? (ls ? sqStats([[ls.apps ?? 0, "", "APPS"], [ls.g ?? 0, "", "GOALS"], [ls.a ?? 0, "", "ASSISTS"]]) : "")
+      <div class="info"><b>${flag(p.nat)}${esc(p.name)}</b><small>${isLoan ? (lc ? `${esc(lc)}${leagueOf(lc) ? `（${esc(leagueOf(lc))}）` : ""}` : "期限付き移籍中") : pendingOut(p) ? `${esc(fmtD(pendingOut(p).start))}〜 ${esc(pendingOut(p).club || "")}へ移籍予定` : ""}</small>${isLoan ? (ls ? sqStats([[ls.apps ?? 0, "", "APPS"], [ls.g ?? 0, "", "GOALS"], [ls.a ?? 0, "", "ASSISTS"]]) : "")
         : sqStats([[a.apps || 0, a.apps - a.starts ? `(${a.apps - a.starts})` : "", "APPS"], ...(/GK/.test(p.pos || a.pos || "") ? [[a.cs || 0, "", "CLEAN SHEETS"]] : [[a.g || 0, "", "GOALS"], [a.a || 0, "", "ASSISTS"]])])}</div></a>`; };
-  const out = D.players.filter(p => /退団/.test(p.status));
+  const out = D.players.filter(gone), C = {}; playerAgg(D.played).forEach(p => C[nameKey(p.name)] = p);
+  /* 過去に在籍した選手：在籍期間・移籍先と、Principaleでの通算成績 */
+  const outCard = p => { const a = C[nameKey(p.name)] || {}, t = D.trans.filter(x => same(x.name, p.name) && x.kind === "退団").pop() || {};
+    const per = [p.joined, t.season].filter(Boolean), pt = per.length === 2 && per[0] !== per[1] ? per.join("–") : per[0] || "";
+    const dest = t.club ? `${esc(t.club)}へ移籍` : "退団";
+    return `<a class="pcard out" href="#/player/${pslug(p.name)}">
+      <div class="ph-wrap">${isYouth(p) ? `<span class="acad">ACADEMY</span>` : ""}${face(p.name)}<span class="pos">${esc(p.pos || "")}</span></div>
+      <div class="info"><b>${flag(p.nat)}${esc(p.name)}</b><small>${pt ? `${esc(pt)}在籍・` : ""}${dest}</small>${sqStats([[a.apps || 0, a.apps - a.starts ? `(${a.apps - a.starts})` : "", "APPS"], ...(/GK/.test(p.pos || a.pos || "") ? [[a.cs || 0, "", "CLEAN SHEETS"]] : [[a.g || 0, "", "GOALS"], [a.a || 0, "", "ASSISTS"]])])}</div></a>`; };
   const jl = [["GK", "GK"], ["DF", "DF"], ["MF", "MF"], ["FW", "FW"], ["他", "その他"]].filter(([k]) => G[k].length).map(([k, t]) => [`sq-${k}`, t]);
   if (loan.length) jl.push(["sq-loan", "期限付き"]);
   if (staffList().length) jl.push(["sq-staff", "スタッフ"]);
+  if (out.length) jl.push(["sq-out", "OB"]);
   const jump = jl.length > 1 ? `<nav class="sq-jump">${jl.map(([id, t]) => `<button type="button" data-id="${id}" onclick="sqJump('${id}')">${t}</button>`).join("")}</nav>` : "";
   return band("SQUAD", "選手・スタッフ", true) + jump + `<div class="wrap">
     ${["GK", "DF", "MF", "FW", "他"].filter(k => G[k].length).map(k => `<div id="sq-${k}" class="sq-anc"></div>` + sec(lbl[k][0], lbl[k][1]) + `<div class="pgrid">${G[k].sort((a, b) => (a.no ?? 999) - (b.no ?? 999)).map(p => card(p)).join("")}</div>`).join("") || `<div class="panel">${empty("選手情報はまだありません。")}</div>`}
     ${loan.length ? `<div id="sq-loan" class="sq-anc"></div>` + sec("ON LOAN", "期限付き移籍中の選手") + `<div class="pgrid">${loan.map(p => card(p, true)).join("")}</div>` : ""}
     <div id="sq-staff" class="sq-anc"></div>${staffBlock()}
-    ${out.length ? `<div id="sq-out" class="sq-anc"></div>` + sec("FORMER PLAYERS", "過去に在籍した選手") + `<div class="panel">${out.map(p => `<a class="prow" href="#/player/${pslug(p.name)}"><span class="no"></span>${face(p.name)}<div class="nm"><b>${esc(p.name)}</b><small>${esc(p.pos)}</small></div></a>`).join("")}</div>` : ""}</div>`;
+    ${out.length ? `<div id="sq-out" class="sq-anc"></div>` + sec("FORMER PLAYERS", "過去に在籍した選手") + `<p class="sq-note">成績は${esc(clubName())}での公式戦通算</p><div class="pgrid">${out.map(outCard).join("")}</div>` : ""}</div>`;
 }
 
 function sqJump(id) { const el = document.getElementById(id); if (!el) return; const top = document.querySelector(".top").offsetHeight + (document.querySelector(".sq-jump")?.offsetHeight || 0) + 8; window.scrollTo({ top: el.getBoundingClientRect().top + scrollY - top, behavior: "smooth" }); }
@@ -57,7 +65,7 @@ function vPlayer(name) {
   const matches = a ? [...a.list].reverse() : [];
   const tr = D.trans.filter(t => same(t.name, name));
   return `<section class="phero"><div class="phero-in"><div>
-      ${p.no != null ? `<div class="bigno">${p.no}</div>` : ""}<h1>${esc(name)}</h1>${p.roma ? `<p class="roma">${esc(p.roma)}</p>` : ""}<div class="pos">${flag(p.nat)}${esc(p.pos || "")}${onLoan(p) ? `<span class="ph-st">期限付き移籍中</span>` : /退団/.test(p.status || "") ? `<span class="ph-st">退団</span>` : ""}</div>
+      ${p.no != null ? `<div class="bigno">${p.no}</div>` : ""}<h1>${esc(name)}</h1>${p.roma ? `<p class="roma">${esc(p.roma)}</p>` : ""}<div class="pos">${flag(p.nat)}${esc(p.pos || "")}${onLoan(p) ? `<span class="ph-st">期限付き移籍中</span>` : pendingOut(p) ? `<span class="ph-st">${fmtD(pendingOut(p).start)}${pendingOut(p).club ? `　${esc(pendingOut(p).club)}へ` : ""}移籍予定</span>` : gone(p) ? `<span class="ph-st">退団</span>` : ""}</div>
       ${capTag(name, ST.season, "cap-tag2")}${isYouth(p) ? `<span class="acad-tag">ACADEMY</span>` : ""}
     </div><div class="photo">${face(name)}</div></div></section>
   <div class="wrap">
@@ -131,7 +139,7 @@ function playerFirsts(all) {
 function memberSeasons(p, name, bySeason) {
   const S = new Set(bySeason.map(o => o.se));
   const outs = D.trans.filter(t => same(t.name, name) && t.kind === "退団").map(t => t.season).filter(Boolean).sort();
-  const end = /退団/.test(p.status || "") && outs.length ? outs[outs.length - 1] : null;
+  const end = gone(p) && outs.length ? outs[outs.length - 1] : null;
   const promoted = D.trans.some(t => same(t.name, name) && t.kind === "ユース昇格"), sf = !promoted && seniorFrom(p);
   const from = [p.joined, sf].filter(Boolean).sort()[0];
   if (from) D.seasons.forEach(x => { if (x.season >= from && (!end || x.season <= end)) S.add(x.season); });
