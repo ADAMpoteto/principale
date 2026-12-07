@@ -186,10 +186,12 @@ function historyRows(p, name, bySeason) {
   const rnY = oldName() && renameDate() ? renameDate().getFullYear() : null;
   if (rnY && topY && topY < rnY) { R.push({ p: `${topY}〜${rnY}`, c: oldName(), lg: oldName(), note: "", own: true }); cur.p0 = String(rnY); }
   const close = (to) => { if (cur) { R.push({ p: `${cur.p0}〜${yr(to)}`, c: cur.c, note: cur.note }); cur = null; } };
+  /* 移った年：開始日があればその年（2026-27シーズン中でも1月からなら2027） */
+  const ty = t => t.start ? String(t.start.getFullYear()) : yr(t.season);
   T.forEach(t => {
-    if (t.kind === "レンタル移籍" && t.club) { close(t.season); cur = { p0: yr(t.season), c: t.club, note: "期限付き移籍" }; }
-    else if (t.kind === "レンタル復帰") { close(t.season); cur = { p0: yr(t.season), c: me, note: "" }; }
-    else if (t.kind === "退団") { close(t.season); if (t.club) cur = { p0: yr(t.season), c: t.club, note: "完全移籍" }; }
+    if (t.kind === "レンタル移籍" && t.club) { close(ty(t)); cur = { p0: ty(t), c: t.club, note: "期限付き移籍" }; }
+    else if (t.kind === "レンタル復帰") { close(ty(t)); cur = { p0: ty(t), c: me, note: "" }; }
+    else if (t.kind === "退団") { close(ty(t)); if (t.club) cur = { p0: ty(t), c: t.club, note: "完全移籍" }; }
   });
   D.loans.filter(x => same(x.name, name) && x.club && !T.some(t => t.kind === "レンタル移籍" && same(t.club, x.club)))
     .forEach(x => { if (!R.concat(cur ? [{ c: cur.c }] : []).some(r => same(r.c, x.club))) R.push({ p: yr(x.season), c: x.club, note: "期限付き移籍" }); });
