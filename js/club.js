@@ -76,11 +76,15 @@ const KIND_TXT = { レンタル加入: "期限付き加入", レンタル移籍:
 function trAge(t) { const p = prof(t.name); return p && p.birth ? age(p.birth, t.date) : t.age; }
 function trRow(t, toNews) {
   const cls = IN_KINDS.test(t.kind) ? "in" : OUT_KINDS.test(t.kind) ? "out" : "etc";
-  const cl = t.club ? t.club + (leagueOf(t.club) ? `（${leagueOf(t.club)}）` : "") : "";
-  const from = cls === "in" ? (cl ? `前所属：${cl}` : "") : cls === "out" ? (cl ? `${t.kind === "レンタル移籍" ? "期限付き移籍先" : "移籍先"}：${cl}` : "") : cl;
-  return `<div class="trow"><a class="who" href="${toNews ? `#/news/t${t.i}` : `#/player/${pslug(t.name)}`}">${face(t.name)}<div><b><span class="kind ${cls}">${esc(KIND_TXT[t.kind] || t.kind)}</span>${esc(t.name)}</b>
-    <small>${[t.pos, trAge(t) != null ? trAge(t) + "歳" : "", from, t.start ? md(t.start) + "から" : "", t.memo].filter(Boolean).map(esc).join("　")}</small></div></a>
-    <div class="fee">${t.fee != null ? money(t.fee) : ""}<small>${dotY(t.date)}</small></div></div>`;
+  const meta = [t.pos, trAge(t) != null ? trAge(t) + "歳" : "", t.memo].filter(Boolean).map(esc).join("・");
+  const lg = t.club ? (clubInfo(t.club).league || clubInfo(t.club).country || "") : "";
+  const lab = cls === "in" ? "前所属" : cls === "out" ? "移籍先" : "";
+  /* 1行目：区分と名前／2行目：ポジション・年齢／3行目：相手クラブ（エンブレム・リーグ）と開始日 */
+  const club = t.club ? `<div class="tr-club">${lab ? `<em>${lab}</em>` : ""}${logo(t.club)}<span><b>${esc(t.club)}</b>${lg ? `<small>${esc(lg)}</small>` : ""}</span>${t.start ? `<time>${esc(dotY(t.start))}〜</time>` : ""}</div>`
+    : t.start ? `<div class="tr-club"><time>${esc(dotY(t.start))}〜</time></div>` : "";
+  return `<a class="trow" href="${toNews ? `#/news/t${t.i}` : `#/player/${pslug(t.name)}`}"><div class="who">${face(t.name)}<div><b><span class="kind ${cls}">${esc(KIND_TXT[t.kind] || t.kind)}</span>${esc(t.name)}</b>
+    ${meta ? `<small>${meta}</small>` : ""}</div></div>
+    <div class="fee">${t.fee != null ? money(t.fee) : ""}<small>${dotY(t.date)}</small></div>${club}</a>`;
 }
 function vTransfers() {
   const s = ST.season, T = D.trans.filter(t => !s || t.season === s).sort((a, b) => (b.date || 0) - (a.date || 0));
@@ -90,9 +94,9 @@ function vTransfers() {
     ${T.length ? `<div class="tiles" style="margin-bottom:8px"><div class="tile"><span>獲得（${ins.length}人）</span><b>${money(spend) || "-"}</b></div>
       <div class="tile"><span>放出（${outs.length}人）</span><b>${money(income) || "-"}</b></div>
       <div class="tile"><span>収支</span><b>${spend || income ? (income - spend >= 0 ? "+" : "") + money(income - spend) : money(0)}</b></div></div>` : ""}
-    ${ins.length ? sec("IN", "加入") + `<div class="tblock">${ins.map(trRow).join("")}</div>` : ""}
-    ${outs.length ? sec("OUT", "退団") + `<div class="tblock">${outs.map(trRow).join("")}</div>` : ""}
-    ${etc.length ? sec("OTHERS", "その他") + `<div class="tblock">${etc.map(trRow).join("")}</div>` : ""}
+    ${ins.length ? sec("IN", "加入") + `<div class="tblock">${ins.map(t => trRow(t)).join("")}</div>` : ""}
+    ${outs.length ? sec("OUT", "退団") + `<div class="tblock">${outs.map(t => trRow(t)).join("")}</div>` : ""}
+    ${etc.length ? sec("OTHERS", "その他") + `<div class="tblock">${etc.map(t => trRow(t)).join("")}</div>` : ""}
     ${T.length ? "" : `<div class="panel">${empty("このシーズンの移籍はありません。")}</div>`}</div>`;
 }
 
