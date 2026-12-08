@@ -80,8 +80,12 @@ function trRow(t, toNews) {
   const lg = t.club ? (clubInfo(t.club).league || clubInfo(t.club).country || "") : "";
   const lab = cls === "in" ? "前所属" : cls === "out" ? "移籍先" : "";
   /* 1行目：区分と名前／2行目：ポジション・年齢／3行目：相手クラブ（エンブレム・リーグ）と開始日 */
-  const club = t.club ? `<div class="tr-club">${lab ? `<em>${lab}</em>` : ""}${logo(t.club)}<span><b>${esc(t.club)}</b>${lg ? `<small>${esc(lg)}</small>` : ""}</span>${t.start ? `<time>${esc(dotY(t.start))}〜</time>` : ""}</div>`
-    : t.start ? `<div class="tr-club"><time>${esc(dotY(t.start))}〜</time></div>` : "";
+  /* 期間：期限付きは開始〜終了（長さ）、完全移籍・加入は開始日 */
+  const loan = /レンタル(移籍|加入)/.test(t.kind), s0 = t.start || t.date;
+  const per = !s0 || cls === "etc" ? "" : loan && t.months
+    ? `${dotY(s0)}〜${dotY(new Date(s0.getFullYear(), s0.getMonth() + t.months, s0.getDate() - 1))}（${t.months % 12 ? t.months + "ヵ月" : t.months / 12 + "年"}）`
+    : t.kind === "レンタル復帰" ? "" : `${dotY(s0)}〜`;
+  const club = t.club ? `<div class="tr-club">${lab ? `<em>${lab}</em>` : ""}${logo(t.club)}<span><b>${esc(t.club)}</b>${lg ? `<small>${esc(lg)}</small>` : ""}${per ? `<time>${esc(per)}</time>` : ""}</span></div>` : "";
   return `<a class="trow" href="${toNews ? `#/news/t${t.i}` : `#/player/${pslug(t.name)}`}"><div class="who">${face(t.name)}<div><b><span class="kind ${cls}">${esc(KIND_TXT[t.kind] || t.kind)}</span>${esc(t.name)}</b>
     ${meta ? `<small>${meta}</small>` : ""}</div></div>
     <div class="fee">${t.fee != null ? money(t.fee) : ""}<small>${dotY(t.date)}</small></div>${club}</a>`;
