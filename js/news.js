@@ -203,7 +203,7 @@ function newsThumb(n) {
     const card = x => { const pr = prof(x.name) || {}, nm = pr.roma || x.name;
       return `<div class="tw-card"><div class="tw-in"><span class="tw-lb">TOTW</span><div class="tw-o"><b>${x.ovr ?? ""}</b><small>${esc(x.pos || "")}</small>${logo(clubName(), "tw-cl")}</div>${face(x.name, "tw-f")}
         <div class="tw-n">${esc(surname(nm))}</div><div class="tw-ft">TEAM OF THE WEEK</div></div></div>`; };
-    return `<div class="nt nt-totw${k > 1 ? " multi" : ""}" style="--n:${k}"><div class="tw-l"><b>TEAM OF${k > 1 ? " " : "<br>"}THE WEEK</b></div><div class="tw-cards">${P.map(card).join("")}</div></div>`; }
+    return `<div class="nt nt-totw multi" style="--n:${k}"><div class="tw-l"><b>TEAM OF THE WEEK</b></div><div class="tw-cards">${P.map(card).join("")}</div></div>`; }
   /* 選手・チームの画像はすべて同じ型：見出し（英字1行）＋名前＋補足。色だけカテゴリーで変える */
   const nm2 = name => { const pr = prof(name) || {}; return `<span class="nv-nm"><span class="nv-n">${esc(pr.roma || name)}</span>${pr.roma ? `<span class="nv-j">${esc(name)}</span>` : ""}</span>`; };
   const clubLine = (pre, c) => c ? `<span class="nv-x">${pre} ${logo(c, "")}${esc(c)}</span>` : "";
