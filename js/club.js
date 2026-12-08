@@ -74,11 +74,11 @@ const IN_KINDS = /^(加入|レンタル加入|レンタル復帰|ユース昇格
 const KIND_TXT = { レンタル加入: "期限付き加入", レンタル移籍: "期限付き移籍", レンタル復帰: "復帰", ユース昇格: "昇格", 契約延長: "契約更新" };
 /* 移籍時の年齢：生年月日があればその日付で計算、なければシートの値 */
 function trAge(t) { const p = prof(t.name); return p && p.birth ? age(p.birth, t.date) : t.age; }
-function trRow(t) {
+function trRow(t, toNews) {
   const cls = IN_KINDS.test(t.kind) ? "in" : OUT_KINDS.test(t.kind) ? "out" : "etc";
   const cl = t.club ? t.club + (leagueOf(t.club) ? `（${leagueOf(t.club)}）` : "") : "";
   const from = cls === "in" ? (cl ? `前所属：${cl}` : "") : cls === "out" ? (cl ? `${t.kind === "レンタル移籍" ? "期限付き移籍先" : "移籍先"}：${cl}` : "") : cl;
-  return `<div class="trow"><a class="who" href="#/player/${pslug(t.name)}">${face(t.name)}<div><b><span class="kind ${cls}">${esc(KIND_TXT[t.kind] || t.kind)}</span>${esc(t.name)}</b>
+  return `<div class="trow"><a class="who" href="${toNews ? `#/news/t${t.i}` : `#/player/${pslug(t.name)}`}">${face(t.name)}<div><b><span class="kind ${cls}">${esc(KIND_TXT[t.kind] || t.kind)}</span>${esc(t.name)}</b>
     <small>${[t.pos, trAge(t) != null ? trAge(t) + "歳" : "", from, t.start ? md(t.start) + "から" : "", t.memo].filter(Boolean).map(esc).join("　")}</small></div></a>
     <div class="fee">${t.fee != null ? money(t.fee) : ""}<small>${dotY(t.date)}</small></div></div>`;
 }

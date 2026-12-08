@@ -94,7 +94,7 @@ function vPlayer(name) {
       return sec("LOAN", "期限付き移籍先での成績") + `<div class="tw"><table class="t lt"><thead><tr><th class="l" style="padding-left:16px">シーズン</th><th class="l">クラブ</th><th>出場</th><th>得点</th><th>アシスト</th><th class="t-mh">平均評価</th><th class="t-mh">更新日</th></tr></thead><tbody>
         ${LL.map(x => `<tr><td class="l" style="padding-left:16px">${esc(x.season)}</td><td class="club l"><div>${logo(x.club, "sm")}<span>${esc(x.club)}${leagueOf(x.club) ? `<small style="display:block;color:var(--tx3);font-weight:500;font-size:11px">${esc(leagueOf(x.club))}</small>` : ""}</span></div></td>
           <td>${x.apps ?? ""}</td><td>${x.g ?? ""}</td><td>${x.a ?? ""}</td><td class="t-mh">${rt(x.rating)}</td><td class="t-mh">${dotY(x.date)}</td></tr>`).join("")}</tbody></table></div>`; })()}
-    ${tr.length ? sec("TRANSFER", "移籍歴") + `<div class="tblock">${tr.map(trRow).join("")}</div>` : ""}
+    ${tr.length ? sec("TRANSFER", "移籍歴") + `<div class="tblock">${tr.map(t => trRow(t, true)).join("")}</div>` : ""}
     <p class="back"><a class="btn" href="#/squad">PLAYERS</a></p></div>`;
 }
 
