@@ -80,14 +80,14 @@ function trRow(t, toNews) {
   const lg = t.club ? (clubInfo(t.club).league || clubInfo(t.club).country || "") : "";
   const lab = cls === "in" ? "前所属" : cls === "out" ? "移籍先" : "";
   /* 1行目：区分と名前／2行目：ポジション・年齢／3行目：相手クラブ（エンブレム・リーグ）と開始日 */
-  /* 期間：期限付きは開始〜終了（長さ）、完全移籍・加入は開始日 */
-  const loan = /レンタル(移籍|加入)/.test(t.kind), s0 = t.start || t.date;
-  const per = !s0 || cls === "etc" ? "" : loan && t.months
-    ? `${dotY(s0)}〜${dotY(new Date(s0.getFullYear(), s0.getMonth() + t.months, s0.getDate() - 1))}（${t.months % 12 ? t.months + "ヵ月" : t.months / 12 + "年"}）`
-    : t.kind === "レンタル復帰" ? "" : `${dotY(s0)}〜`;
-  /* 契約更新：契約期間。年単位ならそのシーズンから数えて最後の年の6月30日まで（FCの契約満了日） */
-  const sy = parseInt(t.season, 10), cEnd = !t.months ? null : t.months % 12 === 0 && sy ? new Date(sy + t.months / 12, 5, 30) : s0 ? new Date(s0.getFullYear(), s0.getMonth() + t.months, s0.getDate() - 1) : null;
-  const ctr = t.kind === "契約延長" && cEnd ? `<div class="tr-club"><em>契約期間</em><span><time>${esc(`${s0 ? dotY(s0) : ""}〜${dotY(cEnd)}（${t.months % 12 ? t.months + "ヵ月" : t.months / 12 + "年"}）`)}</time></span></div>` : "";
+  /* 期間：期限付きは開始〜終了（長さ）。完全移籍・加入・昇格・契約更新は契約期間（契約年数があれば満了日まで）
+     年単位の契約は、そのシーズンを1年目として最後の年の6月30日まで（FCの契約満了日） */
+  const loan = /レンタル(移籍|加入)/.test(t.kind), s0 = t.start || t.date, sy = parseInt(t.season, 10);
+  const len = t.months ? (t.months % 12 ? t.months + "ヵ月" : t.months / 12 + "年") : "";
+  const addM = m => new Date(s0.getFullYear(), s0.getMonth() + m, s0.getDate() - 1);
+  const end = !t.months || !s0 ? null : loan || t.months % 12 || !sy ? addM(t.months) : new Date(sy + t.months / 12, 5, 30);
+  const per = !s0 || t.kind === "レンタル復帰" ? "" : end ? `${dotY(s0)}〜${dotY(end)}（${len}）` : cls !== "etc" ? `${dotY(s0)}〜` : "";
+  const ctr = !t.club && per && end ? `<div class="tr-club"><em>契約期間</em><span><time>${esc(per)}</time></span></div>` : "";
   const club = ctr || (t.club ? `<div class="tr-club">${lab ? `<em>${lab}</em>` : ""}${logo(t.club)}<span><b>${esc(t.club)}</b>${lg ? `<small>${esc(lg)}</small>` : ""}${per ? `<time>${esc(per)}</time>` : ""}</span></div>` : "");
   return `<a class="trow" href="${toNews ? `#/news/t${t.i}` : `#/player/${pslug(t.name)}`}"><div class="who">${face(t.name)}<div><b><span class="kind ${cls}">${esc(KIND_TXT[t.kind] || t.kind)}</span>${esc(t.name)}</b>
     ${meta ? `<small>${meta}</small>` : ""}</div></div>
