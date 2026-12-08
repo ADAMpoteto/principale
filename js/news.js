@@ -199,17 +199,14 @@ function buildNews() {
 function newsThumb(n) {
   /* 名字だけ：英字の名前は最後、日本語の名前は最初 */
   const surname = nm => { const w = String(nm).trim().split(/[\s　]+/); return w.length < 2 ? w[0] : /[A-Za-z]/.test(nm) ? w[w.length - 1] : w[0]; };
-  if (n.ms && n.ms.totw) { const P = n.ms.totw, k = P.length;
-    const card = x => { const pr = prof(x.name) || {}, nm = pr.roma || x.name;
-      return `<div class="tw-card"><div class="tw-in"><span class="tw-lb">TOTW</span><div class="tw-o"><b>${x.ovr ?? ""}</b><small>${esc(x.pos || "")}</small>${logo(clubName(), "tw-cl")}</div>${face(x.name, "tw-f")}
-        <div class="tw-n">${esc(surname(nm))}</div><div class="tw-ft">TEAM OF THE WEEK</div></div></div>`; };
-    return `<div class="nt nt-totw multi" style="--n:${k}"><div class="tw-l"><b>TEAM OF THE WEEK</b></div><div class="tw-cards">${P.map(card).join("")}</div></div>`; }
   /* 選手・チームの画像はすべて同じ型：見出し（英字1行）＋名前＋補足。色だけカテゴリーで変える */
   const nm2 = name => { const pr = prof(name) || {}; return `<span class="nv-nm"><span class="nv-n">${esc(pr.roma || name)}</span>${pr.roma ? `<span class="nv-j">${esc(name)}</span>` : ""}</span>`; };
+  /* 複数人（TOTWなど）：英字の名字を並べ、下に日本語名 */
+  const nmN = L => `<span class="nv-nm"><span class="nv-n">${L.map(w => esc(surname((prof(w) || {}).roma || w))).join(" / ")}</span><span class="nv-j">${L.map(esc).join("・")}</span></span>`;
   const clubLine = (pre, c) => c ? `<span class="nv-x">${pre} ${logo(c, "")}${esc(c)}</span>` : "";
   const fit = t => Math.min(12.5, 100 / Math.max(4, t.length)).toFixed(2);
-  const V = ({ ac, kick, head, who, crest, x }) => `<div class="nt nt-v ac-${ac}"><b class="nv-wm" aria-hidden="true">${esc(head)}<br>${esc(head)}<br>${esc(head)}</b><i class="nv-sl"></i><i class="nv-bar"></i>${crest ? `<div class="nv-crest">${logo(clubName(), "")}</div>` : face(who)}
-    <div class="nv-t">${kick ? `<span class="nv-k">${esc(kick)}</span>` : ""}<b class="nv-h" style="font-size:${fit(head)}cqw">${esc(head)}</b>${who && !crest ? nm2(who) : ""}${x || ""}</div></div>`;
+  const V = ({ ac, kick, head, who, crest, x }) => `<div class="nt nt-v ac-${ac}"><b class="nv-wm" aria-hidden="true">${esc(head)}<br>${esc(head)}<br>${esc(head)}</b><i class="nv-sl"></i><i class="nv-bar"></i>${crest ? `<div class="nv-crest">${logo(clubName(), "")}</div>` : Array.isArray(who) ? `<div class="nv-faces" style="--n:${who.length}">${who.map(w => face(w)).join("")}</div>` : face(who)}
+    <div class="nv-t">${kick ? `<span class="nv-k">${esc(kick)}</span>` : ""}<b class="nv-h" style="font-size:${fit(head)}cqw">${esc(head)}</b>${who && !crest ? (Array.isArray(who) ? nmN(who) : nm2(who)) : ""}${x || ""}</div></div>`;
   if (n.inj) { const x = n.inj;
     return V({ ac: "red", kick: "MEDICAL UPDATE", head: "INJURY", who: x.name }); }
   if (n.tr) { const t = n.tr;
@@ -218,6 +215,7 @@ function newsThumb(n) {
     const x = /^(加入|レンタル加入)$/.test(t.kind) ? clubLine("from", t.club) : /^(レンタル移籍|退団)$/.test(t.kind) ? clubLine("to", t.club) : "";
     return V({ ac: c[0], kick: c[1], head: c[2], who: t.name, x }); }
   if (n.ms) { const s = n.ms, m0 = n.m0, vs = m0 && m0.opp ? clubLine("vs", m0.opp) : "";
+    if (s.totw) return V({ ac: "gold", kick: "TEAM OF THE WEEK", head: "TOTW", who: s.totw.length === 1 ? s.totw[0].name : s.totw.map(x => x.name), x: vs });
     if (s.firsts || (s.v === 1 && s.def && s.def.fe && !s.club)) return V({ ac: "green", kick: "MILESTONE", head: s.def.fe, who: s.who, x: vs });
     if (s.en === "MONTHLY MVP") { const mi = s.club_mvp ? s.club_mvp - 1 : MON_EN.findIndex(x => String(s.tag || "").includes(x)), lg = s.club_mvp ? "" : String(s.tag || "").split("　")[0];
       return V({ ac: "gold", kick: mi >= 0 ? MON_EN[mi] : "MONTHLY AWARD", head: s.club_mvp ? "CLUB MVP" : "PLAYER OF THE MONTH", who: s.who, x: lg ? `<span class="nv-x">${compLogo(lg, "nv-cl")}${esc(lg)}</span>` : "" }); }

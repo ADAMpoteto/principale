@@ -5,7 +5,7 @@ const IMG_OK = {};
 function imgCands(dir, names) {
   const out = [];
   names.filter(Boolean).forEach(n => [...new Set([String(n).trim(), String(n).replace(/[\s　]/g, "")])].forEach(b =>
-    IMG_EXT.forEach(e => out.push(`images/${dir}/${b}.${e}`))));
+    IMG_EXT.forEach(e => out.push(`images/${dir}/${b}.${e}${dir === "logo" ? "?v=2" : ""}`))));
   return [...new Set(out)];
 }
 function initials(name) {
