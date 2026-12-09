@@ -255,8 +255,3 @@
 /* クラブ名変更：試合カードと同じ並び（旧エンブレム → 新エンブレム） */
 .nt-rn2 .rn-s{font-size:8.5cqw}
 .nm-top .rn-k{font-family:var(--en);font-style:italic;font-weight:800;font-size:3cqw;letter-spacing:.2em;color:var(--sky)}
-/* 複数人の写真（TOTW）：右側に少しずつ重ねて並べる */
-.nt-v .nv-faces{right:1cqw;bottom:0;top:8%;width:52cqw;display:flex;justify-content:flex-end;align-items:flex-end;z-index:2}
-.nt-v .nv-faces .face{position:relative;right:auto;top:auto;bottom:auto;height:100%;width:calc(52cqw / var(--n) + 10cqw);flex:none;margin-left:-10cqw}
-.nt-v .nv-faces .face:first-child{margin-left:0}
-.nt-v .nv-faces .face.ph{height:80%}
