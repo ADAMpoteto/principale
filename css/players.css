@@ -202,3 +202,15 @@
 .pcard .cap-tag{border:0;background:var(--blue);color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.35)}
 .pcard .cap-tag.c1{background:#f5c400;color:var(--navy)}
 .sq-note{margin:-6px 0 12px;font-size:12px;font-weight:700;color:var(--muted,#6b7785)}
+/* 個人タイトル：チーム歴と同じ白いパネルの行 */
+.ttl .ttl-r{display:flex;align-items:center;gap:14px;padding:14px 18px;border-top:1px solid var(--line)}
+.ttl .ttl-r:first-child{border-top:0}
+.ttl .ttl-i{flex:none;width:36px;height:36px;display:grid;place-items:center;background:#eef5fb;color:var(--blue);border-radius:50%}
+.ttl .ttl-i svg{width:20px;height:20px}
+.ttl .ttl-t{flex:1;min-width:0}
+.ttl .ttl-t b{display:block;font-size:15px;font-weight:700;line-height:1.35}
+.ttl .ttl-t small{display:block;font-size:12px;color:var(--tx3);line-height:1.45}
+.ttl .ttl-t .ttl-c{font-size:11px;font-weight:700;color:var(--blue)}
+.ttl .ttl-n{flex:none;font-size:12px;font-weight:700;color:var(--tx3)}
+.ttl .ttl-n b{font-family:var(--en);font-size:26px;font-weight:800;color:var(--navy);margin-right:2px}
+@media (max-width:700px){.ttl .ttl-r{padding:12px 14px;gap:12px}}

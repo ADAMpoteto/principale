@@ -150,7 +150,8 @@ function playerTitles(p, name, bySeason) {
   const S = memberSeasons(p, name, bySeason), team = {}, ind = {};
   D.seasons.filter(x => S.has(x.season)).forEach(x => String(x.titles || "").split(/[、,，\/／]/).map(t => t.trim()).filter(Boolean).forEach(t => (team[t] = team[t] || []).push(x.season)));
   (D.awards || []).filter(a => same(a.name, name)).forEach(a => { const t = (a.comp ? a.comp + "\u0001" : "") + a.title; (ind[t] = ind[t] || []).push((a.season || "") + (a.month ? `（${/月$/.test(a.month) ? a.month : a.month + "月"}）` : "")); });
-  const box = (o, empTxt) => Object.keys(o).length ? `<div class="trophies">${Object.keys(o).map(t => `<div class="trophy">${ICON.cup}${t.includes("\u0001") ? `<span class="tr-comp">${esc(t.split("\u0001")[0])}</span>` : ""}<b>${esc(t.split("\u0001").pop())}</b><small>${o[t].sort().map(esc).join("、")}</small><span class="cnt">${o[t].n || o[t].length}</span></div>`).join("")}</div>` : `<div class="panel">${empty(empTxt)}</div>`;
+  /* ほかの欄（チーム歴など）と同じ白いパネルの行：アイコン／大会・タイトル・時期／回数 */
+  const box = (o, empTxt) => Object.keys(o).length ? `<div class="panel ttl">${Object.keys(o).map(t => `<div class="ttl-r"><span class="ttl-i">${ICON.cup}</span><div class="ttl-t">${t.includes("\u0001") ? `<small class="ttl-c">${esc(t.split("\u0001")[0])}</small>` : ""}<b>${esc(t.split("\u0001").pop())}</b><small>${o[t].sort().map(esc).join("、")}</small></div><span class="ttl-n"><b>${o[t].n || o[t].length}</b>回</span></div>`).join("")}</div>` : `<div class="panel">${empty(empTxt)}</div>`;
   /* TOTW選出・クラブ月間MVP（発表済みのニュースから）：シーズンごとの回数・月 */
   const now = gameToday(), NW = buildNews().filter(n => n.ms && n.d && n.d <= now), se = n => (n.m0 && n.m0.season) || "";
   const tw = NW.filter(n => n.ms.totw && n.ms.totw.some(x => same(x.name, name))), mv = NW.filter(n => n.ms.club_mvp && same(n.ms.who, name));
