@@ -255,3 +255,12 @@
 /* クラブ名変更：試合カードと同じ並び（旧エンブレム → 新エンブレム） */
 .nt-rn2 .rn-s{font-size:8.5cqw}
 .nm-top .rn-k{font-family:var(--en);font-style:italic;font-weight:800;font-size:3cqw;letter-spacing:.2em;color:var(--sky)}
+/* クラブ月間MVP：その月の成績 */
+.mvp-lb{margin:18px 0 8px;font-size:13px;font-weight:700;color:var(--tx3)}
+.mvp-st{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);background:#fff;margin-bottom:18px}
+.mvp-st>div{padding:14px 16px;border-left:1px solid var(--line)}
+.mvp-st>div:first-child{border-left:0}
+.mvp-st span{display:block;font-size:12px;font-weight:700;color:var(--tx3)}
+.mvp-st b{display:block;font-family:var(--en);font-size:32px;font-weight:800;line-height:1.1;color:var(--navy);margin-top:4px}
+.mvp-st b small{font-family:var(--jp,inherit);font-size:12px;font-weight:700;color:var(--tx3);margin-left:2px}
+@media (max-width:700px){.mvp-st{grid-template-columns:repeat(2,minmax(0,1fr))}.mvp-st>div:nth-child(3){border-left:0}.mvp-st>div:nth-child(n+3){border-top:1px solid var(--line)}.mvp-st b{font-size:28px}}

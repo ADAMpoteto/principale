@@ -102,7 +102,7 @@ function milestones3() {
     const need = Math.max(1, Math.ceil(L.length / 2)), top = Object.values(R).filter(r => r.n >= need).sort((a, b) => b.s / b.n - a.s / a.n)[0]; if (!top) return;
     const last = L[L.length - 1], mo = parseInt(k.slice(5), 10);
     const st = [`公式戦${top.n}試合に出場`, top.g ? `${top.g}ゴール` : "", top.a ? `${top.a}アシスト` : ""].filter(Boolean).join("、");
-    push(last, `r-mvp-${k}`, `${top.name}選手 ${mo}月度クラブ月間MVP受賞`, { who: top.name, en: "MONTHLY MVP", club_mvp: mo,
+    push(last, `r-mvp-${k}`, `${top.name}選手 ${mo}月度クラブ月間MVP受賞`, { who: top.name, en: "MONTHLY MVP", club_mvp: mo, st: { n: top.n, g: top.g, a: top.a, avg: top.s / top.n },
       html: `<p>${esc(clubName())}の${mo}月のクラブ月間MVPに、${esc(top.name)}選手が選ばれました。${mo}月は${st}しました。</p><p class="nbtn"><a class="btn" href="#/player/${pslug(top.name)}">PLAYER PROFILE</a></p>` }); });
   /* シーズン終了のまとめと、昇格／優勝／降格（次のシーズンの試合が入ったら） */
   const SS = [...new Set(D.matches.map(m => m.season).filter(Boolean))].sort();
@@ -259,7 +259,9 @@ function newsBody(n) {
   if (n.ms && n.ms.totw) { const m = n.m0, L = n.ms.totw;
     return P(`${when(m)}での活躍が評価され、${L.map(x => `${esc(x.name)}選手`).join("、")}がTOTWに選ばれました！`) + rel(m, L.map(x => x.name)); }
   if (n.ms && n.ms.club_mvp) { const s = n.ms;
-    return P(`${s.club_mvp}月度のクラブ月間MVPに、${esc(s.who)}選手が選ばれました！`) + rel(null, [s.who]); }
+    /* その月の成績：出場・得点・アシスト・平均評価 */
+    const t = s.st, box = t ? `<div class="mvp-st">${[["出場", t.n, "試合"], ["得点", t.g, ""], ["アシスト", t.a, ""], ["平均評価", t.avg.toFixed(2), ""]].map(([k, v, u]) => `<div><span>${k}</span><b>${v}${u ? `<small>${u}</small>` : ""}</b></div>`).join("")}</div>` : "";
+    return P(`${s.club_mvp}月度のクラブ月間MVPに、${esc(s.who)}選手が選ばれました！`) + (t ? `<p class="mvp-lb">${s.club_mvp}月の成績</p>` + box : "") + rel(null, [s.who]); }
   if (n.ms && /^(AWARD|MONTHLY MVP)$/.test(n.ms.en || "") && !n.ms.totw) { const s = n.ms, aw = (D.awards || []).find(a => same(a.name, s.who) && a.date && dKey(a.date) === dKey(n.d)) || {};
     return P(`${esc(s.who)}選手が、${esc(aw.comp || "")}${aw.comp ? "の" : ""}${aw.month ? esc(aw.month) + "の" : ""}${esc(aw.title || "賞")}を受賞しました！`) + (aw.memo ? P(esc(aw.memo)) : "") + rel(null, [s.who]); }
   if (n.ms && n.ms.html) return n.ms.html;
