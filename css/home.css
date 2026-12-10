@@ -127,3 +127,8 @@
   .kv-vs .logo.xl{width:80px;height:80px}
   .kv-vs b{font-size:36px;flex:none}
 }
+/* PC：シーズン成績の枠を左の順位表と同じ高さまで伸ばす */
+@media (min-width:701px){
+  .h-season{display:flex;flex-direction:column}
+  .h-season>.tiles{flex:1;grid-auto-rows:1fr}
+}

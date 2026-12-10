@@ -63,7 +63,7 @@ function vMatch(id) {
     return side === "me" ? m.scorers.map(x => `<li><span>${esc(x.name)}</span><em>${x.n > 1 ? "×" + x.n : ""}</em></li>`).join("") : ""; };
   const hL = gl(h.hs), aL = gl(h.as);
   const team = (c, lab) => `<div class="mh-team">${logo(c, "xl")}<b>${clubName2(c)}</b><small>${lab}</small></div>`;
-  const resLab = { W: "WIN", L: "LOSE", D: "DRAW" }[m.res];
+  const resLab = m.pkRes ? { W: "PK WIN", L: "PK LOSE" }[m.pkRes] : { W: "WIN", L: "LOSE", D: "DRAW" }[m.res];
   const info = [["KICK OFF", "キックオフ", m.played ? kickoff(m) : ""], ["STADIUM", "スタジアム", venue(m)], ["WEATHER", "天気", m.weather ? `${WX[m.weather] || ""}${esc(m.weather)}` : ""], ["ATTENDANCE", "観客数", m.att ? fmtN(m.att) + "人" : ""]].filter(x => x[2]);
   return `<section class="mh"><div class="mh-in">
       <div class="mh-top">${compLogo(m.comp, "mh-cl")}<div class="mh-cn">${roundBr(m)}</div></div>
@@ -71,7 +71,7 @@ function vMatch(id) {
       <div class="mh-vs">${team(h.home, "HOME")}
         <div class="mh-c">${m.played ? `<div class="mh-score"><b>${m.ha === "A" ? m.ga : m.gf}</b><i></i><b>${m.ha === "A" ? m.gf : m.ga}</b></div>
           ${m.pk ? `<div class="mh-pk">PK ${m.ha === "A" ? m.pk.b + " - " + m.pk.a : m.pk.a + " - " + m.pk.b}</div>` : ""}
-          <div class="mh-ft">試合終了</div>${resLab ? `<div class="mh-res ${m.res}">${resLab}</div>` : ""}`
+          <div class="mh-ft">試合終了</div>${resLab ? `<div class="mh-res ${m.pkRes || m.res}">${resLab}</div>` : ""}`
         : `<div class="mh-kick">${esc(kickoff(m) || "VS")}</div><div class="mh-ft">${kickoff(m) ? "KICK OFF" : ""}</div>`}</div>
         ${team(h.away, "AWAY")}</div>
       ${m.played && (hL || aL) ? `<div class="mh-goals"><ul class="h">${hL}</ul><ul class="a">${aL}</ul></div>` : ""}
@@ -292,18 +292,20 @@ function matchLineup(m) {
     const wgt = g.map((_, i) => i === g.length - 1 && g.length > 1 && back3(side) && L(side).some(l => l.role === "先発" && /^(LB|RB)$/.test(l.pos)) ? 1.7 : 1).slice(1);
     const tot = wgt.reduce((a, b) => a + b, 0) || 1; let acc = 0;
     const r = {}; g.forEach((gr, i) => { if (i) acc += wgt[i - 1]; const base = g.length > 1 ? 14 + acc * 60 / tot : 44; gr.ys.forEach(y => r[y] = base); });
-    r.wbGap = g.length > 1 ? wgt[wgt.length - 1] * 60 / tot : 0;
+    r.wbGap = g.length > 1 ? wgt[wgt.length - 1] * 60 / tot : 0; r.n = g.length;
     return r; })());
   const posXY = (pos, side) => { curSide = side; const b = baseXY(pos), x = lineX(side)[pos];
     const y = pos === "GK" ? b[1] : lineY(side)[b[1]] ?? b[1];
     return [x ?? b[0], isWB(pos, side) ? y - lineY(side).wbGap * 0.5 : y]; };
+  const dense = () => [h.hs, h.as].some(sd => (lineY(sd).n || 0) >= 5);
   /* 1枚のピッチに両チーム（ホームは下、アウェイは上） */
   const dots = (side, top) => { const used = {};
     return L(side).filter(l => l.role === "先発").map(l => {
       let [x, y] = posXY(l.pos, side);
       const k = x + "," + y; used[k] = (used[k] || 0) + 1; x += (used[k] - 1) * 14 * (used[k] % 2 ? 1 : -1);
       /* 横向きのピッチ：ホームは左から右へ、アウェイは右から左へ攻める */
-      const dep = l.pos === "GK" ? 6.5 : 15 + Math.max(0, Math.min(1, (74 - y) / 60)) * 30;
+      /* 列が5つ以上ある布陣（PC）は、列の間を少し広げて選手を小さめにする（名前と隣の評価点が重ならないように） */
+      const dn = dense(), t = Math.max(0, Math.min(1, (74 - y) / 60)), dep = l.pos === "GK" ? 6.5 : dn ? 15 + t * 31 : 15 + t * 30;
       const X = top ? 100 - dep : dep, Y = Math.max(9, Math.min(91, top ? 100 - x : x));
       return link(l, `<span class="lp-ph">${face(l.name, "", l.no)}${badges(l)}</span><span class="lp-nm">${hurtIn(m, l) ? INJ_MARK : ""}${l.no != null ? `<b>${l.no}</b>` : ""}${esc(l.name)}</span>`, `lp ${side}${X > 78 ? " rl" : ""}`).replace(/^<(a|div) class="([^"]+)"/, `<$1 class="$2" style="left:${X}%;top:${Y}%"`);
     }).join(""); };
@@ -320,7 +322,7 @@ function matchLineup(m) {
   const mob = `<div class="lpm"><div class="lpm-tabs">${tab(h.hs, 0)}${tab(h.as, 1)}</div>
     ${[h.hs, h.as].map((sd, i) => `<div class="lpm-field s${i}">${PITCH_SVG_V}${vdots(sd) || `<p class="lpm-none">メンバーの記録はありません</p>`}</div>`).join("")}</div>`;
   const pitch = mob + `<div class="lpitch"><div class="lp-team"><span>${logo(club(h.hs), "sm")}${esc(club(h.hs))}<small>${esc(m.form[h.hs] || "")}</small></span><span><small>${esc(m.form[h.as] || "")}</small>${esc(club(h.as))}${logo(club(h.as), "sm")}</span></div>
-    <div class="lp-field">${PITCH_SVG}${dots(h.hs, false)}${dots(h.as, true)}</div></div>`;
+    <div class="lp-field${dense() ? " dense" : ""}">${PITCH_SVG}${dots(h.hs, false)}${dots(h.as, true)}</div></div>`;
   /* 控え：ホームとアウェイを左右に並べる（途中出場→ベンチの順） */
   const subEv = l => m.ev.find(e => e.kind === "交代" && e.side === l.side && same(e.player, l.name));
   const row = l => { const used = l.role === "途中出場", e = used ? subEv(l) : null;

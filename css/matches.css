@@ -188,9 +188,9 @@
 .lp-field{aspect-ratio:105/68;max-height:none;background:repeating-linear-gradient(90deg,#3a7d52 0 5%,#357349 5% 10%)}
 .lp-field::before{background:linear-gradient(rgba(255,255,255,.4),rgba(255,255,255,.4)) center/2px 100% no-repeat}
 .lp-field::after{width:auto;height:26%;aspect-ratio:1}
-.lp{width:76px}
+.lp{width:70px}
 .lp-ph{width:44px;height:44px}
-.lp-nm{white-space:normal;overflow:visible;text-overflow:clip;max-width:80px;word-break:keep-all;overflow-wrap:anywhere;line-height:1.15}
+.lp-nm{white-space:normal;overflow:visible;text-overflow:clip;max-width:70px;word-break:keep-all;overflow-wrap:anywhere;line-height:1.15}
 @media (max-width:700px){
   .lp{width:44px;gap:2px}
   .lp-ph{width:26px;height:26px;border-width:1.5px}
@@ -445,3 +445,10 @@
 .res{line-height:1;text-box:trim-both cap alphabetic}
 /* ピッチ上の選手：丸（顔写真）の中心を位置に合わせる。名前の行数で丸が上下にずれないよう、名前は丸の下にぶら下げる */
 .lp .lp-nm{position:absolute;top:calc(100% + 3px);left:0;right:0;margin:0 auto}
+/* PC：列が多い布陣はひと回り小さく（名前と隣の評価点が重ならないように） */
+@media (min-width:701px){
+  .lp-field.dense .lp{width:68px}
+  .lp-field.dense .lp-ph{width:38px;height:38px}
+  .lp-field.dense .lp-nm{font-size:10px;max-width:70px}
+  .lp-field.dense .lp-ph .rt{transform:scale(.88);transform-origin:right top}
+}
