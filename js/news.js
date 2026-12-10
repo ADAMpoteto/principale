@@ -326,7 +326,7 @@ function vNewsDetail(id) {
 
 function vNews(id) {
   if (id) return vNewsDetail(id);
-  const all = buildNews(), cats = [...Object.keys(NCAT), "ALL"];
+  const all = buildNews(), cats = ["ALL", ...Object.keys(NCAT)];
   if (!cats.includes(ST.ncat)) ST.ncat = "ALL";
   const L = all.filter(n => ST.ncat === "ALL" || ncat(n) === ST.ncat);
   return band("NEWS", "ニュース") + `<div class="wrap">
