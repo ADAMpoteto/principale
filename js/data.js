@@ -72,8 +72,9 @@ async function loadAll() {
     const ha = isMe(home) ? "H" : "A", opp = ha === "H" ? away : home;
     const gf = ha === "H" ? hg : ag, ga = ha === "H" ? ag : hg, played = gf != null && ga != null;
     const pk = pkr ? (ha === "H" ? pkr : { a: pkr.b, b: pkr.a }) : null;
-    const res = !played ? "U" : gf > ga ? "W" : gf < ga ? "L" : pk ? (pk.a > pk.b ? "W" : "L") : "D";
-    return { i, season: F(o, "シーズン"), date, key: dKey(date), comp: F(o, "大会") || "試合", round: F(o, "節・ラウンド"), ha, opp, gf, ga, pk, res, played,
+    /* PK戦までいった試合は、記録上は引き分け（勝ち抜けたかは pkRes：W/L） */
+    const res = !played ? "U" : gf > ga ? "W" : gf < ga ? "L" : "D", pkRes = played && pk && gf === ga ? (pk.a > pk.b ? "W" : "L") : "";
+    return { i, season: F(o, "シーズン"), date, key: dKey(date), comp: F(o, "大会") || "試合", round: F(o, "節・ラウンド"), ha, opp, gf, ga, pk, res, pkRes, played,
       scorers: parseNames(F(o, "得点者")), assists: parseNames(F(o, "アシスト")), mom: F(o, "MOM"), stadium: F(o, "スタジアム"), kick: half(F(o, "キックオフ")), weather: F(o, "天気"), att: num(F(o, "観客数")),
       memo: F(o, "メモ"), video: F(o, "動画"), ts: {}, form: {}, lu: [], luOpp: [], bench: [], benchOpp: [], ev: [] };
   }).filter(Boolean);
@@ -124,7 +125,7 @@ async function loadAll() {
     const kicks = m.ev.filter(e => /^PK戦（成功）/.test(e.kind));
     if (!m.pk && m.played && m.gf === m.ga && m.ev.some(e => /^PK戦（/.test(e.kind))) {
       m.pk = { a: kicks.filter(e => e.side === "me").length, b: kicks.filter(e => e.side === "opp").length };
-      m.res = m.pk.a > m.pk.b ? "W" : m.pk.a < m.pk.b ? "L" : "D"; }
+      m.res = "D"; m.pkRes = m.pk.a > m.pk.b ? "W" : m.pk.a < m.pk.b ? "L" : ""; }
     if (!m.played) return;
     /* 得点者・アシストが空欄なら、出場選手 → 試合経過 の順で補う */
     if (!m.scorers.length) {
@@ -138,7 +139,7 @@ async function loadAll() {
         : count(m.ev.filter(e => e.side === "me" && isGoal(e) && e.rel).map(e => e.rel));
     }
     /* MOM が空欄なら最高評価の選手（勝ったチームから。引き分けは両チームから） */
-    if (!m.mom) { const r = (m.res === "W" ? m.lu : m.res === "L" ? (m.luOpp || []) : [...m.lu, ...(m.luOpp || [])]).filter(l => l.rating != null).sort((a, b) => b.rating - a.rating)[0]; if (r) { m.mom = r.name; m.momL = r; } }
+    if (!m.mom) { const rr = m.pkRes || m.res, r = (rr === "W" ? m.lu : rr === "L" ? (m.luOpp || []) : [...m.lu, ...(m.luOpp || [])]).filter(l => l.rating != null).sort((a, b) => b.rating - a.rating)[0]; if (r) { m.mom = r.name; m.momL = r; } }
     else m.momL = m.lu.find(l => same(l.name, m.mom));
   });
   D.played = D.matches.filter(m => m.played);
@@ -195,7 +196,7 @@ async function loadAll() {
     const lg = (D.matches.find(m => m.season === se && tier(m.comp)) || {}).comp || "", L = D.matches.filter(m => m.season === se && m.comp === lg);
     const r = D.table.find(t => t.season === se && t.comp === lg && isMe(t.club)), titles = [];
     if (L.length && L.every(m => m.played) && r && r.rank === 1) titles.push(lg);
-    D.matches.filter(m => m.season === se && m.played && !tier(m.comp) && /決勝/.test(m.round || "") && !/準/.test(m.round || "") && (m.res === "W" || (m.pk && m.pk.a > m.pk.b))).forEach(m => titles.push(m.comp));
+    D.matches.filter(m => m.season === se && m.played && !tier(m.comp) && /決勝/.test(m.round || "") && !/準/.test(m.round || "") && (m.res === "W" || m.pkRes === "W")).forEach(m => titles.push(m.comp));
     return { season: se, league: lg, rank: r ? r.rank : null, titles: titles.join("、"), cap: capOf(se), vcap: vcapOf(se), fa: "", comment: "" };
   });
   /* 選手の推移シート：レンタル先が入っている行は、レンタル先での成績 */

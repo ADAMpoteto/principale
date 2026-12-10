@@ -122,7 +122,7 @@ function allTime(all, big) {
   let w = 0, u = 0, c = 0, sc = 0, bw = 0, bu = 0, bc = 0, bs = 0;
   L.forEach(m => { w = m.res === "W" ? w + 1 : 0; u = m.res === "L" ? 0 : u + 1; c = m.ga === 0 ? c + 1 : 0; sc = m.gf > 0 ? sc + 1 : 0; bw = Math.max(bw, w); bu = Math.max(bu, u); bc = Math.max(bc, c); bs = Math.max(bs, sc); });
   const most = [...L].sort((a, b) => b.gf - a.gf || (b.gf - b.ga) - (a.gf - a.ga))[0];
-  const pk = L.filter(m => m.pk), pkW = pk.filter(m => m.res === "W").length;
+  const pk = L.filter(m => m.pk), pkW = pk.filter(m => m.pkRes === "W").length;
   const att = H.filter(m => m.att), topA = [...att].sort((a, b) => b.att - a.att)[0];
   const pos = L.map(m => tv(m, "me", "ボール支配率")).filter(v => v != null);
   const fm = {}; L.forEach(m => { const f = m.form && m.form.me; if (f) fm[f] = (fm[f] || 0) + 1; }); const fTop = Object.entries(fm).sort((a, b) => b[1] - a[1])[0];

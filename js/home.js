@@ -32,12 +32,13 @@ function vHome() {
       ${sec("STANDINGS", st ? st.comp : "順位表", "#/table", "MORE")}
       ${me ? `<div class="stc"><div class="stc-rk"><b>${me.rank}</b><small>位</small></div><div class="stc-r"><span>${me.p}試合</span><b>${me.w}勝 ${me.d}分 ${me.l}敗</b><span>勝点 <b>${me.pts}</b>　得失点差 ${me.gf - me.ga > 0 ? "+" : ""}${me.gf - me.ga}${asOf ? `　（${asOf} 時点）` : ""}</span></div></div>` : ""}
       ${st ? st.html : `<div class="panel">${empty("順位表はまだありません。")}</div>`}
-    </div><div>
+    </div><div class="h-season">
       ${sec("SEASON", s)}
       ${r.n ? `<div class="tiles" style="grid-template-columns:1fr 1fr">
         <div class="tile"><span>成績</span><b class="rec">${r.w}<small>勝</small>${r.d}<small>分</small>${r.l}<small>敗</small></b></div>
         <div class="tile"><span>直近5試合</span><b class="form5" style="margin-top:8px">${L.slice(-5).map(wdl).join("")}</b></div>
-        <div class="tile"><span>得点</span><b>${r.gf}</b></div><div class="tile"><span>失点</span><b>${r.ga}</b></div></div>` : `<div class="panel">${empty("まだ試合がありません。")}</div>`}
+        <div class="tile"><span>得点</span><b>${r.gf}</b></div><div class="tile"><span>失点</span><b>${r.ga}</b></div>
+        <div class="tile"><span>得失点差</span><b>${r.gf - r.ga > 0 ? "+" : ""}${r.gf - r.ga}</b></div><div class="tile"><span>クリーンシート</span><b>${r.cs}</b></div></div>` : `<div class="panel">${empty("まだ試合がありません。")}</div>`}
     </div></div>
   </div>
   <div class="wrap">${tops.length ? sec("TOP PLAYERS", "チーム内ランキング", "#/stats", "MORE") + `<div class="sgrid sgrid3">${tops.join("")}</div>` : ""}</div>`;
