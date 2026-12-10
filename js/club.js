@@ -86,7 +86,9 @@ function trRow(t, toNews) {
   const len = t.months ? (t.months % 12 ? t.months + "ヵ月" : t.months / 12 + "年") : "";
   const addM = m => new Date(s0.getFullYear(), s0.getMonth() + m, s0.getDate() - 1);
   const end = !t.months || !s0 ? null : loan || t.months % 12 || !sy ? addM(t.months) : new Date(sy + t.months / 12, 5, 30);
-  const per = !s0 || t.kind === "レンタル復帰" ? "" : end ? `${dotY(s0)}〜${dotY(end)}（${len}）` : cls !== "etc" ? `${dotY(s0)}〜` : "";
+  /* 契約更新の期間は、発表日ではなくそのシーズンの初日（7月1日）から */
+  const from = t.kind === "契約延長" && sy ? new Date(sy, 6, 1) : s0;
+  const per = !s0 || t.kind === "レンタル復帰" ? "" : end ? `${dotY(from)}〜${dotY(end)}（${len}）` : cls !== "etc" ? `${dotY(s0)}〜` : "";
   const ctr = !t.club && per && end ? `<div class="tr-club"><em>契約期間</em><span><time>${esc(per)}</time></span></div>` : "";
   const club = ctr || (t.club ? `<div class="tr-club">${lab ? `<em>${lab}</em>` : ""}${logo(t.club)}<span><b>${esc(t.club)}</b>${lg ? `<small>${esc(lg)}</small>` : ""}${per ? `<time>${esc(per)}</time>` : ""}</span></div>` : "");
   return `<a class="trow" href="${toNews ? `#/news/t${t.i}` : `#/player/${pslug(t.name)}`}"><div class="who">${face(t.name)}<div><b><span class="kind ${cls}">${esc(KIND_TXT[t.kind] || t.kind)}</span>${esc(t.name)}</b>
