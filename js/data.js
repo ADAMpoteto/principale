@@ -200,8 +200,12 @@ async function loadAll() {
     return { season: se, league: lg, rank: r ? r.rank : null, titles: titles.join("、"), cap: capOf(se), vcap: vcapOf(se), fa: "", comment: "" };
   });
   /* 選手の推移シート：レンタル先が入っている行は、レンタル先での成績 */
-  D.loans = got.gr.map(o => ({ season: F(o, "シーズン"), date: pDate(F(o, "日付")), name: F(o, "名前"), club: F(o, "レンタル先"), apps: num(F(o, "出場")), g: num(F(o, "得点")),
-    a: num(F(o, "アシスト")), rating: num(F(o, "平均評価")), memo: F(o, "メモ") })).filter(x => x.name && x.club).sort((x, y) => (x.date || 0) - (y.date || 0));
+  /* 所属先（自動）：移籍シートから期限付き移籍先・完全移籍先が入る。成績が入っている行だけ使う。
+     perm：退団（完全移籍）先での成績 */
+  D.loans = got.gr.map(o => ({ season: F(o, "シーズン"), date: pDate(F(o, "日付")), name: F(o, "名前"), club: F(o, "所属先（自動）") || F(o, "レンタル先"), apps: num(F(o, "出場")), g: num(F(o, "得点")),
+    a: num(F(o, "アシスト")), rating: num(F(o, "平均評価")), memo: F(o, "メモ") })).filter(x => x.name && x.club && [x.apps, x.g, x.a, x.rating].some(v => v != null))
+    .map(x => ({ ...x, perm: D.trans.some(t => t.kind === "退団" && same(t.name, x.name) && same(t.club, x.club)) && !D.trans.some(t => t.kind === "レンタル移籍" && same(t.name, x.name) && same(t.club, x.club)) }))
+    .sort((x, y) => (x.season || "").localeCompare(y.season || "") || (x.date || 0) - (y.date || 0));
   const ss = new Set([...D.matches, ...D.trans, ...D.table, ...D.seasons, ...D.loans].map(x => x.season).filter(Boolean));
   if (!ss.size && D.conf["最初のシーズン"]) ss.add(D.conf["最初のシーズン"]);
   /* 最初のシーズンより前（ノンリーグ時代）はシーズン選択に出さない */
