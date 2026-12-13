@@ -76,13 +76,19 @@ function vPlayer(name) {
     ${info.length ? sec("PROFILE", "プロフィール") + `<div class="prof p4" style="--n:${info.length}">${info.map(([k, v]) => `<div><span>${k}</span><b>${esc(v)}</b></div>`).join("")}</div>` : ""}
     ${p.memo ? `<p style="color:var(--tx2);margin:12px 0 0">${esc(p.memo)}</p>` : ""}
     ${playerFirsts(all)}${playerTitles(p, name, bySeason)}${playerHistory(p, name, bySeason)}
-    ${bySeason.length ? sec("CAREER", "シーズン別成績") + `<div class="tw"><table class="t"><thead><tr><th class="l" style="padding-left:16px">シーズン</th><th>出場</th><th>得点</th><th>アシスト</th><th>平均評価</th><th>MOM</th></tr></thead><tbody>
-      ${bySeason.map(({ se, x }) => `<tr><td class="l" style="padding-left:16px">${esc(se)}</td><td>${x.apps}</td><td>${x.g}</td><td>${x.a}</td><td>${rt(x.rating)}</td><td>${x.mom}</td></tr>`).join("")}
-      ${all && bySeason.length > 1 ? `<tr class="me"><td class="l" style="padding-left:16px">通算</td><td>${all.apps}</td><td>${all.g}</td><td>${all.a}</td><td>${rt(all.rating)}</td><td>${all.mom}</td></tr>` : ""}</tbody></table></div>` : ""}
-    ${(() => { const LL = D.loans.filter(x => same(x.name, name)); if (!LL.length) return "";
-      return sec("OTHER CLUBS", "他クラブでの成績") + `<div class="tw"><table class="t lt"><thead><tr><th class="l" style="padding-left:16px">シーズン</th><th class="l">クラブ</th><th>出場</th><th>得点</th><th>アシスト</th><th class="t-mh">平均評価</th><th class="t-mh">更新日</th></tr></thead><tbody>
-        ${LL.map(x => `<tr><td class="l" style="padding-left:16px">${esc(x.season)}</td><td class="club l"><div>${logo(x.club, "sm")}<span>${esc(x.club)}<small style="display:block;color:var(--tx3);font-weight:500;font-size:11px">${x.perm ? "完全移籍" : "期限付き移籍"}${leagueOf(x.club) ? `・${esc(leagueOf(x.club))}` : ""}</small></span></div></td>
-          <td>${x.apps ?? ""}</td><td>${x.g ?? ""}</td><td>${x.a ?? ""}</td><td class="t-mh">${rt(x.rating)}</td><td class="t-mh">${dotY(x.date)}</td></tr>`).join("")}</tbody></table></div>`; })()}
+    ${(() => { /* シーズン別成績：Principaleと他クラブ（期限付き・完全移籍先）を1つの表に。シーズン順、同じシーズンはPrincipaleが先 */
+      const me = clubName(), LL = D.loans.filter(x => same(x.name, name));
+      const R = [...bySeason.map(({ se, x }) => ({ se, c: me, own: true, apps: x.apps, g: x.g, a: x.a, rating: x.rating, mom: x.mom })),
+        ...LL.map(x => ({ se: x.season, c: x.club, note: x.perm ? "完全移籍" : "期限付き移籍", apps: x.apps, g: x.g, a: x.a, rating: x.rating, mom: null }))]
+        .sort((x, y) => (x.se || "").localeCompare(y.se || "") || (y.own ? 1 : 0) - (x.own ? 1 : 0));
+      if (!R.length) return "";
+      const sum = k => R.reduce((n, r) => n + (r[k] || 0), 0), wr = R.filter(r => r.rating != null && r.apps), tot = { apps: sum("apps"), g: sum("g"), a: sum("a"), mom: sum("mom"),
+        rating: wr.length ? wr.reduce((n, r) => n + r.rating * r.apps, 0) / wr.reduce((n, r) => n + r.apps, 0) : null };
+      const lg = c => (clubInfo(c) || {}).league || "";
+      const td = r => `<td class="club l"><div>${logo(r.c, "sm")}<span>${esc(r.c)}${r.note || (!r.own && lg(r.c)) ? `<small class="cr-n">${[r.note, r.own ? "" : lg(r.c)].filter(Boolean).map(esc).join("・")}</small>` : ""}</span></div></td>`;
+      return sec("CAREER", "シーズン別成績") + `<div class="tw"><table class="t lt cr"><thead><tr><th class="l cr-se">シーズン</th><th class="l">クラブ</th><th>出場</th><th>得点</th><th>アシスト</th><th>平均評価</th><th class="t-mh">MOM</th></tr></thead><tbody>
+        ${R.map(r => `<tr><td class="l cr-se">${esc(r.se)}</td>${td(r)}<td>${r.apps ?? ""}</td><td>${r.g ?? ""}</td><td>${r.a ?? ""}</td><td>${rt(r.rating)}</td><td class="t-mh">${r.mom ?? ""}</td></tr>`).join("")}
+        ${R.length > 1 ? `<tr class="me"><td class="l cr-se">通算</td><td class="l"></td><td>${tot.apps}</td><td>${tot.g}</td><td>${tot.a}</td><td>${rt(tot.rating)}</td><td class="t-mh">${tot.mom}</td></tr>` : ""}</tbody></table></div>`; })()}
     ${ratings.length ? sec("RATING", "試合ごとの評価") + `<div class="chart">${ratingChart(ratings.slice(-30))}</div>` : ""}
     ${matches.length ? sec("MATCHES", "出場試合") + `<div class="panel">
       ${matches.map(({ m, l }, i) => { const st = [l.s["出場時間"] != null ? `${l.s["出場時間"]}分` : l.role !== "先発" ? "途中出場" : "", l.s["得点"] ? `${l.s["得点"]}得点` : "", l.s["アシスト"] ? `${l.s["アシスト"]}アシスト` : ""].filter(Boolean);
@@ -206,6 +212,8 @@ function historyRows(p, name, bySeason) {
   D.loans.filter(x => same(x.name, name) && x.club && !x.perm && !T.some(t => t.kind === "レンタル移籍" && same(t.club, x.club)))
     .forEach(x => { if (!R.concat(cur ? [{ c: cur.c }] : []).some(r => same(r.c, x.club))) R.push({ p: yr(x.season), c: x.club, note: "期限付き移籍" }); });
   if (cur) R.push({ p: `${cur.p0}〜`, c: cur.c, note: cur.note });
+  /* 同じ年の「2026〜2026」は「2026」に */
+  R.forEach(r => { r.p = String(r.p).replace(/^(\d{4})〜\1$/, "$1"); });
   return R;
 }
 
