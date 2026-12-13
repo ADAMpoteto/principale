@@ -25,6 +25,18 @@ function money(v) {
   const sg = v < 0 ? "-" : "", s2 = s.replace(/^-/, "");
   return sg + (/[€$£]/.test(u) ? u + s2 : s2 + u);
 }
+/* 省略しない金額（€80,000）と、円の目安（設定シート「1ユーロの円」、なければ185円） */
+function moneyFull(v) {
+  if (v == null) return "";
+  const u = D.conf["通貨の単位"] || "€", s = fmtN(Math.abs(v)), sg = v < 0 ? "-" : "";
+  return sg + (/[€$£]/.test(u) ? u + s : s + u);
+}
+const eurJpy = () => num(D.conf["1ユーロの円"]) || 185;
+function yen(v) {
+  if (v == null) return "";
+  const y = v * eurJpy();
+  return y >= 1e8 ? fmtN(y / 1e8, y % 1e8 ? 1 : 0) + "億円" : y >= 1e4 ? fmtN(y / 1e4) + "万円" : fmtN(y) + "円";
+}
 /* スローガン：前半はベタ、後半は縁取り（「,」「、」で区切る） */
 function slogan(t) {
   t = String(t || "").trim(); if (!t) return "";

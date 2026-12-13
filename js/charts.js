@@ -22,14 +22,17 @@ function ratingChart(items) {   /* items: [{m, r}] 試合ごとの評価 */
 }
 function lineChart(series, opt) {  /* series: [{name, color, dash, pts:[{x:Date, v, tip}]}] */
   const all = series.flatMap(s => s.pts); if (all.length < 2) return "";
-  const fm = opt.fmt || (v => v), W = 640, H = 200, pl = opt.fmt ? 52 : 30, pr = 118, pt = 12, pb = 24;
+  const fm = opt.fmt || (v => v), fm2 = opt.fmt2, W = 640, H = 200, pt = 12, pb = 24;
+  /* 左の目盛りの幅は一番長い数字に合わせる。右に2つ目の目盛り（円など）があるときは、線の端の名前は出さない */
+  const lw = opt.fmt ? Math.max(...all.map(p => String(fm(p.v)).length), String(fm(0)).length) : 0;
   const xs = all.map(p => +p.x), x0 = Math.min(...xs), x1 = Math.max(...xs) || x0 + 1;
   let lo = Math.min(...all.map(p => p.v)), hi = Math.max(...all.map(p => p.v)); let st = 5;
   if (opt.fmt) { const r = (hi - lo) || hi || 1, m = Math.pow(10, Math.floor(Math.log10(r / 4))); st = [1, 2, 2.5, 5, 10].map(k => k * m).find(k => r / k <= 5); lo = Math.max(0, Math.floor(lo / st) * st - (hi === lo ? st : 0)); hi = Math.ceil(hi / st) * st + (hi === lo ? st : 0); }
   else { lo = Math.floor((lo - 2) / 5) * 5; hi = Math.ceil((hi + 1) / 5) * 5; }
+  const pl = opt.fmt ? Math.max(52, 12 + Math.max(lw, String(fm(hi)).length) * 6.6) : 30, pr = fm2 ? 16 + Math.max(...[lo, hi].map(v => String(fm2(v)).length)) * 11 : 118;
   const X = v => pl + (x1 === x0 ? 0.5 : (v - x0) / (x1 - x0)) * (W - pl - pr), Y = v => pt + (1 - (v - lo) / (hi - lo)) * (H - pt - pb);
   let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(opt.label)}">`;
-  for (let v = lo; v <= hi + 1e-9; v += st) s += `<line class="gl" x1="${pl}" x2="${W - pr}" y1="${Y(v)}" y2="${Y(v)}"/><text class="ax" x="${pl - 6}" y="${Y(v) + 3}" text-anchor="end">${fm(v)}</text>`;
+  for (let v = lo; v <= hi + 1e-9; v += st) s += `<line class="gl" x1="${pl}" x2="${W - pr}" y1="${Y(v)}" y2="${Y(v)}"/><text class="ax" x="${pl - 6}" y="${Y(v) + 3}" text-anchor="end">${fm(v)}</text>${fm2 ? `<text class="ax" x="${W - pr + 8}" y="${Y(v) + 3}" text-anchor="start">${fm2(v)}</text>` : ""}`;
   const ticks = [...new Set(all.map(p => fmtD(p.x)))].map(t => all.find(p => fmtD(p.x) === t).x);
   ticks.forEach((t, i) => { if (ticks.length <= 6 || i % Math.ceil(ticks.length / 6) === 0) s += `<text class="ax" x="${X(+t)}" y="${H - 6}" text-anchor="middle">${t.getFullYear()}/${t.getMonth() + 1}</text>`; });
   series.forEach(sr => {
@@ -37,7 +40,7 @@ function lineChart(series, opt) {  /* series: [{name, color, dash, pts:[{x:Date,
     s += `<polyline fill="none" stroke="${sr.color}" stroke-width="2" ${sr.dash ? 'stroke-dasharray="5 4"' : ""} stroke-linejoin="round" points="${sr.pts.map(p => `${X(+p.x)},${Y(p.v)}`).join(" ")}"/>`;
     sr.pts.forEach(p => s += `<circle cx="${X(+p.x)}" cy="${Y(p.v)}" r="4" fill="${sr.color}" stroke="#fff" stroke-width="2"/><circle class="hit" cx="${X(+p.x)}" cy="${Y(p.v)}" r="12" data-tip="${esc(p.tip)}"/>`);
     const lp = sr.pts[sr.pts.length - 1];
-    s += `<text x="${X(+lp.x) + 9}" y="${Y(lp.v) + 4}" fill="#1c2833" font-size="12" font-weight="700">${esc(sr.name)} ${esc(fm(lp.v))}</text>`;
+    if (!fm2) s += `<text x="${X(+lp.x) + 9}" y="${Y(lp.v) + 4}" fill="#1c2833" font-size="12" font-weight="700">${esc(sr.name)} ${esc(fm(lp.v))}</text>`;
   });
   return s + `</svg>`;
 }

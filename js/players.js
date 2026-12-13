@@ -62,7 +62,7 @@ function vPlayer(name) {
     { name: "ポテンシャル", color: "#D9702A", dash: true, pts: G.filter(g => g.pot != null && g.date).map(g => ({ x: g.date, v: g.pot, tip: `<b>${fmtD(g.date)}</b><br>ポテンシャル ${g.pot}` })) }
   ], { label: "総合値とポテンシャルの推移" }) : "";
   const GV = G.filter(g => g.value != null && g.date);
-  const valChart = GV.length >= 2 ? lineChart([{ name: "市場価値", color: "#2E86C8", pts: GV.map(g => ({ x: g.date, v: g.value, tip: `<b>${fmtD(g.date)}</b><br>市場価値 ${money(g.value)}` })) }], { label: "市場価値の推移", fmt: money }) : "";
+  const valChart = GV.length >= 2 ? lineChart([{ name: "市場価値", color: "#2E86C8", pts: GV.map(g => ({ x: g.date, v: g.value, tip: `<b>${fmtD(g.date)}</b><br>市場価値 ${moneyFull(g.value)}<br>（約${yen(g.value)}）` })) }], { label: "市場価値の推移", fmt: moneyFull, fmt2: yen }) : "";
   const bySeason = D.seasonList.map(se => ({ se, x: playerAgg(ofSeason(se)).find(q => same(q.name, name)) })).filter(o => o.x);
   const matches = a ? [...a.list].reverse() : [];
   const tr = D.trans.filter(t => same(t.name, name));
