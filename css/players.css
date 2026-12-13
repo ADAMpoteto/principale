@@ -219,3 +219,5 @@
 .tw .t.cr th.cr-se,.tw .t.cr td.cr-se{white-space:nowrap;padding-left:16px}
 .t.cr .cr-n{display:block;color:var(--tx3);font-weight:500;font-size:11px;line-height:1.35}
 @media (max-width:700px){.tw .t.cr th.cr-se,.tw .t.cr td.cr-se{padding-left:10px}.t.cr th,.t.cr td{padding-left:6px;padding-right:6px}}
+.t.cr td.cr-c .logo{width:24px;height:24px;object-fit:contain;display:inline-block;vertical-align:middle}
+@media (max-width:700px){.t.cr th,.t.cr td{font-size:12px}}

@@ -38,7 +38,7 @@
 .hist li>span{flex:none;width:76px;font-family:var(--en);font-weight:700;font-size:15px;color:var(--tx2)}
 .hist b{font-weight:700;font-size:15px}
 .hist b small{display:block;font-size:11px;font-weight:500;color:var(--tx3)}
-.hist em{margin-left:auto;font-style:normal;font-size:11px;font-weight:700;color:#fff;background:var(--navy);padding:2px 8px}
+.hist em{margin-left:auto;flex:none;white-space:nowrap;font-style:normal;font-size:11px;font-weight:700;color:#fff;background:var(--navy);padding:2px 8px}
 @media (max-width:700px){.hist li{gap:10px;padding:12px}.hist li>span{width:66px;font-size:13px}.hist b{font-size:14px}}
 .hist-dot{flex:none;width:24px;display:flex;justify-content:center}
 .hist-dot::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--sky)}
