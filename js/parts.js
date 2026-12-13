@@ -81,7 +81,7 @@ function onLoan(p) {
 }
 function loanClub(name) {
   const T = D.trans.filter(t => same(t.name, name) && t.kind === "レンタル移籍").sort((x, y) => (x.date || 0) - (y.date || 0)).pop();
-  const L = D.loans.filter(x => same(x.name, name)).pop();
+  const L = D.loans.filter(x => same(x.name, name) && !x.perm).pop();
   return (L && L.club) || (T && T.club) || "";
 }
 const ROLE_ORDER = ["監督", "ヘッドコーチ", "コーチ", "GKコーチ", "フィジカルコーチ", "アナリスト", "ユース監督"];
