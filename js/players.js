@@ -75,20 +75,24 @@ function vPlayer(name) {
       <dl>${[["負傷日", md(ij.date)], ["全治", injTerm(ij)], ["復帰予定", ij.back ? `${md(ij.back)}ごろ` : "未定"]].filter(x => x[1]).map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl></div>` : "")(injAt(name))}
     ${info.length ? sec("PROFILE", "プロフィール") + `<div class="prof p4" style="--n:${info.length}">${info.map(([k, v]) => `<div><span>${k}</span><b>${esc(v)}</b></div>`).join("")}</div>` : ""}
     ${p.memo ? `<p style="color:var(--tx2);margin:12px 0 0">${esc(p.memo)}</p>` : ""}
-    ${playerFirsts(all)}${playerTitles(p, name, bySeason)}${playerHistory(p, name, bySeason)}
+    ${playerFirsts(all)}${playerTitles(p, name, bySeason)}
+    ${ovrChart ? sec("GROWTH", "能力値の推移") + `<div class="chart">${ovrChart}</div>` : ""}
+    ${valChart ? sec("MARKET VALUE", "市場価値の推移") + `<div class="chart">${valChart}</div>` : ""}
+    ${playerHistory(p, name, bySeason)}
     ${(() => { /* シーズン別成績：Principaleと他クラブ（期限付き・完全移籍先）を1つの表に。シーズン順、同じシーズンはPrincipaleが先 */
       const me = clubName(), LL = D.loans.filter(x => same(x.name, name));
       const R = [...bySeason.map(({ se, x }) => ({ se, c: me, own: true, apps: x.apps, g: x.g, a: x.a, rating: x.rating, mom: x.mom })),
-        ...LL.map(x => ({ se: x.season, c: x.club, note: x.perm ? "完全移籍" : "期限付き移籍", apps: x.apps, g: x.g, a: x.a, rating: x.rating, mom: null }))]
+        ...LL.map(x => ({ se: x.season, c: x.club, note: x.perm ? "完全移籍" : "レンタル", apps: x.apps, g: x.g, a: x.a, rating: x.rating, mom: null }))]
         .sort((x, y) => (x.se || "").localeCompare(y.se || "") || (y.own ? 1 : 0) - (x.own ? 1 : 0));
       if (!R.length) return "";
       const sum = k => R.reduce((n, r) => n + (r[k] || 0), 0), wr = R.filter(r => r.rating != null && r.apps), tot = { apps: sum("apps"), g: sum("g"), a: sum("a"), mom: sum("mom"),
         rating: wr.length ? wr.reduce((n, r) => n + r.rating * r.apps, 0) / wr.reduce((n, r) => n + r.apps, 0) : null };
       const lg = c => (clubInfo(c) || {}).league || "";
-      const td = r => `<td class="club l"><div>${logo(r.c, "sm")}<span>${esc(r.c)}${r.note || (!r.own && lg(r.c)) ? `<small class="cr-n">${[r.note, r.own ? "" : lg(r.c)].filter(Boolean).map(esc).join("・")}</small>` : ""}</span></div></td>`;
-      return sec("CAREER", "シーズン別成績") + `<div class="tw"><table class="t lt cr"><thead><tr><th class="l cr-se">シーズン</th><th class="l">クラブ</th><th>出場</th><th>得点</th><th>アシスト</th><th>平均評価</th><th class="t-mh">MOM</th></tr></thead><tbody>
-        ${R.map(r => `<tr><td class="l cr-se">${esc(r.se)}</td>${td(r)}<td>${r.apps ?? ""}</td><td>${r.g ?? ""}</td><td>${r.a ?? ""}</td><td>${rt(r.rating)}</td><td class="t-mh">${r.mom ?? ""}</td></tr>`).join("")}
-        ${R.length > 1 ? `<tr class="me"><td class="l cr-se">通算</td><td class="l"></td><td>${tot.apps}</td><td>${tot.g}</td><td>${tot.a}</td><td>${rt(tot.rating)}</td><td class="t-mh">${tot.mom}</td></tr>` : ""}</tbody></table></div>`; })()}
+      /* クラブはエンブレムだけ（名前は画像の説明に） */
+      const td = r => `<td class="cr-c" title="${esc(r.c)}${r.note ? `（${esc(r.note)}）` : ""}">${logo(r.c, "sm")}</td>`;
+      return sec("CAREER", "シーズン別成績") + `<div class="tw"><table class="t cr"><thead><tr><th class="l cr-se">シーズン</th><th>クラブ</th><th>出場</th><th>得点</th><th>アシスト</th><th>平均評価</th><th>MOM</th></tr></thead><tbody>
+        ${R.map(r => `<tr><td class="l cr-se">${esc(r.se)}</td>${td(r)}<td>${r.apps ?? ""}</td><td>${r.g ?? ""}</td><td>${r.a ?? ""}</td><td>${rt(r.rating)}</td><td>${r.mom ?? ""}</td></tr>`).join("")}
+        ${R.length > 1 ? `<tr class="me"><td class="l cr-se">通算</td><td></td><td>${tot.apps}</td><td>${tot.g}</td><td>${tot.a}</td><td>${rt(tot.rating)}</td><td>${tot.mom}</td></tr>` : ""}</tbody></table></div>`; })()}
     ${ratings.length ? sec("RATING", "試合ごとの評価") + `<div class="chart">${ratingChart(ratings.slice(-30))}</div>` : ""}
     ${matches.length ? sec("MATCHES", "出場試合") + `<div class="panel">
       ${matches.map(({ m, l }, i) => { const st = [l.s["出場時間"] != null ? `${l.s["出場時間"]}分` : l.role !== "先発" ? "途中出場" : "", l.s["得点"] ? `${l.s["得点"]}得点` : "", l.s["アシスト"] ? `${l.s["アシスト"]}アシスト` : ""].filter(Boolean);
@@ -100,8 +104,6 @@ function vPlayer(name) {
       ${statCats.length ? `<div class="pst">${statCats.map(([t, en, rows]) => `<div class="pst-c"><h3><b>${en}</b>${t}</h3>${rows.map(r => r.bar != null
         ? `<div class="pst-r rate"><span>${r.k}</span><em>${r.sub || ""}</em><b>${fmtN(r.bar, 1)}<small>%</small></b><i style="--pw:${Math.min(100, r.bar)}%"></i></div>`
         : `<div class="pst-r"><span>${r.k}</span><em>${r.sub || ""}</em><b>${r.v}${r.u ? `<small>${r.u}</small>` : ""}</b></div>`).join("")}</div>`).join("")}</div>` : ""}` : `<div class="panel">${empty("このシーズンの出場はありません。")}</div>`}
-    ${ovrChart ? sec("GROWTH", "能力値の推移") + `<div class="chart">${ovrChart}</div>` : ""}
-    ${valChart ? sec("MARKET VALUE", "市場価値の推移") + `<div class="chart">${valChart}</div>` : ""}
     <p class="back"><a class="btn" href="#/squad">PLAYERS</a></p></div>`;
 }
 
@@ -205,12 +207,12 @@ function historyRows(p, name, bySeason) {
   /* 移った年：開始日があればその年（2026-27シーズン中でも1月からなら2027） */
   const ty = t => t.start ? String(t.start.getFullYear()) : yr(t.season);
   T.forEach(t => {
-    if (t.kind === "レンタル移籍" && t.club) { close(ty(t)); cur = { p0: ty(t), c: t.club, note: "期限付き移籍" }; }
+    if (t.kind === "レンタル移籍" && t.club) { close(ty(t)); cur = { p0: ty(t), c: t.club, note: "レンタル" }; }
     else if (t.kind === "レンタル復帰") { close(ty(t)); cur = { p0: ty(t), c: me, note: "" }; }
     else if (t.kind === "退団") { close(ty(t)); if (t.club) cur = { p0: ty(t), c: t.club, note: "完全移籍" }; }
   });
   D.loans.filter(x => same(x.name, name) && x.club && !x.perm && !T.some(t => t.kind === "レンタル移籍" && same(t.club, x.club)))
-    .forEach(x => { if (!R.concat(cur ? [{ c: cur.c }] : []).some(r => same(r.c, x.club))) R.push({ p: yr(x.season), c: x.club, note: "期限付き移籍" }); });
+    .forEach(x => { if (!R.concat(cur ? [{ c: cur.c }] : []).some(r => same(r.c, x.club))) R.push({ p: yr(x.season), c: x.club, note: "レンタル" }); });
   if (cur) R.push({ p: `${cur.p0}〜`, c: cur.c, note: cur.note });
   /* 同じ年の「2026〜2026」は「2026」に */
   R.forEach(r => { r.p = String(r.p).replace(/^(\d{4})〜\1$/, "$1"); });
