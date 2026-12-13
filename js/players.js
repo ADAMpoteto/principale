@@ -18,7 +18,7 @@ function vSquad() {
   const card = (p, isLoan) => { const a = byN[nameKey(p.name)] || {}, lc = isLoan ? loanClub(p.name) : "", ls = isLoan ? D.loans.filter(x => same(x.name, p.name) && (!s || x.season === s)).pop() : null;
     return `<a class="pcard${isLoan ? " loan" : ""}" href="#/player/${pslug(p.name)}">
       <div class="ph-wrap">${p.no != null && !isLoan ? `<span class="no">${p.no}</span>` : ""}${isYouth(p) ? `<span class="acad">ACADEMY</span>` : ""}${!isLoan && injAt(p.name) ? `<span class="injb">${ICON_INJ}負傷中</span>` : ""}${face(p.name)}<span class="pos">${esc(p.pos || "")}</span>${isLoan ? "" : capTag(p.name, s, "cap-tag")}</div>
-      <div class="info"><b>${flag(p.nat)}${esc(p.name)}</b><small>${isLoan ? (lc ? `${esc(lc)}${leagueOf(lc) ? `（${esc(leagueOf(lc))}）` : ""}` : "期限付き移籍中") : ""}</small>${isLoan ? (ls ? sqStats([[ls.apps ?? 0, "", "APPS"], [ls.g ?? 0, "", "GOALS"], [ls.a ?? 0, "", "ASSISTS"]]) : "")
+      <div class="info"><b>${flag(p.nat)}${esc(p.name)}</b><small>${isLoan ? (lc ? `${esc(lc)}${leagueOf(lc) ? `（${esc(leagueOf(lc))}）` : ""}` : "レンタル中") : ""}</small>${isLoan ? (ls ? sqStats([[ls.apps ?? 0, "", "APPS"], [ls.g ?? 0, "", "GOALS"], [ls.a ?? 0, "", "ASSISTS"]]) : "")
         : sqStats([[a.apps || 0, a.apps - a.starts ? `(${a.apps - a.starts})` : "", "APPS"], ...(/GK/.test(p.pos || a.pos || "") ? [[a.cs || 0, "", "CLEAN SHEETS"]] : [[a.g || 0, "", "GOALS"], [a.a || 0, "", "ASSISTS"]])])}</div></a>`; };
   const out = D.players.filter(gone), C = {}; playerAgg(D.played).forEach(p => C[nameKey(p.name)] = p);
   /* 過去に在籍した選手：在籍期間・移籍先と、Principaleでの通算成績 */
@@ -31,13 +31,13 @@ function vSquad() {
       <div class="ph-wrap">${isYouth(p) ? `<span class="acad">ACADEMY</span>` : ""}${face(p.name)}<span class="pos">${esc(p.pos || "")}</span></div>
       <div class="info"><b>${flag(p.nat)}${esc(p.name)}</b><small>${pt ? `${esc(pt)}在籍・` : ""}${dest}</small>${sqStats([[a.apps || 0, a.apps - a.starts ? `(${a.apps - a.starts})` : "", "APPS"], ...(/GK/.test(p.pos || a.pos || "") ? [[a.cs || 0, "", "CLEAN SHEETS"]] : [[a.g || 0, "", "GOALS"], [a.a || 0, "", "ASSISTS"]])])}</div></a>`; };
   const jl = [["GK", "GK"], ["DF", "DF"], ["MF", "MF"], ["FW", "FW"], ["他", "その他"]].filter(([k]) => G[k].length).map(([k, t]) => [`sq-${k}`, t]);
-  if (loan.length) jl.push(["sq-loan", "期限付き"]);
+  if (loan.length) jl.push(["sq-loan", "レンタル"]);
   if (staffList().length) jl.push(["sq-staff", "スタッフ"]);
   if (out.length) jl.push(["sq-out", "OB"]);
   const jump = jl.length > 1 ? `<nav class="sq-jump">${jl.map(([id, t]) => `<button type="button" data-id="${id}" onclick="sqJump('${id}')">${t}</button>`).join("")}</nav>` : "";
   return band("SQUAD", "選手・スタッフ", true) + jump + `<div class="wrap">
     ${["GK", "DF", "MF", "FW", "他"].filter(k => G[k].length).map(k => `<div id="sq-${k}" class="sq-anc"></div>` + sec(lbl[k][0], lbl[k][1]) + `<div class="pgrid">${G[k].sort((a, b) => (a.no ?? 999) - (b.no ?? 999)).map(p => card(p)).join("")}</div>`).join("") || `<div class="panel">${empty("選手情報はまだありません。")}</div>`}
-    ${loan.length ? `<div id="sq-loan" class="sq-anc"></div>` + sec("ON LOAN", "期限付き移籍中の選手") + `<div class="pgrid">${loan.map(p => card(p, true)).join("")}</div>` : ""}
+    ${loan.length ? `<div id="sq-loan" class="sq-anc"></div>` + sec("ON LOAN", "レンタル中の選手") + `<div class="pgrid">${loan.map(p => card(p, true)).join("")}</div>` : ""}
     <div id="sq-staff" class="sq-anc"></div>${staffBlock()}
     ${out.length ? `<div id="sq-out" class="sq-anc"></div>` + sec("FORMER PLAYERS", "過去に在籍した選手") + `<p class="sq-note">成績は${esc(clubName())}での公式戦通算</p><div class="pgrid">${out.map(outCard).join("")}</div>` : ""}</div>`;
 }
@@ -67,7 +67,7 @@ function vPlayer(name) {
   const matches = a ? [...a.list].reverse() : [];
   const tr = D.trans.filter(t => same(t.name, name));
   return `<section class="phero"><div class="phero-in"><div>
-      ${p.no != null ? `<div class="bigno">${p.no}</div>` : ""}<h1>${esc(name)}</h1>${p.roma ? `<p class="roma">${esc(p.roma)}</p>` : ""}<div class="pos">${flag(p.nat)}${esc(p.pos || "")}${onLoan(p) ? `<span class="ph-st">期限付き移籍中</span>` : pendingOut(p) ? `<span class="ph-st">${fmtD(pendingOut(p).start)}${pendingOut(p).club ? `　${esc(pendingOut(p).club)}へ` : ""}移籍予定</span>` : gone(p) ? `<span class="ph-st">退団</span>` : ""}</div>
+      ${p.no != null ? `<div class="bigno">${p.no}</div>` : ""}<h1>${esc(name)}</h1>${p.roma ? `<p class="roma">${esc(p.roma)}</p>` : ""}<div class="pos">${flag(p.nat)}${esc(p.pos || "")}${onLoan(p) ? `<span class="ph-st">レンタル中</span>` : pendingOut(p) ? `<span class="ph-st">${fmtD(pendingOut(p).start)}${pendingOut(p).club ? `　${esc(pendingOut(p).club)}へ` : ""}移籍予定</span>` : gone(p) ? `<span class="ph-st">退団</span>` : ""}</div>
       ${capTag(name, ST.season, "cap-tag2")}${isYouth(p) ? `<span class="acad-tag">ACADEMY</span>` : ""}
     </div><div class="photo">${face(name)}</div></div></section>
   <div class="wrap">
@@ -90,9 +90,9 @@ function vPlayer(name) {
       const lg = c => (clubInfo(c) || {}).league || "";
       /* クラブはエンブレムだけ（名前は画像の説明に） */
       const td = r => `<td class="cr-c" title="${esc(r.c)}${r.note ? `（${esc(r.note)}）` : ""}">${logo(r.c, "sm")}</td>`;
-      return sec("CAREER", "シーズン別成績") + `<div class="tw"><table class="t cr"><thead><tr><th class="l cr-se">シーズン</th><th>クラブ</th><th>出場</th><th>得点</th><th>アシスト</th><th>平均評価</th><th>MOM</th></tr></thead><tbody>
-        ${R.map(r => `<tr><td class="l cr-se">${esc(r.se)}</td>${td(r)}<td>${r.apps ?? ""}</td><td>${r.g ?? ""}</td><td>${r.a ?? ""}</td><td>${rt(r.rating)}</td><td>${r.mom ?? ""}</td></tr>`).join("")}
-        ${R.length > 1 ? `<tr class="me"><td class="l cr-se">通算</td><td></td><td>${tot.apps}</td><td>${tot.g}</td><td>${tot.a}</td><td>${rt(tot.rating)}</td><td>${tot.mom}</td></tr>` : ""}</tbody></table></div>`; })()}
+      return sec("CAREER", "シーズン別成績") + `<div class="tw"><table class="t cr"><thead><tr><th class="l cr-se">シーズン</th><th>クラブ</th><th>出場</th><th>得点</th><th>アシスト</th><th>MOM</th><th>平均評価</th></tr></thead><tbody>
+        ${R.map(r => `<tr><td class="l cr-se">${esc(r.se)}</td>${td(r)}<td>${r.apps ?? ""}</td><td>${r.g ?? ""}</td><td>${r.a ?? ""}</td><td>${r.mom ?? ""}</td><td>${rt(r.rating)}</td></tr>`).join("")}
+        ${R.length > 1 ? `<tr class="me"><td class="l cr-se">通算</td><td></td><td>${tot.apps}</td><td>${tot.g}</td><td>${tot.a}</td><td>${tot.mom}</td><td>${rt(tot.rating)}</td></tr>` : ""}</tbody></table></div>`; })()}
     ${ratings.length ? sec("RATING", "試合ごとの評価") + `<div class="chart">${ratingChart(ratings.slice(-30))}</div>` : ""}
     ${matches.length ? sec("MATCHES", "出場試合") + `<div class="panel">
       ${matches.map(({ m, l }, i) => { const st = [l.s["出場時間"] != null ? `${l.s["出場時間"]}分` : l.role !== "先発" ? "途中出場" : "", l.s["得点"] ? `${l.s["得点"]}得点` : "", l.s["アシスト"] ? `${l.s["アシスト"]}アシスト` : ""].filter(Boolean);
