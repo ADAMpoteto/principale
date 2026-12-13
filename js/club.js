@@ -71,7 +71,7 @@ function vHistory() {
 }
 
 const IN_KINDS = /^(加入|レンタル加入|レンタル復帰|ユース昇格)$/, OUT_KINDS = /^(退団|レンタル移籍)$/;
-const KIND_TXT = { レンタル加入: "期限付き加入", レンタル移籍: "期限付き移籍", レンタル復帰: "復帰", ユース昇格: "昇格", 契約延長: "契約更新" };
+const KIND_TXT = { レンタル加入: "レンタル加入", レンタル移籍: "レンタル", レンタル復帰: "復帰", ユース昇格: "昇格", 契約延長: "契約更新" };
 /* 移籍時の年齢：生年月日があればその日付で計算、なければシートの値 */
 function trAge(t) { const p = prof(t.name); return p && p.birth ? age(p.birth, t.date) : t.age; }
 function trRow(t, toNews) {
