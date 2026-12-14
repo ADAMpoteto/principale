@@ -50,7 +50,7 @@ function vPlayer(name) {
       return sec("CAREER", "シーズン別成績") + `<div class="tw"><table class="t cr"><thead><tr><th class="l cr-se">シーズン</th><th>クラブ</th><th>出場</th><th>得点</th><th>アシスト</th><th>MOM</th><th>平均評価</th></tr></thead><tbody>
         ${R.map(r => `<tr><td class="l cr-se">${esc(r.se)}</td>${td(r)}<td>${r.apps ?? ""}</td><td>${r.g ?? ""}</td><td>${r.a ?? ""}</td><td>${r.mom ?? ""}</td><td>${rt(r.rating)}</td></tr>`).join("")}
         ${R.length > 1 ? `<tr class="me"><td class="l cr-se">通算</td><td></td><td>${tot.apps}</td><td>${tot.g}</td><td>${tot.a}</td><td>${tot.mom}</td><td>${rt(tot.rating)}</td></tr>` : ""}</tbody></table></div>`; })()}
-    ${ratings.length ? sec("RATING", "試合ごとの評価") + `<div class="chart">${ratingChart(ratings.slice(-30))}</div>` : ""}
+    ${ratings.length ? sec("RATING", ratings.length > 20 ? "試合ごとの評価（直近20試合）" : "試合ごとの評価") + `<div class="chart">${ratingChart(ratings.slice(-20))}</div>` : ""}
     ${matches.length ? sec("MATCHES", "出場試合") + `<div class="panel">
       ${matches.map(({ m, l }, i) => { const st = [l.s["出場時間"] != null ? `${l.s["出場時間"]}分` : l.role !== "先発" ? "途中出場" : "", l.s["得点"] ? `${l.s["得点"]}得点` : "", l.s["アシスト"] ? `${l.s["アシスト"]}アシスト` : ""].filter(Boolean);
         return `<a class="pmr${i >= 5 ? " more" : ""}" href="#/match/${m.id}"><div class="pmr-d"><b>${dotD(m.date)}</b>${roundBr(m)}</div>
