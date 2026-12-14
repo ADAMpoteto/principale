@@ -24,12 +24,12 @@ function lineChart(series, opt) {  /* series: [{name, color, dash, pts:[{x:Date,
   const all = series.flatMap(s => s.pts); if (all.length < (opt.min || 2)) return "";
   const fm = opt.fmt || (v => v), fm2 = opt.fmt2, W = 640, H = 200, pt = 12, pb = 24;
   /* 左の目盛りの幅は一番長い数字に合わせる。右に2つ目の目盛り（円など）があるときは、線の端の名前は出さない */
-  const lw = opt.fmt ? Math.max(...all.map(p => String(fm(p.v)).length), String(fm(0)).length) : 0;
+  const tw = t => [...String(t)].reduce((n, c) => n + (c.charCodeAt(0) > 255 ? 11.5 : 6.6), 0);  /* 目盛りの文字の幅（日本語は広め） */
   const xs = all.map(p => +p.x), x0 = Math.min(...xs), x1 = Math.max(...xs) || x0 + 1;
   let lo = Math.min(...all.map(p => p.v)), hi = Math.max(...all.map(p => p.v)); let st = 5;
   if (opt.fmt) { const r = (hi - lo) || hi || 1, m = Math.pow(10, Math.floor(Math.log10(r / 4))); st = [1, 2, 2.5, 5, 10].map(k => k * m).find(k => r / k <= 5); lo = Math.max(0, Math.floor(lo / st) * st - (hi === lo ? st : 0)); hi = Math.ceil(hi / st) * st + (hi === lo ? st : 0); }
   else { lo = Math.floor((lo - 2) / 5) * 5; hi = Math.ceil((hi + 1) / 5) * 5; }
-  const pl = opt.fmt ? Math.max(52, 12 + Math.max(lw, String(fm(hi)).length) * 6.6) : 30, pr = fm2 ? 16 + Math.max(...[lo, hi].map(v => String(fm2(v)).length)) * 11 : 118;
+  const pl = opt.fmt ? Math.max(52, 12 + Math.max(...[lo, hi, ...all.map(p => p.v)].map(v => tw(fm(v))))) : 30, pr = fm2 ? 16 + Math.max(...[lo, hi].map(v => tw(fm2(v)))) : 118;
   const X = v => pl + (x1 === x0 ? 0.5 : (v - x0) / (x1 - x0)) * (W - pl - pr), Y = v => pt + (1 - (v - lo) / (hi - lo)) * (H - pt - pb);
   let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(opt.label)}">`;
   for (let v = lo; v <= hi + 1e-9; v += st) s += `<line class="gl" x1="${pl}" x2="${W - pr}" y1="${Y(v)}" y2="${Y(v)}"/><text class="ax" x="${pl - 6}" y="${Y(v) + 3}" text-anchor="end">${fm(v)}</text>${fm2 ? `<text class="ax" x="${W - pr + 8}" y="${Y(v) + 3}" text-anchor="start">${fm2(v)}</text>` : ""}`;
