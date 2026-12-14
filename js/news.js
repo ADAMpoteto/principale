@@ -96,9 +96,11 @@ function newsBody(n) {
     return P(`${esc(oldName())}は新たなオーナーグループによる買収にともない、クラブ名を「${esc(clubName())}」に変更しました。\nアカデミーとトップチームはそのまま引き継がれます。\n新しい${esc(clubName())}をよろしくお願いいたします。`)
       + T([["新クラブ名", esc(clubName())], ["旧クラブ名", esc(oldName())], ["変更日", dJ(d)], ["スタジアム", esc(st || "")]])
       + `<p class="nbtn"><a class="btn" href="#/club">CLUB</a></p>`; }
-  if (n.inj) { const x = n.inj, m = D.played.find(q => dKey(q.date) === dKey(x.date)), d = x.date;
-    const lead = m ? `${when(m)}で負傷した${esc(x.name)}選手の診断結果をお知らせします。` : `${esc(x.name)}選手の負傷についてお知らせします。`;
-    return P(lead) + T([["負傷日", dJ(d)], ["診断名", esc(x.what || "")], ["全治", injTerm(x)], ["復帰予定", x.back ? dJ(x.back) : ""]]) + (x.memo ? P(esc(x.memo)) : "") + rel(m, [x.name]); }
+  if (n.inj) { const x = n.inj, d = x.date;
+    /* 試合中の負傷：負傷日が試合の日か、前日の試合の試合経過にその選手の「負傷」がある（ゲームでは翌日に診断が出るため）。それ以外はトレーニング中 */
+    const m = D.played.find(q => dKey(q.date) === dKey(d)) || D.played.find(q => dKey(q.date) === dKey(new Date(+d - 864e5)) && (q.ev || []).some(e => e.kind === "負傷" && e.side !== "opp" && same(e.player, x.name)));
+    const lead = m ? `${when(m)}で負傷した${esc(x.name)}選手の診断結果をお知らせします。` : `トレーニング中に負傷した${esc(x.name)}選手の診断結果をお知らせします。`;
+    return P(lead) + T([["負傷日", dJ(d)], ["負傷場面", m ? "試合中" : "トレーニング中"], ["診断名", esc(x.what || "")], ["全治", injTerm(x)], ["復帰予定", x.back ? dJ(x.back) : ""]]) + (x.memo ? P(esc(x.memo)) : "") + rel(m, [x.name]); }
   if (n.tr) { const t = n.tr, pr = prof(t.name) || {}, cl = t.club ? esc(t.club) + (leagueOf(t.club) ? `（${esc(leagueOf(t.club))}）` : "") : "";
     if (t.kind === "契約延長") return P(`${esc(t.name)}選手が契約を${t.years ? `${t.years}年` : ""}更新しました！`) + (t.memo ? P(esc(t.memo)) : "") + newsProfile(t, pr) + rel(null, [t.name]);
     if (t.kind === "ユース昇格") return P(`${esc(t.name)}選手がアカデミーからトップチームに昇格します！${n.yno ? `\nアカデミーから${n.yno}人目のトップ昇格です。` : ""}`) + (t.memo ? P(esc(t.memo)) : "") + newsProfile(t, pr) + rel(null, [t.name]);
