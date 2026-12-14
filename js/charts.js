@@ -9,13 +9,14 @@ function ratingChart(items) {   /* items: [{m, r}] 試合ごとの評価 */
   /* 試合が少ないときも間隔を空けすぎない（1試合の幅は最大40）。左から並べる */
   const step = Math.min(40, (W - pl - pr) / n), bw = Math.min(26, step - 6);
   const y = v => pt + (1 - (v - 4) / 6) * (H - pt - pb);
+  const lk = Math.ceil(36 / step);  /* 日付どうしは36px以上あけて間引く（隣とくっつかないように） */
   let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="試合ごとの評価">`;
   [5, 6, 7, 8, 9, 10].forEach(v => { s += `<line class="gl" x1="${pl}" x2="${W - pr}" y1="${y(v)}" y2="${y(v)}"/><text class="ax" x="${pl - 6}" y="${y(v) + 3}" text-anchor="end">${v}</text>`; });
   const col = { r9: "#1478c8", r8: "#1d9a55", r7: "#5c9b2a", r6: "#d18a12", r5: "#d6404a" };
   items.forEach((it, i) => {
     const x = pl + i * step + (step - bw) / 2, v = Math.max(4.2, it.r), yy = y(v), h = y(4) - yy;
     s += `<path d="M${x},${y(4)} V${yy + 4} Q${x},${yy} ${x + 4},${yy} H${x + bw - 4} Q${x + bw},${yy} ${x + bw},${yy + 4} V${y(4)} Z" fill="${col[rtCls(it.r)]}"/>`;
-    if (n <= 24 || i % Math.ceil(n / 24) === 0) s += `<text class="ax" x="${x + bw / 2}" y="${H - 6}" text-anchor="middle">${fmtMD(it.m.date)}</text>`;
+    if (i % lk === 0) s += `<text class="ax" x="${x + bw / 2}" y="${H - 6}" text-anchor="middle">${fmtMD(it.m.date)}</text>`;
     s += `<rect class="hit" x="${pl + i * step}" y="${pt}" width="${step}" height="${H - pt - pb}" data-tip="${esc(`<b>${fmtD(it.m.date)} vs ${it.m.opp}</b><br>${scoreTxt(it.m)}（${{ W: "勝", D: "分", L: "敗" }[it.m.res]}）・評価 <b>${fmtN(it.r, 1)}</b>`)}" data-href="#/match/${it.m.id}"/>`;
   });
   return s + `</svg>`;
@@ -38,7 +39,7 @@ function lineChart(series, opt) {  /* series: [{name, color, dash, pts:[{x:Date,
   series.forEach(sr => {
     if (!sr.pts.length) return;
     s += `<polyline fill="none" stroke="${sr.color}" stroke-width="2" ${sr.dash ? 'stroke-dasharray="5 4"' : ""} stroke-linejoin="round" points="${sr.pts.map(p => `${X(+p.x)},${Y(p.v)}`).join(" ")}"/>`;
-    sr.pts.forEach(p => s += `<circle cx="${X(+p.x)}" cy="${Y(p.v)}" r="4" fill="${sr.color}" stroke="#fff" stroke-width="2"/><circle class="hit" cx="${X(+p.x)}" cy="${Y(p.v)}" r="12" data-tip="${esc(p.tip)}"/>`);
+    sr.pts.forEach(p => s += `<circle cx="${X(+p.x)}" cy="${Y(p.v)}" r="4" fill="${sr.color}" stroke="#fff" stroke-width="2"/>${p.tip ? `<circle class="hit" cx="${X(+p.x)}" cy="${Y(p.v)}" r="12" data-tip="${esc(p.tip)}"/>` : ""}`);
     const lp = sr.pts[sr.pts.length - 1];
     /* 始まりの値も点の上（下の線は下）に出す */
     const fp = sr.pts[0], lower = series.some(o => o !== sr && o.pts.length && o.pts[0].v > fp.v);
