@@ -57,10 +57,10 @@ function vPlayer(name) {
     ...(isGK(a, p) ? [["セーブ率", (r => r != null ? fmtN(r, 1) : "-")(saveRate(a)), "%"], ["クリーンシート", a.cs, "試合"]] : [["得点", a.g], ["アシスト", a.a]])] : [];
   const statCats = a ? pStatCats(a, p) : [];
   const ratings = a ? a.list.filter(x => x.l.rating != null).map(x => ({ m: x.m, r: x.l.rating })) : [];
-  const ovrChart = G.length >= 2 ? lineChart([
+  const ovrChart = G.length >= 1 ? lineChart([
     { name: "総合値", color: "#2E86C8", pts: G.filter(g => g.ovr != null && g.date).map(g => ({ x: g.date, v: g.ovr, tip: `<b>${fmtD(g.date)}</b><br>総合値 ${g.ovr}${g.pot ? ` / ポテンシャル ${g.pot}` : ""}${g.value ? `<br>市場価値 ${money(g.value)}` : ""}` })) },
     { name: "ポテンシャル", color: "#D9702A", dash: true, pts: G.filter(g => g.pot != null && g.date).map(g => ({ x: g.date, v: g.pot, tip: `<b>${fmtD(g.date)}</b><br>ポテンシャル ${g.pot}` })) }
-  ], { label: "総合値とポテンシャルの推移" }) : "";
+  ], { label: "総合値とポテンシャルの推移", start: true, min: 1 }) : "";
   const GV = G.filter(g => g.value != null && g.date);
   const valChart = GV.length >= 2 ? lineChart([{ name: "市場価値", color: "#2E86C8", pts: GV.map(g => ({ x: g.date, v: g.value, tip: `<b>${fmtD(g.date)}</b><br>市場価値 ${moneyFull(g.value)}<br>（約${yen(g.value)}）` })) }], { label: "市場価値の推移", fmt: moneyFull, fmt2: yen }) : "";
   const bySeason = D.seasonList.map(se => ({ se, x: playerAgg(ofSeason(se)).find(q => same(q.name, name)) })).filter(o => o.x);

@@ -21,7 +21,7 @@ function ratingChart(items) {   /* items: [{m, r}] 試合ごとの評価 */
   return s + `</svg>`;
 }
 function lineChart(series, opt) {  /* series: [{name, color, dash, pts:[{x:Date, v, tip}]}] */
-  const all = series.flatMap(s => s.pts); if (all.length < 2) return "";
+  const all = series.flatMap(s => s.pts); if (all.length < (opt.min || 2)) return "";
   const fm = opt.fmt || (v => v), fm2 = opt.fmt2, W = 640, H = 200, pt = 12, pb = 24;
   /* 左の目盛りの幅は一番長い数字に合わせる。右に2つ目の目盛り（円など）があるときは、線の端の名前は出さない */
   const lw = opt.fmt ? Math.max(...all.map(p => String(fm(p.v)).length), String(fm(0)).length) : 0;
@@ -40,6 +40,9 @@ function lineChart(series, opt) {  /* series: [{name, color, dash, pts:[{x:Date,
     s += `<polyline fill="none" stroke="${sr.color}" stroke-width="2" ${sr.dash ? 'stroke-dasharray="5 4"' : ""} stroke-linejoin="round" points="${sr.pts.map(p => `${X(+p.x)},${Y(p.v)}`).join(" ")}"/>`;
     sr.pts.forEach(p => s += `<circle cx="${X(+p.x)}" cy="${Y(p.v)}" r="4" fill="${sr.color}" stroke="#fff" stroke-width="2"/><circle class="hit" cx="${X(+p.x)}" cy="${Y(p.v)}" r="12" data-tip="${esc(p.tip)}"/>`);
     const lp = sr.pts[sr.pts.length - 1];
+    /* 始まりの値も点の上（下の線は下）に出す */
+    const fp = sr.pts[0], lower = series.some(o => o !== sr && o.pts.length && o.pts[0].v > fp.v);
+    if (opt.start && sr.pts.length > 1) s += `<text x="${X(+fp.x) + 4}" y="${Y(fp.v) + (lower ? 16 : -9)}" fill="${sr.color}" font-size="12" font-weight="700">${esc(fm(fp.v))}</text>`;
     if (!fm2) s += `<text x="${X(+lp.x) + 9}" y="${Y(lp.v) + 4}" fill="#1c2833" font-size="12" font-weight="700">${esc(sr.name)} ${esc(fm(lp.v))}</text>`;
   });
   return s + `</svg>`;
