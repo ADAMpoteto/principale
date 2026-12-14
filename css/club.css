@@ -183,3 +183,97 @@ a.trow{color:inherit;text-decoration:none}
 @media (max-width:700px){.trow .tr-club{margin-left:0}}
 /* 移籍の収支：金額を省略しないので、スマホは文字を少し小さく */
 @media (max-width:700px){.tiles.tr-sum .tile b{font-size:min(30px,6.8vw);white-space:nowrap}}
+
+/* ---------- （base.css・tweaks.css から移動） ---------- */
+/* ---------- 移籍・クラブ ---------- */
+.trow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 18px;background:var(--white);border-bottom:1px solid var(--line)}
+.trow .who{display:flex;align-items:center;gap:12px;min-width:0}
+.trow .who div{min-width:0}
+.trow .fee{text-align:right;font-family:var(--en);font-size:20px;font-weight:700}
+.kind{font-size:11px;font-weight:700;padding:1px 7px;margin-right:8px;vertical-align:1px}
+.kind.in{background:var(--navy);color:#fff}
+.kind.out{border:1px solid var(--tx3);color:var(--tx2)}
+.kind.etc{background:#e9eef2;color:var(--tx2)}
+.tblock{border:1px solid var(--line);border-bottom:0;margin-bottom:24px}
+.trophy{background:var(--navy);color:#fff;padding:20px;position:relative;overflow:hidden}
+.trophy::after{content:"";position:absolute;right:-20px;top:0;bottom:0;width:60px;background:var(--sky);transform:skewX(-20deg)}
+.trophy svg{color:var(--sky);margin-bottom:8px}
+.trophy b{display:block;font-size:17px;font-weight:700}
+.trophy .cnt{font-family:var(--en);font-size:44px;font-weight:800;line-height:1;position:absolute;right:30px;bottom:16px;z-index:1}
+.trophy small{display:block;color:rgba(255,255,255,.65);font-size:12px;margin-top:4px;padding-right:60px}
+.acad{position:absolute;right:8px;top:10px;z-index:2;background:#bc002d;color:#fff;font-family:var(--en);font-size:11px;font-weight:700;letter-spacing:.1em;padding:1px 7px}
+.acad-tag{display:inline-block;margin-top:10px;background:#bc002d;color:#fff;font-family:var(--en);font-size:13px;font-weight:700;letter-spacing:.14em;padding:2px 10px}
+.acad-row{grid-template-columns:110px 1fr}
+.acad-list{display:flex;flex-wrap:wrap;gap:10px}
+.acad-list a{display:flex;align-items:center;gap:10px;border:1px solid var(--line);padding:6px 14px 6px 6px;background:#fafbfc}
+.acad-list a:hover{border-color:var(--navy)}
+.acad-list b{display:flex;align-items:center;font-weight:700;font-size:14px}
+.acad-list small{display:block;font-size:11px;color:var(--tx3)}
+@media (max-width:700px){
+  .trophy{padding:14px}
+  .trophy svg{width:24px;height:24px;margin-bottom:4px}
+  .trophy b{font-size:14px}
+  .trophy .cnt{font-size:30px;right:16px;bottom:12px}
+  .trophy::after{width:40px;right:-16px}
+  .trophy small{padding-right:34px}
+}
+/* ===== スローガン ===== */
+.slg{font-family:var(--en);font-weight:800;font-style:italic;text-transform:uppercase;letter-spacing:.02em;line-height:.95;white-space:nowrap}
+.slg b{font-weight:800}
+.slg i{font-style:italic;color:transparent;-webkit-text-stroke:1.5px currentColor}
+@media (max-width:700px){
+  .slg{white-space:normal}
+}
+.trophy b{padding-right:56px}
+@media (max-width:700px){
+  .trophy b{padding-right:30px}
+}
+.rd{display:flex;flex-direction:column;justify-content:flex-end;height:100%;min-width:0}
+.rd-bar{position:relative;background:linear-gradient(180deg,#2b5a80,var(--navy));color:#fff;display:flex;flex-direction:column;align-items:center;padding-top:10px;gap:6px}
+.rd.now .rd-bar{background:linear-gradient(180deg,var(--blue),#1d5f94)}
+.rd-bar b{font-family:var(--en);font-weight:800;font-style:italic;font-size:30px;line-height:1}
+.rd-bar b small{font-family:var(--font);font-style:normal;font-size:11px;margin-left:2px}
+.rd-c{display:inline-flex;align-items:center;gap:3px;font-size:10px;font-weight:700;background:#bc002d;padding:1px 6px;white-space:nowrap}
+.rd-c svg{width:11px;height:11px}
+.rd-c.pro{background:#fff;color:var(--blue);font-family:var(--en);letter-spacing:.1em}
+.rd-lg{font-size:11px;font-weight:700;color:var(--tx2);margin-top:8px;line-height:1.35;min-height:30px;word-break:break-all}
+.rd-se{font-family:var(--en);font-weight:700;font-size:14px;color:var(--tx3)}
+@media (max-width:700px){
+  .rd-bar{padding-top:6px;gap:4px}
+  .rd-bar b{font-size:20px}
+  .rd-bar b small{font-size:9px}
+  .rd-c{font-size:8px;padding:1px 3px}
+  .rd-c svg{display:none}
+  .rd-lg{font-size:8.5px;min-height:34px}
+  .rd-se{font-size:10px}
+}
+.rd{height:auto}
+.rd-bar{flex:none;height:calc(var(--h) * 200px)}
+.rd-lg{min-height:44px}
+@media (max-width:700px){
+  .rd-bar{height:calc(var(--h) * 170px)}
+  .rd-lg{min-height:48px}
+}
+.rd-bar b{font-size:24px}
+.rd-lg{font-size:10px;min-height:56px}
+.rd-se{font-size:12px}
+@media (max-width:700px){
+  .rd-bar b{font-size:18px}
+  .rd-lg{font-size:8.5px;min-height:60px}
+  .rd-se{font-size:10px}
+}
+.rd{direction:ltr}
+.rd-c{font-size:9px;padding:1px 4px}
+.hxl{list-style:none;margin:0;padding:0;position:relative}
+.hxl::before{content:"";position:absolute;left:111px;top:10px;bottom:10px;width:3px;background:var(--line)}
+@media (max-width:700px){
+  .hxl::before{left:73px}
+}
+.tlist{display:grid;gap:10px}
+.tboard{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:14px;align-items:start}
+@media (max-width:900px){
+  .tboard{grid-template-columns:1fr}
+}
+.trow .who b{display:block;font-weight:700}
+.trow .who small{display:block;color:var(--tx3);font-size:12px;overflow-wrap:anywhere}
+.trow .fee small{display:block;font-family:var(--font);font-size:11px;color:var(--tx3);font-weight:500}

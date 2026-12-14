@@ -264,3 +264,23 @@
 .mvp-st b{display:block;font-family:var(--en);font-size:32px;font-weight:800;line-height:1.1;color:var(--navy);margin-top:4px}
 .mvp-st b small{font-family:var(--jp,inherit);font-size:12px;font-weight:700;color:var(--tx3);margin-left:2px}
 @media (max-width:700px){.mvp-st{grid-template-columns:repeat(2,minmax(0,1fr))}.mvp-st>div:nth-child(3){border-left:0}.mvp-st>div:nth-child(n+3){border-top:1px solid var(--line)}.mvp-st b{font-size:28px}}
+
+/* ---------- （base.css・tweaks.css から移動） ---------- */
+.nmeta{display:flex;align-items:center;gap:10px}
+.nmeta time{font-family:var(--en);font-size:15px;font-weight:700;color:var(--tx2);letter-spacing:.04em}
+.srev{list-style:none;padding:0;margin:14px 0 18px;border:1px solid var(--line)}
+.srev li{display:grid;grid-template-columns:130px 1fr;gap:4px 14px;padding:10px 14px;border-bottom:1px solid var(--line);font-size:14px}
+.srev li:last-child{border-bottom:0}
+.srev li span{grid-row:1/3;font-size:12px;font-weight:700;color:var(--tx3);align-self:center}
+.srev li b{font-weight:900;font-size:16px}
+.is-out .nx-h{-webkit-text-stroke-color:#fff;text-shadow:.9cqw .9cqw 0 rgba(255,255,255,.14)}
+.is-out .nx-n{color:#fff}
+.nw{white-space:nowrap}
+.nx-bg .logo{width:100%;height:100%;font-size:14cqw}
+.nx-c .logo{width:6cqw;height:6cqw;font-size:2cqw}
+.nprof h3{display:flex;align-items:baseline;gap:10px;margin:14px 0 10px;font-family:var(--en);font-style:italic;font-weight:800;font-size:22px;letter-spacing:.04em}
+.nm-t .logo{width:27cqw;height:27cqw;font-size:5.5cqw;flex:none;object-fit:contain}
+.nx-crest .logo{width:100%;height:100%;font-size:10cqw}
+.nv-x .logo{width:4.6cqw;height:4.6cqw;font-size:1.3cqw;flex:none;overflow:hidden}
+.nv-crest .logo{width:100%;height:100%;font-size:9cqw}
+.nx-vs .logo{width:4.6cqw;height:4.6cqw;font-size:1.3cqw;flex:none;overflow:hidden}

@@ -59,18 +59,20 @@ GitHub のこのリポジトリに、決まったフォルダ・決まった名�
 | `js/config.js` | 設定（スプシのID・シート番号） |
 | `js/util.js` | 小物（文字・日付・数値）とスプシの読み込み |
 | `js/data.js` | データの読み込みと整形 |
-| `js/parts.js` | 画像・エンブレム・クラブ情報など共通の部品 |
+| `js/parts.js` | 画像・エンブレム・クラブ情報・負傷など共通の部品 |
 | `js/stats.js` | 集計（選手・チーム・ランキング項目） |
 | `js/charts.js` | グラフとツールチップ |
 | `js/components.js` | 画面のパーツ（見出し・試合の行・順位表・試合カード） |
-| `js/news.js` | ニュース（記録・記事・画像の自動生成） |
+| `js/news-data.js` | ニュースの自動生成（試合・移籍・記録から記事を作る） |
+| `js/news.js` | ニュースの画像・一覧・記事ページ |
 | `js/home.js` | ホーム |
-| `js/matches.js` | 試合日程・結果、試合詳細、メンバー |
+| `js/matches.js` | 試合日程・結果、試合詳細（概要・スタッツ・プレビュー） |
+| `js/lineup.js` | 試合詳細のメンバー（ピッチ上の並び） |
 | `js/table-stats.js` | 順位表・記録 |
-| `js/players.js` | 選手・スタッフ一覧、選手ページ、スタッフページ |
+| `js/squad.js` | 選手・スタッフ一覧 |
+| `js/player.js` | 選手ページ・スタッフページ |
 | `js/club.js` | ヒストリー・移籍情報・クラブ |
 | `js/main.js` | ページの切り替えと起動 |
 | `css/base.css` | 基本（色・文字・共通パーツ） |
 | `css/layout.css` | ヘッダー・メニュー・フッター・ページ上部の帯 |
-| `css/home.css` ほか | 各ページの見た目（home / news / matches / table / stats / players / club） |
-| `css/tweaks.css` | ほかのファイルの指定を上書きする調整（最後に読み込む） |
+| `css/home.css` ほか | 各ページの見た目（home / news / matches / lineup / table / stats / players / club） |

@@ -1,0 +1,177 @@
+/* 試合詳細：メンバー（ピッチ・フォーメーション） */
+/* ピッチ */
+.pitch{position:relative;margin:18px;aspect-ratio:68/80;max-width:560px;margin-left:auto;margin-right:auto;overflow:hidden;
+  background:repeating-linear-gradient(180deg,#3d8b4f 0 10%,#378049 10% 20%)}
+.pitch::before{content:"";position:absolute;inset:4%;border:2px solid rgba(255,255,255,.45)}
+.pitch::after{content:"";position:absolute;left:30%;right:30%;bottom:4%;height:14%;border:2px solid rgba(255,255,255,.45);border-bottom:0}
+/* 両チームのスタメン */
+.lu-grid{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.lu-col{min-width:0;border-right:1px solid var(--line)}
+.lu-col:last-child{border-right:0}
+.lu-col .pitch{margin:14px}
+.pitch.opp{background:repeating-linear-gradient(180deg,#46805a 0 10%,#40774f 10% 20%)}
+@media (max-width:760px){
+  .lu-grid{grid-template-columns:1fr}
+  .lu-col{border-right:0}
+}
+.lp-team{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;font-weight:700;font-size:13px;background:rgba(0,0,0,.25)}
+.lp-team span{display:flex;align-items:center;gap:6px}
+.lp-team small{font-family:var(--en);font-size:14px;letter-spacing:.06em;color:var(--sky)}
+.lp-field{position:relative;aspect-ratio:68/120;max-height:1000px;margin:0 auto;
+  background:repeating-linear-gradient(180deg,#3a7d52 0 6.25%,#357349 6.25% 12.5%)}
+.lp-field::before{content:"";position:absolute;inset:3%;border:2px solid rgba(255,255,255,.4);
+  background:linear-gradient(rgba(255,255,255,.4),rgba(255,255,255,.4)) center/100% 2px no-repeat}
+.lp-field::after{content:"";position:absolute;left:50%;top:50%;width:22%;aspect-ratio:1;border:2px solid rgba(255,255,255,.4);border-radius:50%;transform:translate(-50%,-50%)}
+.lp{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:3px;width:72px;color:#fff;text-decoration:none;z-index:1}
+.lp-ph{position:relative;width:50px;height:50px;border-radius:50%;overflow:visible;background:linear-gradient(160deg,#e9f1f7,#c9dbe8);border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.lp.opp .lp-ph{border-color:#f3b37a}
+.lp-ph .face{width:100%;height:100%;border-radius:50%;object-fit:cover;object-position:50% 12%;background:transparent}
+.lp-ph .face.ph{display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:var(--navy)}
+.lp-ph em{position:absolute;right:-6px;bottom:-4px;min-width:20px;height:20px;padding:0 4px;border-radius:10px;background:var(--navy);color:#fff;font-style:normal;font-family:var(--en);font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center;border:1px solid #fff}
+.lp.opp .lp-ph em{background:#d9702a}
+.lp-g{position:absolute;left:-6px;top:-4px;display:flex;gap:1px}
+.lp-g svg{width:14px;height:14px;background:#fff;border-radius:50%;color:var(--navy)}
+.lp-nm{font-size:11px;font-weight:700;line-height:1.2;text-align:center;text-shadow:0 1px 2px rgba(0,0,0,.6);max-width:72px;overflow-wrap:anywhere}
+@media (max-width:700px){
+  .lp{width:60px}
+  .lp-ph{width:40px;height:40px}
+  .lp-ph em{min-width:17px;height:17px;font-size:10px;right:-7px}
+  .lp-nm{font-size:9.5px;max-width:60px}
+}
+.lp-team{gap:8px}
+.lp-team span{gap:6px}
+.lp-team small{font-size:12px;margin:0 4px}
+.lp-field{aspect-ratio:105/68;max-height:none;background:repeating-linear-gradient(90deg,#3a7d52 0 5%,#357349 5% 10%)}
+.lp-field::before{background:linear-gradient(rgba(255,255,255,.4),rgba(255,255,255,.4)) center/2px 100% no-repeat}
+.lp-field::after{width:auto;height:26%;aspect-ratio:1}
+.lp{width:70px}
+.lp-ph{width:44px;height:44px}
+.lp-nm{white-space:normal;overflow:visible;text-overflow:clip;max-width:70px;word-break:keep-all;overflow-wrap:anywhere;line-height:1.15}
+@media (max-width:700px){
+  .lp{width:44px;gap:2px}
+  .lp-ph{width:26px;height:26px;border-width:1.5px}
+  .lp-ph em{min-width:13px;height:13px;font-size:8px;right:-6px;bottom:-3px;padding:0 2px}
+  .lp-g svg{width:10px;height:10px}
+  .lp-nm{font-size:7.5px;max-width:48px}
+  .lp-team{font-size:11px;padding:6px 8px}
+  .lp-team small{font-size:10px}
+  .lp-ph .face.ph{font-size:7px;line-height:1;overflow:hidden}
+}
+/* ===== ピッチのライン ===== */
+.lp-field::before,.lp-field::after{display:none}
+.lp-lines{position:absolute;inset:0;width:100%;height:100%}
+@media (max-width:700px){
+  .lu .lpitch{display:none}
+  .lu[data-t="0"] .lpm-field.s1,.lu[data-t="1"] .lpm-field.s0{display:none}
+  .lu[data-t="0"] .sb-col:nth-child(2),.lu[data-t="1"] .sb-col:nth-child(1){display:none}
+}
+/* ===== 相手のチームカラー ===== */
+.lp.opp .lp-ph{border-color:var(--opp)}
+.lp.opp .lp-ph em{background:var(--opp)}
+/* ===== 評価点 ===== */
+.lp-ph .lp-rt{position:absolute;top:-7px;right:-14px;min-width:30px;height:17px;font-size:10.5px;padding:0 4px;border:1.5px solid #fff;box-sizing:content-box;z-index:2;font-family:var(--en)}
+/* 評価点は名前の下に（顔写真に重ねない） */
+.lp .rt.lp-rt,.lpm-field .lp .rt.lp-rt{position:static;margin-top:1px;min-width:28px;height:16px;font-size:10.5px;padding:0 4px;border:0;box-sizing:border-box;box-shadow:0 1px 2px rgba(0,0,0,.25)}
+/* 評価点：顔写真の右上の外側（顔にかからない位置） */
+.lp .rt.lp-rt,.lpm-field .lp .rt.lp-rt{position:absolute;top:-9px;right:-27px;left:auto;margin:0;min-width:27px;height:16px;padding:0 3px;font-size:10px;border:1.5px solid #fff;box-sizing:content-box;box-shadow:none;z-index:2}
+.lp.rl .rt.lp-rt{right:auto;left:-27px}
+.lp.rl .lp-g{left:auto;right:-6px}
+/* 評価点：小さめの正方形 */
+.lp .rt.lp-rt,.lpm-field .lp .rt.lp-rt{top:-7px;right:-15px;width:21px;min-width:0;height:21px;padding:0;font-size:9.5px;letter-spacing:-.02em;border:1.5px solid #fff;border-radius:3px;box-sizing:border-box}
+.lp.rl .rt.lp-rt{right:auto;left:-15px}
+/* ===== ピッチのバッジ（FotMob風） ===== */
+.lp-ph .bd{position:absolute;z-index:2;display:flex;align-items:center;justify-content:center;box-sizing:border-box;font-style:normal}
+.lp-ph .rt.b-tr{top:-6px;right:-13px;left:auto;width:21px;min-width:0;height:21px;padding:0;font-size:9.5px;border:1.5px solid #fff;border-radius:3px;box-shadow:none}
+.lp-ph .b-br{right:-7px;bottom:-5px}
+.lp-ph .b-bl{left:-7px;bottom:-5px}
+.lp-ph .b-g,.lp-ph .b-a{height:18px;min-width:18px;padding:0 2px;border-radius:9px;background:#fff;color:var(--navy);gap:1px;box-shadow:0 1px 2px rgba(0,0,0,.3)}
+.lp-ph .b-g svg,.lp-ph .b-a svg{width:13px;height:13px}
+.lp-ph .bd b{font-family:var(--en);font-weight:800;font-size:10px;line-height:1;padding-right:2px}
+.lp-ph .b-card{left:-11px;top:50%;width:9px;height:13px;margin-top:-7px;border-radius:2px;border:1px solid #fff;box-shadow:0 1px 2px rgba(0,0,0,.3)}
+.lp-ph .b-card.y{background:#f5c518}
+.lp-ph .b-card.r{background:#d6303a}
+.lp-ph .b-off{top:-6px;left:-16px;height:16px;padding:0 4px 0 2px;border-radius:8px;background:#fff;color:#d6303a;font-family:var(--en);font-weight:800;font-size:10px;line-height:1;gap:1px;box-shadow:0 1px 2px rgba(0,0,0,.3)}
+.lp-ph .b-off svg{width:10px;height:10px}
+.lp-nm b{font-family:var(--en);font-weight:800;margin-right:3px;opacity:.85}
+.lp.opp .lp-ph{border-color:var(--opp)}
+/* ゴール：ボールを得点数だけ重ねて並べる／アシスト：傾けたスパイク */
+.lp-ph .b-g{right:auto;left:calc(100% - 12px);bottom:-5px;height:auto;min-width:0;padding:0;background:none;box-shadow:none;border-radius:0;gap:0}
+.lp-ph .b-g img{width:17px;height:17px;display:block;filter:drop-shadow(0 1px 1px rgba(0,0,0,.4))}
+.lp-ph .b-g img+img{margin-left:-8px}
+.lp-ph .b-a{left:-9px;bottom:-5px;height:19px;min-width:19px;padding:0;border-radius:10px;background:#fff;gap:0}
+.lp-ph .b-a i{display:grid;place-items:center;width:19px;height:19px}
+.lp-ph .b-a img{width:15px;height:15px;transform:rotate(-28deg);display:block}
+.lp-ph .b-a b{padding:0 4px 0 0;color:var(--navy)}
+/* ボールも白い丸の上に */
+.lp-ph .b-g img{width:19px;height:19px;padding:2px;box-sizing:border-box;background:#fff;border-radius:50%;filter:none;box-shadow:0 1px 2px rgba(0,0,0,.3)}
+.lp-ph .b-g img+img{margin-left:-9px}
+/* 評価点：丸、数字は中央 */
+.lp-ph .rt.b-tr{width:23px;height:23px;border-radius:50%;display:flex;align-items:center;justify-content:center;padding:0;line-height:1;text-align:center;font-size:9.5px;letter-spacing:-.03em;top:-7px;right:-14px}
+.lp.rl .lp-ph .rt.b-tr{right:auto;left:-14px}
+/* 評価点はいつも右上（端の選手でも左に回さない） */
+.lp.rl .lp-ph .rt.b-tr,.lp.rl .rt.lp-rt{left:auto;right:-14px}
+/* 得点バッジ：ボール1つ＋数字（アシストと同じ形） */
+.lp-ph .b-g{left:calc(100% - 12px);bottom:-5px;height:19px;min-width:19px;padding:0;border-radius:10px;background:#fff;gap:0;box-shadow:0 1px 2px rgba(0,0,0,.3)}
+.lp-ph .b-g i{display:grid;place-items:center;width:19px;height:19px}
+.lp-ph .b-g img{width:15px;height:15px;padding:0;background:none;box-shadow:none;border-radius:0;filter:none;display:block}
+.lp-ph .b-g img+img{margin-left:0}
+.lp-ph .b-g b{padding:0 4px 0 0;color:var(--navy)}
+/* 写真がない選手の背番号を大きく */
+.lp-ph .face.num.ph{font-family:var(--en);font-weight:800;font-size:20px;line-height:1;letter-spacing:-.02em}
+@media (max-width:700px){
+  .lp-ph .face.num.ph{font-size:16px}
+}
+.lp-nm .injm{width:13px;height:13px;margin-right:3px;vertical-align:-2px}
+.lp-nm .injm svg{width:10px;height:10px}
+/* ピッチ上の選手：丸（顔写真）の中心を位置に合わせる。名前の行数で丸が上下にずれないよう、名前は丸の下にぶら下げる */
+.lp .lp-nm{position:absolute;top:calc(100% + 3px);left:0;right:0;margin:0 auto}
+@media (min-width:701px){
+  /* PC：列が多い布陣はひと回り小さく（名前と隣の評価点が重ならないように） */
+  .lp-field.dense .lp{width:68px}
+  .lp-field.dense .lp-ph{width:38px;height:38px}
+  .lp-field.dense .lp-nm{font-size:10px;max-width:70px}
+  .lp-field.dense .lp-ph .rt{transform:scale(.88);transform-origin:right top}
+}
+/* ===== メンバー（両チームを1枚のピッチに、顔写真で） ===== */
+.lpitch{margin:16px;background:#2f6b45;color:#fff}
+.lcols{display:grid;grid-template-columns:1fr 1fr}
+.lcols>*{min-width:0}
+@media (max-width:700px){
+  .lpitch{margin:10px}
+}
+.lpitch{max-width:520px;margin-left:auto;margin-right:auto}
+@media (max-width:700px){
+  .lpitch{max-width:none}
+}
+/* ===== メンバー：横向きのピッチ／名前は省略しない ===== */
+.lpitch{max-width:none}
+@media (max-width:700px){
+  .lpitch{margin:8px}
+}
+/* ===== スマホ：メンバーをタブで切替 ===== */
+.lpm{display:none}
+@media (max-width:700px){
+  .lpm{display:block;margin:12px 12px 0}
+  .lpm-tabs{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-bottom:0}
+  .lpm-tab{display:flex;align-items:center;justify-content:center;gap:6px;padding:11px 6px;border:0;background:#f4f6f8;color:var(--tx3);font:inherit;cursor:pointer;border-bottom:3px solid transparent}
+  .lpm-tab+.lpm-tab{border-left:1px solid var(--line)}
+  .lpm-tab b{font-family:var(--en);font-weight:800;font-size:14px;letter-spacing:.06em}
+  .lpm-tab small{font-family:var(--en);font-weight:700;font-size:11px;letter-spacing:.04em}
+  .lpm-tab .logo{opacity:.6}
+  .lpm-tab.on{background:var(--white);color:var(--navy);border-bottom-color:var(--navy)}
+  .lpm-tab.on small{color:var(--blue)}
+  .lpm-tab.on .logo{opacity:1}
+  .lpm-field{position:relative;aspect-ratio:68/105;background:repeating-linear-gradient(0deg,#3a7d52 0 5%,#357349 5% 10%);color:#fff}
+  .lpm-field .lp-lines{position:absolute;inset:0;width:100%;height:100%}
+  .lpm-field .lp{width:70px;gap:3px}
+  .lpm-field .lp-ph{width:44px;height:44px;border-width:2px}
+  .lpm-field .lp-ph em{min-width:18px;height:18px;font-size:10px;right:-6px;bottom:-3px;padding:0 3px}
+  .lpm-field .lp-ph .face.ph{font-size:11px}
+  .lpm-field .lp-nm{font-size:10.5px;max-width:72px}
+}
+.lpm-none{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);margin:0;text-align:center;font-size:13px;font-weight:700;color:rgba(255,255,255,.85);text-shadow:0 1px 2px rgba(0,0,0,.4)}
+.lpm-field .lp-ph .lp-rt{right:-12px;top:-6px}
+@media (max-width:700px){
+  .lpitch .lp-ph .bd{transform:scale(.7)}
+}
+.lpm-field .lp-ph .face.num.ph{font-size:17px}

@@ -22,17 +22,17 @@ function ratingChart(items) {   /* items: [{m, r}] 試合ごとの評価 */
 }
 function lineChart(series, opt) {  /* series: [{name, color, dash, pts:[{x:Date, v, tip}]}] */
   const all = series.flatMap(s => s.pts); if (all.length < (opt.min || 2)) return "";
-  const fm = opt.fmt || (v => v), fm2 = opt.fmt2, W = 640, H = 200, pt = 12, pb = 24;
+  const fm = opt.fmt || (v => v), fm2 = opt.fmt2, lg = opt.legend, W = 640, H = lg ? 220 : 200, pt = lg ? 36 : 12, pb = 26, ix = 18;  /* ix：線の端が目盛りにかからないよう左右に空ける */
   /* 左の目盛りの幅は一番長い数字に合わせる。右に2つ目の目盛り（円など）があるときは、線の端の名前は出さない */
   const tw = t => [...String(t)].reduce((n, c) => n + (c.charCodeAt(0) > 255 ? 11.5 : 6.6), 0);  /* 目盛りの文字の幅（日本語は広め） */
   const xs = all.map(p => +p.x), x0 = Math.min(...xs), x1 = Math.max(...xs) || x0 + 1;
   let lo = Math.min(...all.map(p => p.v)), hi = Math.max(...all.map(p => p.v)); let st = 5;
   if (opt.fmt) { const r = (hi - lo) || hi || 1, m = Math.pow(10, Math.floor(Math.log10(r / 4))); st = [1, 2, 2.5, 5, 10].map(k => k * m).find(k => r / k <= 5); lo = Math.max(0, Math.floor(lo / st) * st - (hi === lo ? st : 0)); hi = Math.ceil(hi / st) * st + (hi === lo ? st : 0); }
   else { lo = Math.floor((lo - 2) / 5) * 5; hi = Math.ceil((hi + 1) / 5) * 5; }
-  const pl = opt.fmt ? Math.max(52, 12 + Math.max(...[lo, hi, ...all.map(p => p.v)].map(v => tw(fm(v))))) : 30, pr = fm2 ? 16 + Math.max(...[lo, hi].map(v => tw(fm2(v)))) : 118;
-  const X = v => pl + (x1 === x0 ? 0.5 : (v - x0) / (x1 - x0)) * (W - pl - pr), Y = v => pt + (1 - (v - lo) / (hi - lo)) * (H - pt - pb);
+  const pl = opt.fmt ? Math.max(52, 12 + Math.max(...[lo, hi, ...all.map(p => p.v)].map(v => tw(fm(v))))) : 30, pr = fm2 ? 16 + Math.max(...[lo, hi].map(v => tw(fm2(v)))) : lg ? 44 : 118;
+  const X = v => pl + ix + (x1 === x0 ? 0.5 : (v - x0) / (x1 - x0)) * (W - pl - pr - ix * 2), Y = v => pt + (1 - (v - lo) / (hi - lo)) * (H - pt - pb);
   let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(opt.label)}">`;
-  for (let v = lo; v <= hi + 1e-9; v += st) s += `<line class="gl" x1="${pl}" x2="${W - pr}" y1="${Y(v)}" y2="${Y(v)}"/><text class="ax" x="${pl - 6}" y="${Y(v) + 3}" text-anchor="end">${fm(v)}</text>${fm2 ? `<text class="ax" x="${W - pr + 8}" y="${Y(v) + 3}" text-anchor="start">${fm2(v)}</text>` : ""}`;
+  for (let v = lo; v <= hi + 1e-9; v += st) s += `<line class="gl" x1="${pl}" x2="${W - pr}" y1="${Y(v)}" y2="${Y(v)}"/><text class="ax" x="${pl - 8}" y="${Y(v) + 3}" text-anchor="end">${fm(v)}</text>${fm2 ? `<text class="ax" x="${W - pr + 8}" y="${Y(v) + 3}" text-anchor="start">${fm2(v)}</text>` : ""}`;
   const ticks = [...new Set(all.map(p => fmtD(p.x)))].map(t => all.find(p => fmtD(p.x) === t).x);
   ticks.forEach((t, i) => { if (ticks.length <= 6 || i % Math.ceil(ticks.length / 6) === 0) s += `<text class="ax" x="${X(+t)}" y="${H - 6}" text-anchor="middle">${t.getFullYear()}/${t.getMonth() + 1}</text>`; });
   series.forEach(sr => {
@@ -43,8 +43,12 @@ function lineChart(series, opt) {  /* series: [{name, color, dash, pts:[{x:Date,
     /* 始まりの値も点の上（下の線は下）に出す */
     const fp = sr.pts[0], lower = series.some(o => o !== sr && o.pts.length && o.pts[0].v > fp.v);
     if (opt.start && sr.pts.length > 1) s += `<text x="${X(+fp.x) + 4}" y="${Y(fp.v) + (lower ? 16 : -9)}" fill="${sr.color}" font-size="12" font-weight="700">${esc(fm(fp.v))}</text>`;
-    if (!fm2) s += `<text x="${X(+lp.x) + 9}" y="${Y(lp.v) + 4}" fill="#1c2833" font-size="12" font-weight="700">${esc(sr.name)} ${esc(fm(lp.v))}</text>`;
+    if (!fm2) s += `<text x="${X(+lp.x) + 9}" y="${Y(lp.v) + 4}" fill="${lg ? sr.color : "#1c2833"}" font-size="12" font-weight="700">${lg ? "" : esc(sr.name) + " "}${esc(fm(lp.v))}</text>`;
   });
+  if (lg) {  /* 凡例（右上） */
+    let x = W - 4; const L = series.filter(sr => sr.pts.length).map(sr => ({ sr, w: tw(sr.name) })).reverse();
+    L.forEach(({ sr, w }) => { x -= w; s += `<text x="${x}" y="14" fill="#46525e" font-size="12" font-weight="700">${esc(sr.name)}</text><line x1="${x - 26}" x2="${x - 6}" y1="10" y2="10" stroke="${sr.color}" stroke-width="2.5"${sr.dash ? ' stroke-dasharray="5 3"' : ""}/>`; x -= 44; });
+  }
   return s + `</svg>`;
 }
 function rankChart(H, n) {   /* 自分の順位の推移（上が1位） */
@@ -62,10 +66,10 @@ function rankChart(H, n) {   /* 自分の順位の推移（上が1位） */
   return s + `</svg>`;
 }
 function goalsChart(L) {   /* 試合ごとの得点（上）と失点（下） */
-  const W = 640, H = 200, pl = 24, pr = 6, pt = 10, pb = 22, mx = Math.max(3, ...L.map(m => Math.max(m.gf, m.ga)));
+  const W = 640, H = 200, pl = 24, pr = 6, pt = 10, pb = 22, mx0 = Math.max(3, ...L.map(m => Math.max(m.gf, m.ga))), mx = mx0 > 4 ? Math.ceil(mx0 / 2) * 2 : mx0;  /* 5以上は偶数に切り上げ（目盛りが詰まらない） */
   const step = (W - pl - pr) / L.length, bw = Math.max(3, Math.min(18, step - 4)), mid = pt + (H - pt - pb) / 2, u = (H - pt - pb) / 2 / mx;
   let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="試合ごとの得点と失点">`;
-  for (let v = 1; v <= mx; v++) if (v === mx || mx <= 4 || v % 2 === 0) { s += `<line class="gl" x1="${pl}" x2="${W - pr}" y1="${mid - v * u}" y2="${mid - v * u}"/><line class="gl" x1="${pl}" x2="${W - pr}" y1="${mid + v * u}" y2="${mid + v * u}"/><text class="ax" x="${pl - 6}" y="${mid - v * u + 3}" text-anchor="end">${v}</text><text class="ax" x="${pl - 6}" y="${mid + v * u + 3}" text-anchor="end">${v}</text>`; }
+  for (let v = 1; v <= mx; v++) if (mx <= 4 || v % 2 === 0) { s += `<line class="gl" x1="${pl}" x2="${W - pr}" y1="${mid - v * u}" y2="${mid - v * u}"/><line class="gl" x1="${pl}" x2="${W - pr}" y1="${mid + v * u}" y2="${mid + v * u}"/><text class="ax" x="${pl - 6}" y="${mid - v * u + 3}" text-anchor="end">${v}</text><text class="ax" x="${pl - 6}" y="${mid + v * u + 3}" text-anchor="end">${v}</text>`; }
   L.forEach((m, i) => {
     const x = pl + i * step + (step - bw) / 2;
     if (m.gf) s += `<rect x="${x}" y="${mid - m.gf * u}" width="${bw}" height="${m.gf * u - 1}" fill="#2E86C8"/>`;
