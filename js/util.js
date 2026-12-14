@@ -21,7 +21,8 @@ const empty = msg => `<div class="empty">${esc(msg)}</div>`;
 function money(v) {
   if (v == null) return "";
   const u = D.conf["通貨の単位"] || "€", a = Math.abs(v);
-  const s = a >= 1e6 ? fmtN(v / 1e6, a % 1e6 ? 1 : 0) + "M" : a >= 1e3 ? fmtN(v / 1e3, 0) + "K" : fmtN(v);
+  /* 金額は省略せずに書く（€240,000） */
+  const s = fmtN(v);
   const sg = v < 0 ? "-" : "", s2 = s.replace(/^-/, "");
   return sg + (/[€$£]/.test(u) ? u + s2 : s2 + u);
 }
