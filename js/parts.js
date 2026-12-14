@@ -36,8 +36,8 @@ const pslug = name => { const p = prof(name), sl = p && slugOf(p.roma); return s
 /* URLから選手名に戻す（ローマ字・名前のどちらでも） */
 const fromSlug = arg => { if (!arg) return arg; const p = D.players.find(q => slugOf(q.roma) === String(arg).toLowerCase()); return p ? p.name : arg; };
 function face(name, cls, no) {
-  const p = prof(name), ph = p && p.photo, n = no != null && no !== "" ? no : p && p.no != null ? p.no : null;
-  /* 選手シートにいない（相手チームの）選手は写真を探さない（毎回 404 になって重くなるため） */
+  const p = prof(name) || (D.staff || []).find(q => same(q.name, name)), ph = p && p.photo, n = no != null && no !== "" ? no : p && p.no != null ? p.no : null;
+  /* 選手シートにいない（相手チームの）選手は写真を探さない。スタッフは探す（毎回 404 になって重くなるため） */
   const c = !p ? [] : (ph ? (/\.(png|webp|jpe?g|gif)$/i.test(ph) ? [`images/player/${ph}`] : imgCands("player", [ph])) : []).concat(imgCands("player", [name]));
   return imgTag(c, name, "face " + (cls || "") + (n != null ? " num" : ""), "p:" + nameKey(name), n != null ? String(n) : undefined);
 }
