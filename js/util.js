@@ -18,10 +18,10 @@ const same = (a, b) => nameKey(a) === nameKey(b);
 const sum = (L, f) => L.reduce((a, x) => a + (f(x) || 0), 0);
 const fmtN = (v, d = 0) => v == null || !isFinite(v) ? "-" : Number(v).toLocaleString("ja-JP", { minimumFractionDigits: d, maximumFractionDigits: d });
 const empty = msg => `<div class="empty">${esc(msg)}</div>`;
-/* 金額：万・億を使う（8万ユーロ、130万ユーロ、1.2億ユーロ）。単位は設定シート「通貨の単位」 */
+/* 金額：万・億を使う（8万€、130万€、1.2億€）。単位は設定シート「通貨の単位」 */
 function money(v) {
   if (v == null) return "";
-  const u = D.conf["通貨の単位"] || "€", w = { "€": "ユーロ", "£": "ポンド", "$": "ドル", "¥": "円" }[u] || u, a = Math.abs(v);
+  const u = D.conf["通貨の単位"] || "€", w = u, a = Math.abs(v);
   const d = x => (Math.round(x * 10) / 10) % 1 ? 1 : 0;
   const s = a >= 1e8 ? fmtN(a / 1e8, d(a / 1e8)) + "億" : a >= 1e4 ? fmtN(a / 1e4, d(a / 1e4)) + "万" : fmtN(a);
   return (v < 0 ? "-" : "") + s + w;
