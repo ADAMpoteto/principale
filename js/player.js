@@ -22,6 +22,9 @@ function vPlayer(name) {
   const valChart = GV.length >= 2 ? lineChart([{ name: "市場価値", color: "#2E86C8", pts: GV.map(g => ({ x: g.date, v: g.value, tip: `<b>${fmtD(g.date)}</b><br>市場価値 ${moneyFull(g.value)}<br>（約${yen(g.value)}）` })) }], { label: "市場価値の推移", fmt: moneyFull, fmt2: yen }) : "";
   const bySeason = D.seasonList.map(se => ({ se, x: playerAgg(ofSeason(se)).find(q => same(q.name, name)) })).filter(o => o.x);
   const matches = a ? [...a.list].reverse() : [];
+  /* 試合ごとの評価・出場試合・シーズン成績は、見出し右のプルダウンで選んだシーズンを表示（どれを変えても3つとも切り替わる） */
+  const secS = (en, jp) => `<h2 class="sec"><b>${en}</b><small>${jp}</small><span style="margin-left:auto">${seasonSel()}</span></h2>`;
+  const noApp = `<div class="panel">${empty("このシーズンの出場はありません。")}</div>`;
   const tr = D.trans.filter(t => same(t.name, name));
   return `<section class="phero"><div class="phero-in"><div>
       ${p.no != null ? `<div class="bigno">${p.no}</div>` : ""}<h1>${esc(name)}</h1>${p.roma ? `<p class="roma">${esc(p.roma)}</p>` : ""}<div class="pos">${flag(p.nat)}${esc(p.pos || "")}${onLoan(p) ? `<span class="ph-st">レンタル中</span>` : pendingOut(p) ? `<span class="ph-st">${fmtD(pendingOut(p).start)}${pendingOut(p).club ? `　${esc(pendingOut(p).club)}へ` : ""}移籍予定</span>` : gone(p) ? `<span class="ph-st">退団</span>` : ""}</div>
@@ -50,13 +53,13 @@ function vPlayer(name) {
       return sec("CAREER", "シーズン別成績") + `<div class="tw"><table class="t cr"><thead><tr><th class="l cr-se">シーズン</th><th>クラブ</th><th>出場</th><th>得点</th><th>アシスト</th><th>MOM</th><th>平均評価</th></tr></thead><tbody>
         ${R.map(r => `<tr><td class="l cr-se">${esc(r.se)}</td>${td(r)}<td>${r.apps ?? ""}</td><td>${r.g ?? ""}</td><td>${r.a ?? ""}</td><td>${r.mom ?? ""}</td><td>${rt(r.rating)}</td></tr>`).join("")}
         ${R.length > 1 ? `<tr class="me"><td class="l cr-se">通算</td><td></td><td>${tot.apps}</td><td>${tot.g}</td><td>${tot.a}</td><td>${tot.mom}</td><td>${rt(tot.rating)}</td></tr>` : ""}</tbody></table></div>`; })()}
-    ${ratings.length ? sec("RATING", ratings.length > 20 ? "試合ごとの評価（直近20試合）" : "試合ごとの評価") + `<div class="chart">${ratingChart(ratings.slice(-20))}</div>` : ""}
-    ${matches.length ? sec("MATCHES", "出場試合") + `<div class="panel">
+    ${all ? secS("RATING", ratings.length > 20 ? "試合ごとの評価（直近20試合）" : "試合ごとの評価") + (ratings.length ? `<div class="chart">${ratingChart(ratings.slice(-20))}</div>` : noApp) : ""}
+    ${all ? secS("MATCHES", "出場試合") : ""}${matches.length ? `<div class="panel">
       ${matches.map(({ m, l }, i) => { const st = [l.s["出場時間"] != null ? `${l.s["出場時間"]}分` : l.role !== "先発" ? "途中出場" : "", l.s["得点"] ? `${l.s["得点"]}得点` : "", l.s["アシスト"] ? `${l.s["アシスト"]}アシスト` : ""].filter(Boolean);
         return `<a class="pmr${i >= 5 ? " more" : ""}" href="#/match/${m.id}"><div class="pmr-d"><b>${dotD(m.date)}</b>${roundBr(m)}</div>
         <div class="pmr-m">${logo(m.opp, "md")}<div><b class="pmr-o">${esc(m.opp)}</b><span class="pmr-s"><span class="res ${m.res}">${m.gf}-${m.ga}</span>${m.pk ? `<small>PK ${m.pk.a}-${m.pk.b}</small>` : ""}</span><span class="pmr-r">${rt(l.rating)}</span>
-        <small class="pmr-x"><i>${esc(playedPos(m, l) || "")}</i>${st.map(x => `<span>${x}</span>`).join("")}</small></div></div></a>`; }).join("")}${matches.length > 5 ? `<button type="button" class="pm-more" onclick="const c=this.parentNode;c.classList.toggle('open');this.textContent=c.classList.contains('open')?'閉じる':'すべて見る（${matches.length}試合）'">すべて見る（${matches.length}試合）</button>` : ""}</div>` : ""}
-    <h2 class="sec"><b>SEASON STATS</b><small>シーズン成績</small><span style="margin-left:auto">${seasonSel()}</span></h2>
+        <small class="pmr-x"><i>${esc(playedPos(m, l) || "")}</i>${st.map(x => `<span>${x}</span>`).join("")}</small></div></div></a>`; }).join("")}${matches.length > 5 ? `<button type="button" class="pm-more" onclick="const c=this.parentNode;c.classList.toggle('open');this.textContent=c.classList.contains('open')?'閉じる':'すべて見る（${matches.length}試合）'">すべて見る（${matches.length}試合）</button>` : ""}</div>` : all ? noApp : ""}
+    ${secS("SEASON STATS", "シーズン成績")}
     ${tiles.length ? `<div class="tiles t4">${tiles.map(([k, v, u]) => `<div class="tile"><span>${k}</span><b>${typeof v === "number" ? fmtN(v) : esc(v)}${u ? `<small>${u}</small>` : ""}</b></div>`).join("")}</div>
       ${statCats.length ? `<div class="pst">${statCats.map(([t, en, rows]) => `<div class="pst-c"><h3><b>${en}</b>${t}</h3>${rows.map(r => r.bar != null
         ? `<div class="pst-r rate"><span>${r.k}</span><em>${r.sub || ""}</em><b>${fmtN(r.bar, 1)}<small>%</small></b><i style="--pw:${Math.min(100, r.bar)}%"></i></div>`

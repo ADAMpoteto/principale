@@ -5,8 +5,8 @@
    ===================================================================== */
 function parseHash() { const h = decodeURIComponent((location.hash || "").replace(/^#\/?/, "")); const [page, ...rest] = h.split("/").filter(Boolean); return { page: page || "home", arg: rest.join("/") || null }; }
 function fillSeason() {
-  const sel = $("season"); if (!sel) return;
-  sel.onchange = () => { ST.season = sel.value; render(); };
+  /* シーズンのプルダウン（1ページに複数あってもOK。どれを変えても全部切り替わる） */
+  document.querySelectorAll("select.season-sel").forEach(sel => sel.onchange = () => { ST.season = sel.value; render(); });
 }
 function render() {
   const { page, arg } = parseHash();
