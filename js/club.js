@@ -100,7 +100,7 @@ function vTransfers() {
   const ins = T.filter(t => IN_KINDS.test(t.kind)), outs = T.filter(t => OUT_KINDS.test(t.kind)), etc = T.filter(t => !IN_KINDS.test(t.kind) && !OUT_KINDS.test(t.kind));
   const spend = sum(ins, t => t.fee), income = sum(outs, t => t.fee);
   return band("TRANSFERS", "移籍情報", true) + `<div class="wrap narrow">
-    ${T.length ? `<div class="tiles" style="margin-bottom:8px"><div class="tile"><span>獲得（${ins.length}人）</span><b>${money(spend) || "-"}</b></div>
+    ${T.length ? `<div class="tiles tr-sum" style="margin-bottom:8px"><div class="tile"><span>獲得（${ins.length}人）</span><b>${money(spend) || "-"}</b></div>
       <div class="tile"><span>放出（${outs.length}人）</span><b>${money(income) || "-"}</b></div>
       <div class="tile"><span>収支</span><b>${spend || income ? (income - spend >= 0 ? "+" : "") + money(income - spend) : money(0)}</b></div></div>` : ""}
     ${ins.length ? sec("IN", "加入") + `<div class="tblock">${ins.map(t => trRow(t)).join("")}</div>` : ""}
