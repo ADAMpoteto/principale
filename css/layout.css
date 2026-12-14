@@ -80,3 +80,13 @@
 @media (max-width:600px){
   .foot nav{display:grid;grid-template-columns:1fr 1fr;gap:22px 20px;width:100%}
 }
+
+/* ---------- （tweaks.css から移動） ---------- */
+.foot-brand .logo{width:64px;height:64px}
+.dd a{display:block;padding:10px 20px;color:#fff;font-size:13px;font-weight:700;white-space:nowrap}
+@media (max-width:980px){
+  .tabs .ni{flex-direction:column;height:auto}
+  .tabs .ni>a{padding:14px 24px}
+  .dd{position:static;transform:none;display:block;background:transparent;box-shadow:none;padding:0 0 8px 40px;min-width:0}
+  .dd a{padding:8px 0;color:rgba(255,255,255,.75);font-size:14px}
+}

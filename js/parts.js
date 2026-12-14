@@ -5,7 +5,7 @@ const IMG_OK = {};
 function imgCands(dir, names) {
   const out = [];
   names.filter(Boolean).forEach(n => [...new Set([String(n).trim(), String(n).replace(/[\s　]/g, "")])].forEach(b =>
-    IMG_EXT.forEach(e => out.push(`images/${dir}/${b}.${e}${dir === "logo" ? "?v=2" : ""}`))));
+    (dir === "player" ? ["webp", ...IMG_EXT.filter(e => e !== "webp")] : IMG_EXT).forEach(e => out.push(`images/${dir}/${b}.${e}${dir === "logo" ? "?v=2" : ""}`))));  /* 選手の写真は webp を先に探す */
   return [...new Set(out)];
 }
 function initials(name) {
@@ -37,7 +37,8 @@ const pslug = name => { const p = prof(name), sl = p && slugOf(p.roma); return s
 const fromSlug = arg => { if (!arg) return arg; const p = D.players.find(q => slugOf(q.roma) === String(arg).toLowerCase()); return p ? p.name : arg; };
 function face(name, cls, no) {
   const p = prof(name), ph = p && p.photo, n = no != null && no !== "" ? no : p && p.no != null ? p.no : null;
-  const c = (ph ? (/\.(png|webp|jpe?g|gif)$/i.test(ph) ? [`images/player/${ph}`] : imgCands("player", [ph])) : []).concat(imgCands("player", [name]));
+  /* 選手シートにいない（相手チームの）選手は写真を探さない（毎回 404 になって重くなるため） */
+  const c = !p ? [] : (ph ? (/\.(png|webp|jpe?g|gif)$/i.test(ph) ? [`images/player/${ph}`] : imgCands("player", [ph])) : []).concat(imgCands("player", [name]));
   return imgTag(c, name, "face " + (cls || "") + (n != null ? " num" : ""), "p:" + nameKey(name), n != null ? String(n) : undefined);
 }
 function logo(club, cls) {
@@ -133,3 +134,15 @@ const roundTxt = m => [m.comp, m.round].filter(Boolean).join(" ");
 const roundTitle = m => [m.comp, /^\d+節$/.test(String(m.round || "").trim()) ? "第" + String(m.round).trim() : m.round].filter(Boolean).join(" ");
 /* 画面表示用：大会名と節を2行に分ける */
 const roundBr = m => `<span class="rb"><span>${esc(m.comp || "")}</span>${m.round ? `<span>${esc(m.round)}</span>` : ""}</span>`;
+
+/* ---------- 負傷（ニュース・試合・選手ページで共通） ---------- */
+const INJ_MARK = `<i class="injm" title="負傷"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.5v13M5.5 12h13" stroke="currentColor" stroke-width="4.2" stroke-linecap="round"/></svg></i>`;
+/* 試合中に負傷した選手：試合経過の「負傷」か、負傷シートの日付が試合の日 */
+const hurtIn = (m, l) => (m.ev || []).some(e => e.kind === "負傷" && e.side === l.side && same(e.player, l.name)) || (l.side !== "opp" && (D.inj || []).some(x => same(x.name, l.name) && m.date && dKey(x.date) === dKey(m.date)));
+const ICON_INJ = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z" fill="currentColor"/></svg>`;
+/* 負傷：その日に離脱中かどうか。「いま」は最後に記録がある日（試合・負傷の新しいほう） */
+/* 復帰日が入っていれば、その日までは時間が進んでいる */
+const gameNow = () => { const lp = D.played[D.played.length - 1], t = [lp ? +lp.date : 0, ...(D.inj || []).map(x => Math.max(+x.date, x.ret ? +x.ret : 0))]; return new Date(Math.max(...t) || Date.now()); };
+const injAt = (name, d = gameNow()) => (D.inj || []).filter(x => same(x.name, name) && x.date <= d && d < (x.ret || x.back || new Date(8.64e15))).pop() || null;
+const injTerm = x => x.n != null ? `約${x.n}${x.u === "日" ? "日" : x.u === "か月" ? "か月" : "週間"}` : "";
+const md = d => `${d.getMonth() + 1}月${d.getDate()}日`;
