@@ -260,3 +260,6 @@ a.pcard{color:inherit;text-decoration:none}
 .ph-tags:empty{display:none}
 .ph-tags .injb,.ph-tags .cap-tag{position:static}
 .ph-tags .cap-tag{margin-right:4px}
+/* シーズン別成績：スマホは見出しを短く・余白を詰めて横スクロールなしで収める */
+@media (max-width:600px){.t.cr .cr-lg{display:none}.tw .t.cr th,.tw .t.cr td{padding-left:3px;padding-right:3px}.tw .t.cr th{font-size:12px}.tw .t.cr th.cr-se,.tw .t.cr td.cr-se{padding-left:8px}}
+@media (max-width:380px){.tw .t.cr th,.tw .t.cr td{font-size:12px;padding-left:1px;padding-right:1px}.tw .t.cr th.cr-se,.tw .t.cr td.cr-se{padding-left:6px}}
