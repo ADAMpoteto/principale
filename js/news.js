@@ -28,6 +28,7 @@ function newsThumb(n) {
     <div class="nv-t">${kick ? `<span class="nv-k">${esc(kick)}</span>` : ""}<b class="nv-h" style="font-size:${fit(head)}cqw">${esc(head)}</b>${who && !crest ? nm2(who) : ""}${x || ""}</div></div>`;
   if (n.inj) { const x = n.inj;
     return V({ ac: "red", kick: "MEDICAL UPDATE", head: "INJURY", who: x.name }); }
+  if (n.rm) { const x = n.rm; return V({ ac: "gray", kick: "TRANSFER RUMOR", head: "RUMOR", who: x.name, x: clubLine("×", x.club) }); }
   if (n.tr) { const t = n.tr;
     const c = { 契約延長: ["sky", "CONTRACT", "RENEWED"], ユース昇格: ["green", `ACADEMY${n.yno ? " #" + n.yno : ""}`, "PROMOTED"], 加入: ["blue", "NEW SIGNING", "WELCOME"], レンタル加入: ["blue", "LOAN SIGNING", "WELCOME"],
       レンタル移籍: ["blue", "LOAN", "ON LOAN"], レンタル復帰: ["blue", "BACK FROM LOAN", "WELCOME BACK"], 退団: ["gray", "FAREWELL", "THANK YOU"] }[t.kind] || ["blue", "NEWS", "NEWS"];
@@ -101,6 +102,16 @@ function newsBody(n) {
     const m = D.played.find(q => dKey(q.date) === dKey(d)) || D.played.find(q => dKey(q.date) === dKey(new Date(+d - 864e5)) && (q.ev || []).some(e => e.kind === "負傷" && e.side !== "opp" && same(e.player, x.name)));
     const lead = m ? `${when(m)}で負傷した${esc(x.name)}選手の診断結果をお知らせします。` : `トレーニング中に負傷した${esc(x.name)}選手の診断結果をお知らせします。`;
     return P(lead) + T([["負傷日", dJ(d)], ["診断名", esc(x.what || "")], ["全治", injTerm(x)], ["復帰予定", x.back ? dJ(x.back) : ""]]) + (x.memo ? P(esc(x.memo)) : "") + rel(m, [x.name]); }
+  if (n.rm) { const x = n.rm, cn = esc(x.club), lg = leagueOf(x.club), cl = cn + (lg ? `（${esc(lg)}）` : ""), nm = esc(x.name), fee = x.fee != null ? money(x.fee) : "";
+    const L = { 関心: `${cl}が${nm}選手の獲得に関心を示していると報じられています。`, オファー: `${cl}から${nm}選手に${fee ? fee + "の" : ""}オファーが届いたと報じられています。`,
+      交渉中: `${nm}選手の移籍について、${cl}と交渉を進めていると報じられています。`, 拒否: `クラブは${cl}からの${nm}選手へのオファーを断ったと報じられています。`,
+      合意: `${nm}選手の${cl}への移籍について、クラブ間で合意に達したと報じられています。`, 破談: `${nm}選手の${cl}への移籍交渉は破談に終わったと報じられています。` }[x.stage] || `${cl}と${nm}選手に関する報道がありました。`;
+    /* 同じ選手・同じクラブのうわさの流れと、正式発表（移籍シート）へのリンク */
+    const hist = (D.rumors || []).filter(y => same(y.name, x.name) && same(y.club, x.club) && y !== x && y.date <= x.date);
+    const done = D.trans.find(t => same(t.name, x.name) && same(t.club, x.club) && /^(退団|レンタル移籍)$/.test(t.kind) && t.date >= x.date);
+    return P(L + "\nなお、クラブからの正式な発表はありません。") + T([["クラブ", cl], ["段階", esc(x.stage)], ["提示額", fee]]) + (x.memo ? P(esc(x.memo)) : "")
+      + (hist.length ? `<div class="ph">HISTORY<small>これまでの経緯</small></div><ul class="rm-hist">${hist.map(y => `<li><a href="#/news/u${y.i}"><time>${dotY(y.date)}</time>${esc(y.stage)}${y.fee != null ? `（${money(y.fee)}）` : ""}</a></li>`).join("")}</ul>` : "")
+      + (done ? `<p class="nbtn"><a class="btn" href="#/news/t${done.i}">正式発表を見る</a></p>` : "") + rel(null, [x.name]); }
   if (n.tr) { const t = n.tr, pr = prof(t.name) || {}, cl = t.club ? esc(t.club) + (leagueOf(t.club) ? `（${esc(leagueOf(t.club))}）` : "") : "";
     if (t.kind === "契約延長") return P(`${esc(t.name)}選手が契約を${t.years ? `${t.years}年` : ""}更新しました！`) + (t.memo ? P(esc(t.memo)) : "") + newsProfile(t, pr) + rel(null, [t.name]);
     if (t.kind === "ユース昇格") return P(`${esc(t.name)}選手がアカデミーからトップチームに昇格します！${n.yno ? `\nアカデミーから${n.yno}人目のトップ昇格です。` : ""}`) + (t.memo ? P(esc(t.memo)) : "") + newsProfile(t, pr) + rel(null, [t.name]);
