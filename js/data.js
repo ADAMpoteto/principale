@@ -65,9 +65,9 @@ async function loadAll() {
     const n = num(F(o, "離脱期間")), u = F(o, "単位") || "週", add = n == null ? null : u === "日" ? n : u === "か月" ? n * 30 : n * 7;
     const back = pDate(F(o, "復帰予定日")) || (add != null ? new Date(date.getFullYear(), date.getMonth(), date.getDate() + Math.round(add)) : null);
     return { i, name, date, what: F(o, "負傷内容"), n, u, back, ret: pDate(F(o, "復帰日")), memo: F(o, "メモ") }; }).filter(Boolean).sort((a, b) => a.date - b.date);
-  /* うわさシート：日付・選手・クラブ・段階（関心／オファー／交渉中／拒否／合意／破談）・金額・メモ */
+  /* 移籍の噂シート：日付・選手・クラブ・段階（関心／オファー／交渉中／拒否／合意／破談）・移籍金・メモ */
   D.rumors = (got.rumor || []).map((o, i) => { const name = F(o, "選手"), club = F(o, "クラブ"), date = pDate(F(o, "日付")); if (!name || !club || !date) return null;
-    return { i, name, club, date, stage: F(o, "段階") || "関心", fee: num(F(o, "金額")), memo: F(o, "メモ") }; }).filter(Boolean).sort((a, b) => a.date - b.date || a.i - b.i);
+    return { i, name, club, date, stage: F(o, "段階") || "関心", fee: num(F(o, "移籍金") || F(o, "金額")), memo: F(o, "メモ") }; }).filter(Boolean).sort((a, b) => a.date - b.date || a.i - b.i);
   D.matches = got.match.map((o, i) => {
     const home = F(o, "ホーム"), away = F(o, "アウェイ"); if (!home || !away) return null;
     const hg = num(F(o, "ホーム得点")), ag = num(F(o, "アウェイ得点")), pkr = parsePK(F(o, "PK")), date = pDate(F(o, "日付"));
