@@ -284,10 +284,6 @@
 .nv-x .logo{width:4.6cqw;height:4.6cqw;font-size:1.3cqw;flex:none;overflow:hidden}
 .nv-crest .logo{width:100%;height:100%;font-size:9cqw}
 .nx-vs .logo{width:4.6cqw;height:4.6cqw;font-size:1.3cqw;flex:none;overflow:hidden}
-/* 移籍のうわさ：これまでの経緯 */
-.rm-hist{list-style:none;margin:0 0 18px;padding:0;border-top:1px solid #e3e8ee}
-.rm-hist li a{display:flex;gap:14px;padding:10px 4px;border-bottom:1px solid #e3e8ee;color:inherit;text-decoration:none;font-weight:700}
-.rm-hist time{color:#7a8794;font-feature-settings:"tnum";min-width:88px}
 /* 移籍の噂：グレーの枠 */
 .cat.c-RUMOR,.news .cat.c-RUMOR{border-color:#7a8794;background:#fff;color:#5f6b77}
 /* ニュースのカテゴリー（14個）：PCは1行に収める。幅が足りないときは7個×2行 */
