@@ -99,9 +99,11 @@ function vTransfers() {
   const s = ST.season, T = D.trans.filter(t => !s || t.season === s).sort((a, b) => (b.date || 0) - (a.date || 0));
   const ins = T.filter(t => IN_KINDS.test(t.kind)), outs = T.filter(t => OUT_KINDS.test(t.kind)), etc = T.filter(t => !IN_KINDS.test(t.kind) && !OUT_KINDS.test(t.kind));
   const spend = sum(ins, t => t.fee), income = sum(outs, t => t.fee);
+  /* 放出の人数は完全に出ていった選手だけ（レンタル移籍は戻ってくるので数えない。移籍金もないので収支には入らない） */
+  const sold = outs.filter(t => t.kind !== "レンタル移籍"), lent = outs.length - sold.length;
   return band("TRANSFERS", "移籍情報", true) + `<div class="wrap narrow">
     ${T.length ? `<div class="tiles tr-sum" style="margin-bottom:8px"><div class="tile"><span>獲得（${ins.length}人）</span><b>${money(spend) || "-"}</b></div>
-      <div class="tile"><span>放出（${outs.length}人）</span><b>${money(income) || "-"}</b></div>
+      <div class="tile"><span>放出（${sold.length}人）</span><b>${money(income) || "-"}</b>${lent ? `<small class="tr-lent">ほかにレンタル${lent}人</small>` : ""}</div>
       <div class="tile"><span>収支</span><b>${spend || income ? (income - spend >= 0 ? "+" : "") + money(income - spend) : money(0)}</b></div></div>` : ""}
     ${ins.length ? sec("IN", "加入") + `<div class="tblock">${ins.map(t => trRow(t)).join("")}</div>` : ""}
     ${outs.length ? sec("OUT", "退団") + `<div class="tblock">${outs.map(t => trRow(t)).join("")}</div>` : ""}
