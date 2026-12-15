@@ -172,10 +172,10 @@ function buildNews() {
   /* 買収・クラブ名変更（最初のニュース） */
   if (oldName() && renameDate()) N.push({ id: "rename", d: renameDate(), cat: "CLUB", rename: true, t: `クラブ名変更のお知らせ` });
   (D.inj || []).forEach(x => N.push({ id: "i" + x.i, d: x.date, cat: "CLUB", inj: x, t: `${x.name}選手の負傷について` }));
-  /* 移籍のうわさ：カテゴリーは「移籍」、タイトルに【報道】 */
+  /* 移籍のうわさ：カテゴリーは「移籍の噂」 */
   const RT = { 関心: (n, c) => `${c}が${n}選手に関心か`, オファー: (n, c, f) => `${c}が${n}選手に${f ? money(f) + "の" : ""}オファー`, 交渉中: (n, c) => `${n}選手、${c}と交渉中か`,
     拒否: (n, c) => `${c}からの${n}選手へのオファーを拒否`, 合意: (n, c) => `${n}選手の${c}移籍で合意か`, 破談: (n, c) => `${n}選手の${c}移籍は破談に` };
-  (D.rumors || []).forEach(x => N.push({ id: "u" + x.i, d: x.date, cat: "TRANSFER", rm: x, t: "【報道】" + (RT[x.stage] || RT.関心)(x.name, x.club, x.fee) }));
+  (D.rumors || []).forEach(x => N.push({ id: "u" + x.i, d: x.date, cat: "TRANSFER", rm: x, t: (RT[x.stage] || RT.関心)(x.name, x.club, x.fee) }));
   N.push(...milestones());
   return N.filter(n => n.d).sort((a, b) => b.d - a.d || (b.top || 0) - (a.top || 0) || (a.cat === "MATCH" ? -1 : 0));
 }
