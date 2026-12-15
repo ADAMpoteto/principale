@@ -112,7 +112,7 @@ function newsBody(n) {
     const done = D.trans.find(t => same(t.name, x.name) && same(t.club, x.club) && /^(退団|レンタル移籍)$/.test(t.kind) && t.date >= x.date);
     /* 最後の一文：合意前は「合意していない」、合意は「正式発表はまだ」、破談は何も足さない */
     const tail = x.stage === "合意" ? "\nなお、クラブからの正式な発表はまだありません。" : x.stage === "破談" ? "" : "\nなお、現時点でクラブ間での合意には至っていません。";
-    return P(L + tail) + T([["クラブ", cl], ["段階", esc(x.stage)], ["提示額", fee]]) + (x.memo ? P(esc(x.memo)) : "")
+    return P(L + tail) + T([["クラブ", cl], ["提示額", fee]]) + (x.memo ? P(esc(x.memo)) : "")
       + (hist.length ? `<div class="ph">HISTORY<small>これまでの経緯</small></div><ul class="rm-hist">${hist.map(y => `<li><a href="#/news/u${y.i}"><time>${dotY(y.date)}</time>${esc(y.stage)}${y.fee != null ? `（${money(y.fee)}）` : ""}</a></li>`).join("")}</ul>` : "")
       + (done ? `<p class="nbtn"><a class="btn" href="#/news/t${done.i}">正式発表を見る</a></p>` : "") + rel(null, [x.name]); }
   if (n.tr) { const t = n.tr, pr = prof(t.name) || {}, cl = t.club ? esc(t.club) + (leagueOf(t.club) ? `（${esc(leagueOf(t.club))}）` : "") : "";
