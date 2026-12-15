@@ -2,7 +2,7 @@
 
 /* ---------- ニュース（試合・移籍から自動で作る） ---------- */
 const MON_EN = ["JANUARY", "FEBRUARY", "MARCH", "APRIL", "MAY", "JUNE", "JULY", "AUGUST", "SEPTEMBER", "OCTOBER", "NOVEMBER", "DECEMBER"];
-const NCAT = { CLUB: "チーム", PREVIEW: "試合情報", RESULT: "試合結果", ACADEMY: "トップ昇格", CONTRACT: "契約更新", LOAN: "レンタル", TRANSFER: "退団", RUMOR: "移籍の噂", FIRST: "初記録", TEAMREC: "チーム記録", RECORD: "通算記録", AWARD: "個人賞", MEDICAL: "メディカル" };  /* タブはこの順（「すべて」は先頭） */
+const NCAT = { CLUB: "チーム", PREVIEW: "試合情報", RESULT: "試合結果", ACADEMY: "トップ昇格", CONTRACT: "契約更新", LOAN: "レンタル", TRANSFER: "退団", FIRST: "初記録", TEAMREC: "チーム記録", RECORD: "通算記録", AWARD: "個人賞", MEDICAL: "メディカル", RUMOR: "移籍の噂" };  /* タブはこの順（「すべて」は先頭） */
 /* 表示用のカテゴリー（n.cat は並び順などの判定用にそのまま使う） */
 const ncat = n => n.cat === "MATCH" ? (n.kind === "result" ? "RESULT" : "PREVIEW")
   : n.rm ? "RUMOR"
