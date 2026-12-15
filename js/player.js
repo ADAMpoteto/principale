@@ -42,7 +42,7 @@ function vPlayer(name) {
     ${(() => { /* シーズン別成績：Principaleと他クラブ（期限付き・完全移籍先）を1つの表に。シーズン順、同じシーズンはPrincipaleが先 */
       const me = clubName(), LL = D.loans.filter(x => same(x.name, name));
       const R = [...bySeason.map(({ se, x }) => ({ se, c: me, own: true, apps: x.apps, min: x.min, g: x.g, a: x.a, rating: x.rating, mom: x.mom })),
-        ...LL.map(x => ({ se: x.season, c: x.club, note: x.perm ? "完全移籍" : "レンタル", apps: x.apps, min: x.min, g: x.g, a: x.a, rating: x.rating, mom: x.mom }))]
+        ...LL.map(x => ({ se: x.season, c: x.club, note: x.perm ? "完全移籍" : "レンタル", apps: x.apps, g: x.g, a: x.a, rating: x.rating, mom: null }))]  /* 他クラブでの出場時間・MOMはゲームで見られないので「-」 */
         .sort((x, y) => (x.se || "").localeCompare(y.se || "") || (y.own ? 1 : 0) - (x.own ? 1 : 0));
       if (!R.length) return "";
       /* 通算：Principaleだけの通算と、他クラブも含めたキャリア通算を分けて出す */
@@ -53,7 +53,7 @@ function vPlayer(name) {
       /* クラブはエンブレムだけ（名前は画像の説明に） */
       const td = r => `<td class="cr-c" title="${esc(r.c)}${r.note ? `（${esc(r.note)}）` : ""}">${logo(r.c, "sm")}</td>`;
       return sec("CAREER", "シーズン別成績") + `<div class="tw"><table class="t cr"><thead><tr><th class="l cr-se">シーズン</th><th>クラブ</th><th>出場</th><th><span class="cr-lg">出場</span>時間</th><th>得点</th><th>アシスト</th><th>MOM</th><th><span class="cr-lg">平均</span>評価</th></tr></thead><tbody>
-        ${R.map(r => `<tr><td class="l cr-se">${esc(r.se)}</td>${td(r)}<td>${r.apps ?? ""}</td><td>${r.min != null ? fmtN(r.min) : ""}</td><td>${r.g ?? ""}</td><td>${r.a ?? ""}</td><td>${r.mom ?? ""}</td><td>${rt(r.rating)}</td></tr>`).join("")}
+        ${R.map(r => `<tr><td class="l cr-se">${esc(r.se)}</td>${td(r)}<td>${r.apps ?? ""}</td><td>${r.own ? (r.min != null ? fmtN(r.min) : "") : "-"}</td><td>${r.g ?? ""}</td><td>${r.a ?? ""}</td><td>${r.own ? r.mom ?? "" : "-"}</td><td>${rt(r.rating)}</td></tr>`).join("")}
         ${[own.length > 1 ? [other ? "Principale通算" : "通算", own] : null, other ? ["キャリア通算", R] : null].filter(Boolean).map(([lb, L]) => { const t = totOf(L);
           return `<tr class="me"><td class="l cr-se" colspan="2">${lb}</td><td>${t.apps}</td><td>${t.min ? fmtN(t.min) : ""}</td><td>${t.g}</td><td>${t.a}</td><td>${t.mom}</td><td>${rt(t.rating)}</td></tr>`; }).join("")}</tbody></table></div>`; })()}
     ${all ? secS("RATING", ratings.length > 20 ? "試合ごとの評価（直近20試合）" : "試合ごとの評価") + (ratings.length ? `<div class="chart">${ratingChart(ratings.slice(-20))}</div>` : noApp) : ""}
