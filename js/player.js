@@ -128,7 +128,7 @@ function playerTitles(p, name, bySeason) {
   const tw = NW.filter(n => n.ms.totw && n.ms.totw.some(x => same(x.name, name))), mv = NW.filter(n => n.ms.club_mvp && same(n.ms.who, name));
   const bySe = (L, f) => { const o = {}; L.forEach(n => (o[se(n)] = o[se(n)] || []).push(f(n))); return o; };
   if (tw.length) { const o = bySe(tw, () => 1), lg = leagueOfSeason(se(tw[tw.length - 1])), key = (lg ? lg + "\u0001" : "") + "TEAM OF THE WEEK"; ind[key] = Object.keys(o).map(k => `${k}（${o[k].length}回）`); ind[key].n = tw.length; }
-  if (mv.length) { const o = bySe(mv, n => n.ms.club_mvp + "月"); ind[clubName() + "\u0001クラブ月間MVP"] = Object.keys(o).map(k => `${k}（${o[k].join("・")}）`); ind[clubName() + "\u0001クラブ月間MVP"].n = mv.length; }
+  if (mv.length) { const o = bySe([...mv].sort((x, y) => x.d - y.d), n => n.ms.club_mvp + "月");  /* 月は古い順（9月・11月） */ ind[clubName() + "\u0001クラブ月間MVP"] = Object.keys(o).map(k => `${k}（${o[k].join("・")}）`); ind[clubName() + "\u0001クラブ月間MVP"].n = mv.length; }
   return sec("TITLES", "個人タイトル") + box(ind, "まだ個人タイトルはありません。");
 }
 /* チーム歴 */
