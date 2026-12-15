@@ -2,9 +2,10 @@
 
 /* ---------- ニュース（試合・移籍から自動で作る） ---------- */
 const MON_EN = ["JANUARY", "FEBRUARY", "MARCH", "APRIL", "MAY", "JUNE", "JULY", "AUGUST", "SEPTEMBER", "OCTOBER", "NOVEMBER", "DECEMBER"];
-const NCAT = { CLUB: "チーム", CONTRACT: "契約更新", LOAN: "レンタル", TRANSFER: "移籍", PREVIEW: "試合情報", RESULT: "試合結果", ACADEMY: "トップ昇格", TEAMREC: "チーム記録", FIRST: "初記録", RECORD: "通算記録", AWARD: "個人賞", MEDICAL: "メディカル" };
+const NCAT = { CLUB: "チーム", PREVIEW: "試合情報", RESULT: "試合結果", ACADEMY: "トップ昇格", CONTRACT: "契約更新", LOAN: "レンタル", TRANSFER: "退団", RUMOR: "移籍の噂", FIRST: "初記録", TEAMREC: "チーム記録", RECORD: "通算記録", AWARD: "個人賞", MEDICAL: "メディカル" };  /* タブはこの順（「すべて」は先頭） */
 /* 表示用のカテゴリー（n.cat は並び順などの判定用にそのまま使う） */
 const ncat = n => n.cat === "MATCH" ? (n.kind === "result" ? "RESULT" : "PREVIEW")
+  : n.rm ? "RUMOR"
   : n.cat === "TRANSFER" ? (n.tr && n.tr.kind === "契約延長" ? "CONTRACT" : n.tr && n.tr.kind === "ユース昇格" ? "ACADEMY" : n.tr && /レンタル/.test(n.tr.kind) ? "LOAN" : "TRANSFER")
   : n.cat === "RECORD" ? (n.ms && (n.ms.en === "YEARS OLD" || n.ms.srec) ? "TEAMREC" : n.ms && n.ms.firsts ? (isYouth(prof(n.ms.who) || { name: n.ms.who }) ? "FIRST" : "RECORD")
     : n.ms && /^(TOTW|MONTHLY MVP|AWARD)$/.test(n.ms.en || "") ? "AWARD"
@@ -155,7 +156,7 @@ function vNewsDetail(id) {
 
 function vNews(id) {
   if (id) return vNewsDetail(id);
-  const all = buildNews(), cats = [...Object.keys(NCAT), "ALL"];
+  const all = buildNews(), cats = ["ALL", ...Object.keys(NCAT)];
   if (!cats.includes(ST.ncat)) ST.ncat = "ALL";
   const L = all.filter(n => ST.ncat === "ALL" || ncat(n) === ST.ncat);
   return band("NEWS", "ニュース") + `<div class="wrap">
