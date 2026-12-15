@@ -289,3 +289,5 @@
 /* ニュースのカテゴリー（14個）：PCは1行に収める。幅が足りないときは7個×2行 */
 @media (min-width:1100px){#ncat.pills{width:100%;flex-wrap:nowrap}#ncat .pill{flex:1 1 auto;padding:8px 10px;text-align:center}}
 @media (min-width:601px) and (max-width:1099px){#ncat.pills{display:grid;grid-template-columns:repeat(7,1fr);width:100%;overflow:visible;border:0;background:none}#ncat .pill{border:1px solid var(--line2);margin:0 -1px -1px 0;background:var(--white);padding:9px 2px;text-align:center}#ncat .pill.on{background:var(--navy);color:#fff;border-color:var(--navy)}}
+/* 見出し（報道の内容など）の直後の表は、見出しの線とつなげる */
+.art .ph + .inj-dl{margin-top:0;border-top:0}
