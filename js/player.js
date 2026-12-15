@@ -42,17 +42,20 @@ function vPlayer(name) {
     ${(() => { /* シーズン別成績：Principaleと他クラブ（期限付き・完全移籍先）を1つの表に。シーズン順、同じシーズンはPrincipaleが先 */
       const me = clubName(), LL = D.loans.filter(x => same(x.name, name));
       const R = [...bySeason.map(({ se, x }) => ({ se, c: me, own: true, apps: x.apps, min: x.min, g: x.g, a: x.a, rating: x.rating, mom: x.mom })),
-        ...LL.map(x => ({ se: x.season, c: x.club, note: x.perm ? "完全移籍" : "レンタル", apps: x.apps, g: x.g, a: x.a, rating: x.rating, mom: null }))]
+        ...LL.map(x => ({ se: x.season, c: x.club, note: x.perm ? "完全移籍" : "レンタル", apps: x.apps, min: x.min, g: x.g, a: x.a, rating: x.rating, mom: x.mom }))]
         .sort((x, y) => (x.se || "").localeCompare(y.se || "") || (y.own ? 1 : 0) - (x.own ? 1 : 0));
       if (!R.length) return "";
-      const sum = k => R.reduce((n, r) => n + (r[k] || 0), 0), wr = R.filter(r => r.rating != null && r.apps), tot = { apps: sum("apps"), g: sum("g"), a: sum("a"), mom: sum("mom"), min: sum("min"),
-        rating: wr.length ? wr.reduce((n, r) => n + r.rating * r.apps, 0) / wr.reduce((n, r) => n + r.apps, 0) : null };
+      /* 通算：Principaleだけの通算と、他クラブも含めたキャリア通算を分けて出す */
+      const totOf = L => { const sum = k => L.reduce((n, r) => n + (r[k] || 0), 0), wr = L.filter(r => r.rating != null && r.apps);
+        return { apps: sum("apps"), g: sum("g"), a: sum("a"), mom: sum("mom"), min: sum("min"), rating: wr.length ? wr.reduce((n, r) => n + r.rating * r.apps, 0) / wr.reduce((n, r) => n + r.apps, 0) : null }; };
+      const own = R.filter(r => r.own), other = R.length > own.length;
       const lg = c => (clubInfo(c) || {}).league || "";
       /* クラブはエンブレムだけ（名前は画像の説明に） */
       const td = r => `<td class="cr-c" title="${esc(r.c)}${r.note ? `（${esc(r.note)}）` : ""}">${logo(r.c, "sm")}</td>`;
       return sec("CAREER", "シーズン別成績") + `<div class="tw"><table class="t cr"><thead><tr><th class="l cr-se">シーズン</th><th>クラブ</th><th>出場</th><th><span class="cr-lg">出場</span>時間</th><th>得点</th><th>アシスト</th><th>MOM</th><th><span class="cr-lg">平均</span>評価</th></tr></thead><tbody>
         ${R.map(r => `<tr><td class="l cr-se">${esc(r.se)}</td>${td(r)}<td>${r.apps ?? ""}</td><td>${r.min != null ? fmtN(r.min) : ""}</td><td>${r.g ?? ""}</td><td>${r.a ?? ""}</td><td>${r.mom ?? ""}</td><td>${rt(r.rating)}</td></tr>`).join("")}
-        ${R.length > 1 ? `<tr class="me"><td class="l cr-se">通算</td><td></td><td>${tot.apps}</td><td>${fmtN(tot.min)}</td><td>${tot.g}</td><td>${tot.a}</td><td>${tot.mom}</td><td>${rt(tot.rating)}</td></tr>` : ""}</tbody></table></div>`; })()}
+        ${[own.length > 1 ? [other ? "Principale通算" : "通算", own] : null, other ? ["キャリア通算", R] : null].filter(Boolean).map(([lb, L]) => { const t = totOf(L);
+          return `<tr class="me"><td class="l cr-se" colspan="2">${lb}</td><td>${t.apps}</td><td>${t.min ? fmtN(t.min) : ""}</td><td>${t.g}</td><td>${t.a}</td><td>${t.mom}</td><td>${rt(t.rating)}</td></tr>`; }).join("")}</tbody></table></div>`; })()}
     ${all ? secS("RATING", ratings.length > 20 ? "試合ごとの評価（直近20試合）" : "試合ごとの評価") + (ratings.length ? `<div class="chart">${ratingChart(ratings.slice(-20))}</div>` : noApp) : ""}
     ${all ? secS("MATCHES", "出場試合") : ""}${matches.length ? `<div class="panel">
       ${matches.map(({ m, l }, i) => { const st = [l.s["出場時間"] != null ? `${l.s["出場時間"]}分` : l.role !== "先発" ? "途中出場" : "", l.s["得点"] ? `${l.s["得点"]}得点` : "", l.s["アシスト"] ? `${l.s["アシスト"]}アシスト` : ""].filter(Boolean);
