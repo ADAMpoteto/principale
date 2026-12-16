@@ -29,7 +29,7 @@ function vPlayer(name) {
   return `<section class="phero"><div class="phero-in"><div>
       ${p.no != null ? `<div class="bigno">${p.no}</div>` : ""}<h1>${esc(name)}</h1>${p.roma ? `<p class="roma">${esc(p.roma)}</p>` : ""}<div class="pos">${flag(p.nat)}${esc(p.pos || "")}${onLoan(p) ? `<span class="ph-st">レンタル中</span>` : pendingOut(p) ? `<span class="ph-st">${fmtD(pendingOut(p).start)}${pendingOut(p).club ? `　${esc(pendingOut(p).club)}へ` : ""}移籍予定</span>` : gone(p) ? `<span class="ph-st">退団</span>` : ""}</div>
       ${capTag(name, ST.season, "cap-tag2")}${isYouth(p) ? `<span class="acad-tag">ACADEMY</span>` : ""}
-    </div><div class="photo">${face(name)}</div></div></section>
+    </div><div class="photo">${face(name, "", null, true)}</div></div></section>
   <div class="wrap">
     ${(ij => ij ? `<div class="pinj"><div class="pinj-h"><i>${ICON_INJ}</i><div><b>負傷離脱中</b>${ij.what ? `<span>${esc(ij.what)}</span>` : ""}</div></div>
       <dl>${[["負傷日", md(ij.date)], ["全治", injTerm(ij)], ["復帰予定", ij.back ? `${md(ij.back)}ごろ` : "未定"]].filter(x => x[1]).map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl></div>` : "")(injAt(name))}

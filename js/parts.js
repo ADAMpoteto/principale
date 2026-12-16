@@ -5,7 +5,7 @@ const IMG_OK = {};
 function imgCands(dir, names) {
   const out = [];
   names.filter(Boolean).forEach(n => [...new Set([String(n).trim(), String(n).replace(/[\s　]/g, "")])].forEach(b =>
-    (dir === "player" ? ["webp", ...IMG_EXT.filter(e => e !== "webp")] : IMG_EXT).forEach(e => out.push(`images/${dir}/${b}.${e}${dir === "logo" ? "?v=2" : ""}`))));  /* 選手の写真は webp を先に探す */
+    (dir.startsWith("player") ? ["webp", ...IMG_EXT.filter(e => e !== "webp")] : IMG_EXT).forEach(e => out.push(`images/${dir}/${b}.${e}${dir === "logo" ? "?v=2" : ""}`))));  /* 選手の写真は webp を先に探す */
   return [...new Set(out)];
 }
 function initials(name) {
@@ -35,11 +35,15 @@ const slugOf = r => String(r || "").normalize("NFKD").replace(/[\u0300-\u036f]/g
 const pslug = name => { const p = prof(name), sl = p && slugOf(p.roma); return sl ? sl : encodeURIComponent(name); };
 /* URLから選手名に戻す（ローマ字・名前のどちらでも） */
 const fromSlug = arg => { if (!arg) return arg; const p = D.players.find(q => slugOf(q.roma) === String(arg).toLowerCase()); return p ? p.name : arg; };
-function face(name, cls, no) {
+function face(name, cls, no, now) {
   const p = prof(name) || (D.staff || []).find(q => same(q.name, name)), ph = p && p.photo, n = no != null && no !== "" ? no : p && p.no != null ? p.no : null;
   /* 選手シートにいない（相手チームの）選手は写真を探さない。スタッフは探す（毎回 404 になって重くなるため） */
-  const c = !p ? [] : (ph ? (/\.(png|webp|jpe?g|gif)$/i.test(ph) ? [`images/player/${ph}`] : imgCands("player", [ph])) : []).concat(imgCands("player", [name]));
-  return imgTag(c, name, "face " + (cls || "") + (n != null ? " num" : ""), "p:" + nameKey(name), n != null ? String(n) : undefined);
+  let c = !p ? [] : (ph ? (/\.(png|webp|jpe?g|gif)$/i.test(ph) ? [`images/player/${ph}`] : imgCands("player", [ph])) : []).concat(imgCands("player", [name]));
+  /* now：選手一覧・選手ページの「今」の写真。レンタル中・退団後は images/player/away/ の写真（移籍先のユニフォーム）を先に使う。
+     試合・ニュース・記録など在籍中の場面は、ふだんの写真（Principaleのユニフォーム） */
+  const away = now && p && D.players.includes(p) && (onLoan(p) || gone(p));
+  if (away) c = imgCands("player/away", [name]).concat(c);
+  return imgTag(c, name, "face " + (cls || "") + (n != null ? " num" : ""), (away ? "pa:" : "p:") + nameKey(name), n != null ? String(n) : undefined);
 }
 function logo(club, cls) {
   const me = isMe(club), names = me ? [clubName(), DEFAULT_CLUB] : [club];
