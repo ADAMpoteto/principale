@@ -24,7 +24,7 @@ const SHEETS = {          // キー: [シート名, gid]
   aw:    ["個人タイトル", 13],
   ox:    ["他クラブの試合", 17],
   inj:   ["負傷", 18],
-  rumor: ["移籍の噂", 19]   // 移籍の噂（ニュースの「移籍報道」に「一部報道について」として出す）
+  rumor: ["移籍の噂", 19]   // 移籍の噂（今はサイトに出さず、シートで記録するだけ）
 };
 const DEFAULT_CLUB = "Principale";
 const DEMO = /[?&]demo\b/.test(location.search);
