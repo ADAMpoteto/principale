@@ -149,8 +149,11 @@ async function loadAll() {
 
   /* 選手の推移：1シーズン1行、7月〜6月の列（「7月総合」「7月ポテ」「7月価値」）。日付列がある古い形にも対応 */
   D.growth = [];
+  const grSeen = new Set();
   got.gr.forEach(o => {
     const name = F(o, "名前"), season = F(o, "シーズン"); if (!name) return;
+    /* 同じシーズンの2行目（シーズン途中の移籍で足した行）は能力値に使わない */
+    const gk = season + "\t" + nameKey(name); if (grSeen.has(gk)) return; grSeen.add(gk);
     if (F(o, "日付")) { D.growth.push({ date: pDate(F(o, "日付")), season, name, ovr: num(F(o, "総合値")), pot: num(F(o, "ポテンシャル")), value: num(F(o, "市場価値")) }); return; }
     const y = parseInt(season, 10); if (!y) return;
     [7, 8, 9, 10, 11, 12, 1, 2, 3, 4, 5, 6].forEach(m => D.growth.push({ date: new Date(m >= 7 ? y : y + 1, m - 1, 1), season, name,
@@ -209,9 +212,12 @@ async function loadAll() {
   /* 選手の推移シート：レンタル先が入っている行は、レンタル先での成績 */
   /* 所属先（自動）：移籍シートから期限付き移籍先・完全移籍先が入る。成績が入っている行だけ使う。
      perm：退団（完全移籍）先での成績 */
-  D.loans = got.gr.map(o => ({ season: F(o, "シーズン"), date: pDate(F(o, "日付")), name: F(o, "名前"), club: F(o, "所属先（自動）") || F(o, "レンタル先"), apps: num(F(o, "出場")), g: num(F(o, "得点")),
+  D.loans = got.gr.map(o => ({ season: F(o, "シーズン"), date: pDate(F(o, "日付")), name: F(o, "名前"), club: F(o, "所属先（手入力）") || F(o, "所属先（自動）") || F(o, "レンタル先"), hand: !!F(o, "所属先（手入力）"), apps: num(F(o, "出場")), g: num(F(o, "得点")),
     a: num(F(o, "アシスト")), rating: num(F(o, "平均評価")), memo: F(o, "メモ") })).filter(x => x.name && x.club && [x.apps, x.g, x.a, x.rating].some(v => v != null))
     .map(x => ({ ...x, perm: D.trans.some(t => t.kind === "退団" && same(t.name, x.name) && same(t.club, x.club)) && !D.trans.some(t => t.kind === "レンタル移籍" && same(t.name, x.name) && same(t.club, x.club)) }))
+    /* 手入力の所属先（Principaleを通さない移籍）：退団した選手なら移籍後のクラブとして扱う */
+    .map(x => x.hand && !x.perm && !D.trans.some(t => t.kind === "レンタル移籍" && same(t.name, x.name) && same(t.club, x.club)) && D.trans.some(t => same(t.name, x.name) && isLeave(t.kind)) ? { ...x, perm: true, moved: true } : x)
+    .map((x, i, A) => ({ ...x, mid: A.slice(0, i).some(y => y.season === x.season && same(y.name, x.name) && !same(y.club, x.club)) }))  /* シーズン途中で移った先 */
     .sort((x, y) => (x.season || "").localeCompare(y.season || "") || (x.date || 0) - (y.date || 0));
   const ss = new Set([...D.matches, ...D.trans, ...D.table, ...D.seasons, ...D.loans].map(x => x.season).filter(Boolean));
   if (!ss.size && D.conf["最初のシーズン"]) ss.add(D.conf["最初のシーズン"]);
