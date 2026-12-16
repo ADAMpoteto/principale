@@ -17,9 +17,9 @@ function vPlayer(name) {
   const ovrChart = G.length >= 2 ? lineChart([
     { name: "総合値", color: "#2E86C8", pts: G.filter(g => g.ovr != null && g.date).map(g => ({ x: g.date, v: g.ovr })) },
     { name: "ポテンシャル", color: "#D9702A", dash: true, pts: G.filter(g => g.pot != null && g.date).map(g => ({ x: g.date, v: g.pot })) }
-  ], { label: "総合値とポテンシャルの推移", start: true, legend: true }) : "";
+  ], { label: "総合値とポテンシャルの推移", start: true, legend: true, all: true }) : "";
   const GV = G.filter(g => g.value != null && g.date);
-  const valChart = GV.length >= 2 ? lineChart([{ name: "市場価値", color: "#2E86C8", pts: GV.map(g => ({ x: g.date, v: g.value, tip: `<b>${fmtD(g.date)}</b><br>市場価値 ${moneyFull(g.value)}<br>（約${yen(g.value)}）` })) }], { label: "市場価値の推移", fmt: moneyFull, fmt2: yen }) : "";
+  const valChart = GV.length >= 2 ? lineChart([{ name: "市場価値", color: "#2E86C8", pts: GV.map(g => ({ x: g.date, v: g.value, tip: `<b>${fmtD(g.date)}</b><br>市場価値 ${moneyFull(g.value)}<br>（約${yen(g.value)}）` })) }], { label: "市場価値の推移", fmt: moneyFull, fmt2: yen, all: true }) : "";
   const bySeason = D.seasonList.map(se => ({ se, x: playerAgg(ofSeason(se)).find(q => same(q.name, name)) })).filter(o => o.x);
   const matches = a ? [...a.list].reverse() : [];
   /* 試合ごとの評価・出場試合・シーズン成績は、見出し右のプルダウンで選んだシーズンを表示（どれを変えても3つとも切り替わる） */
