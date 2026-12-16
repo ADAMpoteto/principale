@@ -172,6 +172,10 @@ function buildNews() {
   /* 買収・クラブ名変更（最初のニュース） */
   if (oldName() && renameDate()) N.push({ id: "rename", d: renameDate(), cat: "CLUB", rename: true, t: `クラブ名変更のお知らせ` });
   (D.inj || []).forEach(x => N.push({ id: "i" + x.i, d: x.date, cat: "CLUB", inj: x, t: `${x.name}選手の負傷について` }));
+  /* 移籍報道：クラブの「一部報道について」。同じ選手・同じクラブの報道は最初の1回だけ記事にする */
+  const RS = new Set();
+  (D.rumors || []).forEach(x => { const k = nameKey(x.name) + "|" + nameKey(x.club); if (RS.has(k)) return; RS.add(k);
+    N.push({ id: "u" + x.i, d: x.date, cat: "TRANSFER", rm: x, t: `${x.name}選手に関する一部報道について` }); });
   N.push(...milestones());
   return N.filter(n => n.d).sort((a, b) => b.d - a.d || (b.top || 0) - (a.top || 0) || (a.cat === "MATCH" ? -1 : 0));
 }
