@@ -269,8 +269,8 @@ a.pcard{color:inherit;text-decoration:none}
 .sq-club::after{content:"";position:absolute;right:-18px;top:-10px;bottom:-10px;width:58px;background:var(--cc,var(--sky));opacity:.18;transform:skewX(-18deg)}
 .sq-c-t{display:block;position:relative;z-index:1;min-width:0}
 .sq-club em{display:block;min-height:26px;padding-top:6px;padding-right:34px;font-style:normal;font-family:var(--en);font-size:11px;font-weight:700;letter-spacing:.14em;color:var(--sky);line-height:1.1}
-.sq-club b{display:block;margin-top:4px;font-size:13px;line-height:1.3;font-weight:700;overflow-wrap:break-word}
-.sq-club small{display:block;font-size:10.5px;line-height:1.35;color:rgba(255,255,255,.62);margin-top:1px}
+.pcard .info .sq-club b{display:block;margin-top:3px;font-size:11.5px;line-height:1.3;font-weight:700;overflow-wrap:break-word}
+.pcard .info .sq-club small{display:block;font-size:10px;line-height:1.35;color:rgba(255,255,255,.62);margin-top:1px}
 .sq-c-l{position:absolute;top:8px;right:8px;z-index:1;width:30px;height:30px;display:grid;place-items:center;background:#fff;border-radius:50%;box-shadow:0 0 0 2px var(--cc,var(--sky))}
 .sq-c-l .logo{width:22px;height:22px;object-fit:contain}
 .sq-club.none{background:#eef1f4;color:var(--tx)}
