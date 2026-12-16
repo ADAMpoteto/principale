@@ -42,7 +42,7 @@ function vPlayer(name) {
     ${(() => { /* シーズン別成績：Principaleと他クラブ（期限付き・完全移籍先）を1つの表に。シーズン順、同じシーズンはPrincipaleが先 */
       const me = clubName(), LL = D.loans.filter(x => same(x.name, name));
       const R = [...bySeason.map(({ se, x }) => ({ se, c: me, own: true, apps: x.apps, min: x.min, g: x.g, a: x.a, rating: x.rating, mom: x.mom })),
-        ...LL.map(x => ({ se: x.season, c: x.club, note: x.perm ? "完全移籍" : "レンタル", apps: x.apps, g: x.g, a: x.a, rating: x.rating, mom: null }))]  /* 他クラブでの出場時間・MOMはゲームで見られないので「-」 */
+        ...LL.map(x => ({ se: x.season, c: x.club, note: x.moved ? "移籍" : x.perm ? "完全移籍" : "レンタル", apps: x.apps, g: x.g, a: x.a, rating: x.rating, mom: null }))]  /* 他クラブでの出場時間・MOMはゲームで見られないので「-」 */
         .sort((x, y) => (x.se || "").localeCompare(y.se || "") || (y.own ? 1 : 0) - (x.own ? 1 : 0));
       if (!R.length) return "";
       /* 通算：Principaleだけの通算と、他クラブも含めたキャリア通算を分けて出す */
@@ -174,6 +174,9 @@ function historyRows(p, name, bySeason) {
     else if (t.kind === "レンタル復帰") { close(ty(t)); cur = { p0: ty(t), c: me, note: "" }; }
     else if (isLeave(t.kind)) { close(ty(t)); if (t.club && t.kind === "退団") cur = { p0: ty(t), c: t.club, note: "完全移籍" }; }
   });
+  /* 退団後、Principaleを通さずに移ったクラブ（選手推移の所属先（手入力））。シーズン途中なら1月、それ以外は7月の年 */
+  D.loans.filter(x => same(x.name, name) && x.moved).forEach(x => { if (cur && same(cur.c, x.club)) return; const y = (parseInt(x.season, 10) || 0) + (x.mid ? 1 : 0);
+    if (!y) return; close(String(y)); cur = { p0: String(y), c: x.club, note: "移籍" }; });
   D.loans.filter(x => same(x.name, name) && x.club && !x.perm && !T.some(t => t.kind === "レンタル移籍" && same(t.club, x.club)))
     .forEach(x => { if (!R.concat(cur ? [{ c: cur.c }] : []).some(r => same(r.c, x.club))) R.push({ p: yr(x.season), c: x.club, note: "レンタル" }); });
   if (cur) R.push({ p: `${cur.p0}〜`, c: cur.c, note: cur.note });

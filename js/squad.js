@@ -32,7 +32,8 @@ function vSquad() {
     /* 移籍後の成績（選手推移シートに入れた分の合計） */
     const af = D.loans.filter(x => x.perm && same(x.name, p.name)), sm = k => af.reduce((n, x) => n + (x[k] || 0), 0);
     const after = af.length ? `移籍後 ${sm("apps")}試合 ${sm("g")}得点` : "";
-    const dest = t.kind === "退団" && t.club ? clubBox("NOW AT", t.club, after || lgOf(t.club))
+    const now = (af.filter(x => x.moved).pop() || {}).club || (t.kind === "退団" ? t.club : "");  /* その後さらに移籍していれば、そのクラブ */
+    const dest = now ? clubBox("NOW AT", now, after || lgOf(now))
       : `<div class="sq-club none"><span class="sq-c-t"><em>${t.kind === "引退" ? "RETIRED" : "LEFT"}</em><b>${t.kind === "引退" ? "現役引退" : t.kind === "契約満了" ? "契約満了で退団" : "退団"}</b></span></div>`;
     return `<a class="pcard out" href="#/player/${pslug(p.name)}">
       <div class="ph-wrap">${isYouth(p) ? `<span class="acad">ACADEMY</span>` : ""}${face(p.name)}<span class="pos">${esc(p.pos || "")}</span></div>
