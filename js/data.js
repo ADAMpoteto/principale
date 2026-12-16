@@ -200,7 +200,9 @@ async function loadAll() {
   D.seasons = [...new Set(D.matches.map(m => m.season).filter(Boolean))].sort().map(se => {
     const lg = (D.matches.find(m => m.season === se && tier(m.comp)) || {}).comp || "", L = D.matches.filter(m => m.season === se && m.comp === lg);
     const r = D.table.find(t => t.season === se && t.comp === lg && isMe(t.club)), titles = [];
-    if (L.length && L.every(m => m.played) && r && r.rank === 1) titles.push(lg);
+    /* リーグ優勝はシーズンの全試合（ホーム＆アウェイで (クラブ数−1)×2 試合）が終わってから。入力済みの試合が全部終わっただけでは優勝にしない */
+    const nT = D.table.filter(t => t.season === se && t.comp === lg).length, full = nT > 1 ? (nT - 1) * 2 : 0;
+    if (full && L.filter(m => m.played).length >= full && r && r.rank === 1) titles.push(lg);
     D.matches.filter(m => m.season === se && m.played && !tier(m.comp) && /決勝/.test(m.round || "") && !/準/.test(m.round || "") && (m.res === "W" || m.pkRes === "W")).forEach(m => titles.push(m.comp));
     return { season: se, league: lg, rank: r ? r.rank : null, titles: titles.join("、"), cap: capOf(se), vcap: vcapOf(se), fa: "", comment: "" };
   });
