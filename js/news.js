@@ -107,7 +107,7 @@ function newsBody(n) {
     /* クラブ公式の「一部報道について」の形。相手クラブと移籍金は「報道の内容」として載せる（同じ選手・クラブの報道で最後に入った移籍金） */
     const fees = (D.rumors || []).filter(y => same(y.name, x.name) && same(y.club, x.club) && y.fee != null), fee = fees.length ? money(fees[fees.length - 1].fee) : "";
     const done = D.trans.find(t => same(t.name, x.name) && same(t.club, x.club) && /^(退団|レンタル移籍)$/.test(t.kind) && t.date >= x.date);
-    return P(`一部報道において、${nm}選手の${cl}への移籍が決定したと報じられておりますが、そのような事実はございません。\n現時点でクラブ間での合意には至っておりません。\n今後、正式に決定した事項がございましたら、改めてお知らせいたします。`)
+    return P(`一部報道において、${nm}選手の${cl}への移籍が決定したと報じられておりますが、そのような事実は一切ございません。\n当該報道は事実無根であり、クラブへの確認もないまま憶測に基づく記事が掲載されたことは、誠に遺憾です。\n現時点でクラブ間での合意には至っておらず、${nm}選手は引き続き${esc(clubName())}の一員として戦います。\n選手本人およびチームの活動に影響を及ぼしかねない不確かな情報の拡散に対し、クラブとして強く抗議いたします。\n今後、正式に決定した事項がございましたら、クラブより改めてお知らせいたします。`)
       + `<div class="ph">OFFER<small>オファーの内容</small></div>` + T([["クラブ", cl], ["移籍金", fee]])  /* 移籍金は本文に書かず、報道の内容として表に出す */
       + (done ? `<p class="nbtn"><a class="btn" href="#/news/t${done.i}">正式発表を見る</a></p>` : "") + rel(null, [x.name]); }
   if (n.tr) { const t = n.tr, pr = prof(t.name) || {}, cl = t.club ? esc(t.club) + (leagueOf(t.club) ? `（${esc(leagueOf(t.club))}）` : "") : "";
