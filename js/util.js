@@ -28,6 +28,8 @@ function money(v) {
 }
 const moneyFull = money;
 const eurJpy = () => num(D.conf["1ユーロの円"]) || 185;
+/* 移籍金の表示：1,100万€（約20.4億円） */
+const feeTxt = v => v == null ? "" : `${money(v)}（約${yen(v)}）`;
 function yen(v) {
   if (v == null) return "";
   const y = v * eurJpy();
