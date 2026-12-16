@@ -44,6 +44,10 @@ function lineChart(series, opt) {  /* series: [{name, color, dash, pts:[{x:Date,
     /* 始まりの値も点の上（下の線は下）に出す */
     const fp = sr.pts[0], lower = series.some(o => o !== sr && o.pts.length && o.pts[0].v > fp.v);
     if (opt.start && sr.pts.length > 1) s += `<text x="${X(+fp.x) + 4}" y="${Y(fp.v) + (lower ? 16 : -9)}" fill="${sr.color}" font-size="12" font-weight="700">${esc(fm(fp.v))}</text>`;
+    /* 真ん中の点にも値を出す（opt.all）。2本あるときは、相手の線より下にある点は下側に */
+    if (opt.all) sr.pts.forEach((p, i) => { if (i === 0 && opt.start || i === sr.pts.length - 1 && !fm2) return;
+      const lw = series.some(o => o !== sr && o.pts.some(q => +q.x === +p.x && q.v > p.v));
+      s += `<text x="${X(+p.x)}" y="${Y(p.v) + (lw ? 18 : -10)}" text-anchor="middle" fill="${sr.color}" font-size="12" font-weight="700">${esc(fm(p.v))}</text>`; });
     if (!fm2) s += `<text x="${X(+lp.x) + 9}" y="${Y(lp.v) + 4}" fill="${lg ? sr.color : "#1c2833"}" font-size="12" font-weight="700">${lg ? "" : esc(sr.name) + " "}${esc(fm(lp.v))}</text>`;
   });
   if (lg) {  /* 凡例（右上） */
