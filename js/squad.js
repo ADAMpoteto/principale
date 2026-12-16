@@ -15,10 +15,13 @@ function vSquad() {
   const G = { GK: [], DF: [], MF: [], FW: [], 他: [] };
   list.forEach(p => G[POSCAT(p.pos)].push(p));
   const lbl = { GK: ["GK", "ゴールキーパー"], DF: ["DF", "ディフェンダー"], MF: ["MF", "ミッドフィルダー"], FW: ["FW", "フォワード"], 他: ["OTHERS", "その他"] };
+  /* 今いるクラブ（レンタル先・移籍先）：エンブレム＋クラブ名＋リーグ */
+  const clubBox = (lab, c, sub) => `<div class="sq-club"><em>${lab}</em><div>${c ? logo(c) : ""}<span><b>${esc(c || "")}</b>${sub ? `<small>${sub}</small>` : ""}</span></div></div>`;
+  const lgOf = c => { const x = clubInfo(c); return esc(x.league || x.country || ""); };
   const card = (p, isLoan) => { const a = byN[nameKey(p.name)] || {}, lc = isLoan ? loanClub(p.name) : "", ls = isLoan ? D.loans.filter(x => same(x.name, p.name) && (!s || x.season === s)).pop() : null;
     return `<a class="pcard${isLoan ? " loan" : ""}" href="#/player/${pslug(p.name)}">
       <div class="ph-wrap">${p.no != null && !isLoan ? `<span class="no">${p.no}</span>` : ""}${isYouth(p) ? `<span class="acad">ACADEMY</span>` : ""}${face(p.name)}<span class="pos">${esc(p.pos || "")}</span>${isLoan ? "" : `<span class="ph-tags">${injAt(p.name) ? `<span class="injb">${ICON_INJ}負傷中</span>` : ""}${capTag(p.name, s, "cap-tag")}</span>`}</div>
-      <div class="info"><b>${flag(p.nat)}${esc(p.name)}</b><small>${isLoan ? (lc ? `${esc(lc)}${leagueOf(lc) ? `（${esc(leagueOf(lc))}）` : ""}` : "レンタル中") : ""}</small>${isLoan ? (ls ? sqStats([[ls.apps ?? 0, "", "APPS"], [ls.g ?? 0, "", "GOALS"], [ls.a ?? 0, "", "ASSISTS"]]) : "")
+      <div class="info"><b>${flag(p.nat)}${esc(p.name)}</b>${isLoan ? (lc ? clubBox("レンタル先", lc, lgOf(lc)) : `<small>レンタル中</small>`) : ""}${isLoan ? (ls ? sqStats([[ls.apps ?? 0, "", "APPS"], [ls.g ?? 0, "", "GOALS"], [ls.a ?? 0, "", "ASSISTS"]]) : "")
         : sqStats([[a.apps || 0, a.apps - a.starts ? `(${a.apps - a.starts})` : "", "APPS"], ...(/GK/.test(p.pos || a.pos || "") ? [[a.cs || 0, "", "CLEAN SHEETS"]] : [[a.g || 0, "", "GOALS"], [a.a || 0, "", "ASSISTS"]])])}</div></a>`; };
   const out = D.players.filter(gone), C = {}; playerAgg(D.played).forEach(p => C[nameKey(p.name)] = p);
   /* 過去に在籍した選手：在籍期間・移籍先と、Principaleでの通算成績 */
@@ -26,10 +29,12 @@ function vSquad() {
     const per = [p.joined, t.season].filter(Boolean), pt = per.length === 2 && per[0] !== per[1] ? per.join("–") : per[0] || "";
     /* 移籍後の成績（選手推移シートに入れた分の合計） */
     const af = D.loans.filter(x => x.perm && same(x.name, p.name)), sm = k => af.reduce((n, x) => n + (x[k] || 0), 0);
-    const dest = (t.kind === "引退" ? "現役引退" : t.kind === "契約満了" && !t.club ? "契約満了で退団" : t.club ? `${esc(t.club)}へ移籍` : "退団") + (af.length ? `・移籍後 ${sm("apps")}試合 ${sm("g")}得点` : "");
+    const after = af.length ? `移籍後 ${sm("apps")}試合 ${sm("g")}得点` : "";
+    const dest = t.kind === "退団" && t.club ? clubBox("移籍先", t.club, after || lgOf(t.club))
+      : `<div class="sq-club none"><em>${t.kind === "引退" ? "現役引退" : t.kind === "契約満了" ? "契約満了" : "退団"}</em></div>`;
     return `<a class="pcard out" href="#/player/${pslug(p.name)}">
       <div class="ph-wrap">${isYouth(p) ? `<span class="acad">ACADEMY</span>` : ""}${face(p.name)}<span class="pos">${esc(p.pos || "")}</span></div>
-      <div class="info"><b>${flag(p.nat)}${esc(p.name)}</b><small>${pt ? `${esc(pt)}在籍・` : ""}${dest}</small>${sqStats([[a.apps || 0, a.apps - a.starts ? `(${a.apps - a.starts})` : "", "APPS"], ...(/GK/.test(p.pos || a.pos || "") ? [[a.cs || 0, "", "CLEAN SHEETS"]] : [[a.g || 0, "", "GOALS"], [a.a || 0, "", "ASSISTS"]])])}</div></a>`; };
+      <div class="info"><b>${flag(p.nat)}${esc(p.name)}</b>${pt ? `<small>${esc(pt)}在籍</small>` : ""}${dest}${sqStats([[a.apps || 0, a.apps - a.starts ? `(${a.apps - a.starts})` : "", "APPS"], ...(/GK/.test(p.pos || a.pos || "") ? [[a.cs || 0, "", "CLEAN SHEETS"]] : [[a.g || 0, "", "GOALS"], [a.a || 0, "", "ASSISTS"]])])}</div></a>`; };
   const jl = [["GK", "GK"], ["DF", "DF"], ["MF", "MF"], ["FW", "FW"], ["他", "その他"]].filter(([k]) => G[k].length).map(([k, t]) => [`sq-${k}`, t]);
   if (loan.length) jl.push(["sq-loan", "レンタル"]);
   if (staffList().length) jl.push(["sq-staff", "スタッフ"]);
