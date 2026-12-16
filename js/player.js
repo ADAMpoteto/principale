@@ -110,7 +110,7 @@ function playerFirsts(all) {
 /* 在籍していたシーズン */
 function memberSeasons(p, name, bySeason) {
   const S = new Set(bySeason.map(o => o.se));
-  const outs = D.trans.filter(t => same(t.name, name) && t.kind === "退団").map(t => t.season).filter(Boolean).sort();
+  const outs = D.trans.filter(t => same(t.name, name) && isLeave(t.kind)).map(t => t.season).filter(Boolean).sort();
   const end = gone(p) && outs.length ? outs[outs.length - 1] : null;
   const promoted = D.trans.some(t => same(t.name, name) && t.kind === "ユース昇格"), sf = !promoted && seniorFrom(p);
   const from = [p.joined, sf].filter(Boolean).sort()[0];
@@ -172,7 +172,7 @@ function historyRows(p, name, bySeason) {
   T.forEach(t => {
     if (t.kind === "レンタル移籍" && t.club) { close(ty(t)); cur = { p0: ty(t), c: t.club, note: "レンタル" }; }
     else if (t.kind === "レンタル復帰") { close(ty(t)); cur = { p0: ty(t), c: me, note: "" }; }
-    else if (t.kind === "退団") { close(ty(t)); if (t.club) cur = { p0: ty(t), c: t.club, note: "完全移籍" }; }
+    else if (isLeave(t.kind)) { close(ty(t)); if (t.club && t.kind === "退団") cur = { p0: ty(t), c: t.club, note: "完全移籍" }; }
   });
   D.loans.filter(x => same(x.name, name) && x.club && !x.perm && !T.some(t => t.kind === "レンタル移籍" && same(t.club, x.club)))
     .forEach(x => { if (!R.concat(cur ? [{ c: cur.c }] : []).some(r => same(r.c, x.club))) R.push({ p: yr(x.season), c: x.club, note: "レンタル" }); });

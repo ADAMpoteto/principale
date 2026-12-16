@@ -154,7 +154,7 @@ function buildNews() {
     N.push({ id: "n" + m.id, d, cat: "MATCH", m, kind: "info", top: m === nx ? 1 : 0, t: `${roundTitle(m)} vs ${m.opp}` }); });
   const TT = { 加入: n => `${n}選手 加入のお知らせ`, レンタル加入: n => `${n}選手 レンタル加入のお知らせ`, レンタル復帰: n => `${n}選手 レンタル移籍からの復帰のお知らせ`,
     ユース昇格: n => `${n}選手 トップチーム昇格のお知らせ`, 契約延長: n => `${n}選手 契約更新のお知らせ`,
-    退団: (n, c) => c ? `${n}選手 ${c}へ完全移籍のお知らせ` : `${n}選手 退団のお知らせ`, レンタル移籍: (n, c) => `${n}選手 ${c ? c + "へ" : ""}レンタル移籍のお知らせ` };
+    退団: (n, c) => c ? `${n}選手 ${c}へ完全移籍のお知らせ` : `${n}選手 退団のお知らせ`, 契約満了: n => `${n}選手 契約満了のお知らせ`, 引退: n => `${n}選手 現役引退のお知らせ`, レンタル移籍: (n, c) => `${n}選手 ${c ? c + "へ" : ""}レンタル移籍のお知らせ` };
   const YO = D.trans.filter(t => t.kind === "ユース昇格").sort((x, y) => (x.date || 0) - (y.date || 0) || x.i - y.i);
   /* 昇格の記録がないアカデミー出身（初期メンバー）を先に数える */
   const Y0 = D.players.filter(p => !YO.some(t => same(t.name, p.name)) && seniorFrom(prof(p.name) || p) && (p.schools || []).some(x => x[0] === "高校" && x[1] && x[1].includes(clubName()))).length;
