@@ -160,6 +160,8 @@ async function loadAll() {
   D.trans = got.tr.map((o, i) => ({ i, season: F(o, "シーズン"), date: pDate(F(o, "日付")), start: pDate(F(o, "開始日")) || null, kind: F(o, "区分") || "加入", name: F(o, "名前"), pos: F(o, "ポジション").toUpperCase(),
     age: num(F(o, "年齢")), club: F(o, "相手クラブ"), fee: num(F(o, "移籍金")), years: /[ヵヶか]月/.test(F(o, "契約年数")) ? null : parseInt(half(F(o, "契約年数")), 10) || null,
     months: (n => n ? (/[ヵヶか]月/.test(F(o, "契約年数")) ? n : n * 12) : null)(parseInt(half(F(o, "契約年数")), 10)), memo: F(o, "メモ") })).filter(t => t.name);
+  /* 契約満了・引退で開始日が空なら、シーズン終わりの次の7月1日にチームを離れる */
+  D.trans.forEach(t => { if (!t.start && /^(契約満了|引退)$/.test(t.kind) && t.date) { const y = parseInt(t.season, 10) || (t.date.getMonth() >= 6 ? t.date.getFullYear() : t.date.getFullYear() - 1); t.start = new Date(y + 1, 6, 1); } });
   D.table = [];
   /* 他クラブの試合が入っている大会は、自分の試合と合わせて順位表を自動で計算する（順位表シートより優先） */
   const ox = OX;

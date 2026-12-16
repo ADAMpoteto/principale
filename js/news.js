@@ -30,7 +30,7 @@ function newsThumb(n) {
     return V({ ac: "red", kick: "MEDICAL UPDATE", head: "INJURY", who: x.name }); }
   if (n.tr) { const t = n.tr;
     const c = { 契約延長: ["sky", "CONTRACT", "RENEWED"], ユース昇格: ["green", `ACADEMY${n.yno ? " #" + n.yno : ""}`, "PROMOTED"], 加入: ["blue", "NEW SIGNING", "WELCOME"], レンタル加入: ["blue", "LOAN SIGNING", "WELCOME"],
-      レンタル移籍: ["blue", "LOAN", "ON LOAN"], レンタル復帰: ["blue", "BACK FROM LOAN", "WELCOME BACK"], 退団: ["gray", "FAREWELL", "THANK YOU"] }[t.kind] || ["blue", "NEWS", "NEWS"];
+      レンタル移籍: ["blue", "LOAN", "ON LOAN"], レンタル復帰: ["blue", "BACK FROM LOAN", "WELCOME BACK"], 退団: ["gray", "FAREWELL", "THANK YOU"], 契約満了: ["gray", "CONTRACT EXPIRY", "THANK YOU"], 引退: ["gray", "RETIREMENT", "THANK YOU"] }[t.kind] || ["blue", "NEWS", "NEWS"];
     const x = /^(加入|レンタル加入)$/.test(t.kind) ? clubLine("from", t.club) : /^(レンタル移籍|退団)$/.test(t.kind) ? clubLine("to", t.club) : "";
     return V({ ac: c[0], kick: c[1], head: c[2], who: t.name, x }); }
   if (n.ms) { const s = n.ms, m0 = n.m0, vs = m0 && m0.opp ? clubLine("vs", m0.opp) : "";
@@ -111,13 +111,17 @@ function newsBody(n) {
     if (t.kind === "レンタル移籍") L.push(`このたび、${who}が${cl ? cl + "へ" : ""}レンタル移籍することに決まりましたので、お知らせいたします。`);
     else if (t.kind === "レンタル加入") L.push(`このたび、${cl ? cl + "より" : ""}${who}がレンタル移籍にて加入することに決まりましたので、お知らせいたします。`);
     else if (t.kind === "退団") L.push(cl ? `このたび、${who}が${cl}へ完全移籍することに決まりましたので、お知らせいたします。` : `このたび、${who}が退団することになりましたので、お知らせいたします。`);
+    else if (t.kind === "契約満了") { const ld = t.start ? new Date(t.start.getFullYear(), t.start.getMonth(), t.start.getDate() - 1) : null, ny = ld ? ld.getFullYear() : null;
+      L.push(`このたび、${who}との契約が${ld ? `${ld.getFullYear()}年${ld.getMonth() + 1}月${ld.getDate()}日をもって` : ""}満了となり、${ny ? `${ny}-${String(ny + 1).slice(2)}シーズンの` : ""}契約を更新しないこととなりましたので、お知らせいたします。`); }
+    else if (t.kind === "引退") L.push(`このたび、${who}が${t.season ? `${esc(t.season)}シーズンをもって` : ""}現役を引退することとなりましたので、お知らせいたします。`);
     else if (t.kind === "加入") L.push(`このたび、${cl ? cl + "より" : ""}${who}が${cl ? "完全移籍にて" : ""}加入することに決まりましたので、お知らせいたします。`);
     else if (t.kind === "レンタル復帰") L.push(`このたび、${cl ? cl + "へ" : ""}レンタル移籍していた${who}が復帰することになりましたので、お知らせいたします。`);
     else L.push(`${who}の${esc(t.kind)}についてお知らせいたします。`);
     if (loan && t.months) { const s0 = t.start || t.date, e0 = new Date(s0.getFullYear(), s0.getMonth() + t.months, s0.getDate() - 1), f = d => `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日`;
       L.push(`レンタル期間は、${f(s0)}〜${f(e0)}となります。`); }
     if (loan && cn) L.push(`なお、契約により期間中、${t.kind === "レンタル移籍" ? esc(clubName()) : cn}と対戦する全ての公式戦に出場することができません。`);
-    if (t.memo) L.push(esc(t.memo));
+    /* 契約満了・引退のメモは選手のコメントとして載せる */
+    if (t.memo) L.push(/^(契約満了|引退)$/.test(t.kind) ? `■${esc(t.name)}選手コメント\n「${esc(t.memo)}」` : esc(t.memo));
     return P(L.join("\n"))
       + newsProfile(t, pr) + rel(null, [t.name]); }
   return P(`${esc(n.season)}シーズン、${esc(n.title)}で優勝しました！\n応援ありがとうございました。`) + `<p class="nbtn"><a class="btn" href="#/club">CLUB</a></p>`;

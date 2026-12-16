@@ -62,14 +62,16 @@ const leagueOf = c => { const x = clubInfo(c); return [x.country, x.league].filt
 const isJP = p => !p.nat || /日本|japan/i.test(p.nat);
 const flag = nat => (!nat || /日本|japan/i.test(nat)) ? `<svg class="flag" viewBox="0 0 30 20" aria-label="日本"><rect width="30" height="20" fill="#fff"/><circle cx="15" cy="10" r="6" fill="#bc002d"/></svg>` : "";
 const isYouth = p => /ユース/.test(p.origin || "") || D.trans.some(t => same(t.name, p.name) && t.kind === "ユース昇格");
+/* チームを離れる区分（完全移籍の退団・契約満了・引退） */
+const LEAVE = /^(退団|契約満了|引退)$/, isLeave = k => LEAVE.test(k || "");
 /* 退団：退団の開始日が来るまではまだチームにいる扱い（在籍が「退団」でも） */
-function pendingOut(p) { const now = gameToday(); return D.trans.find(t => same(t.name, p.name) && t.kind === "退団" && t.start && t.start > now) || null; }
+function pendingOut(p) { const now = gameToday(); return D.trans.find(t => same(t.name, p.name) && isLeave(t.kind) && t.start && t.start > now) || null; }
 function gone(p) {
   if (pendingOut(p)) return false;
   if (/退団/.test(p.status || "")) return true;
   const ed = t => t.start || t.date, now = gameToday();
   const T = D.trans.filter(t => same(t.name, p.name) && ed(t) && ed(t) <= now).sort((x, y) => ed(x) - ed(y));
-  return !!T.length && T[T.length - 1].kind === "退団" && !!T[T.length - 1].start;
+  return !!T.length && isLeave(T[T.length - 1].kind) && !!T[T.length - 1].start;
 }
 function onLoan(p) {
   /* 開始日があれば、その日が来るまではまだチームにいる扱い（在籍が「レンタル中」でも） */

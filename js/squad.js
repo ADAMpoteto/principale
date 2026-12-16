@@ -22,11 +22,11 @@ function vSquad() {
         : sqStats([[a.apps || 0, a.apps - a.starts ? `(${a.apps - a.starts})` : "", "APPS"], ...(/GK/.test(p.pos || a.pos || "") ? [[a.cs || 0, "", "CLEAN SHEETS"]] : [[a.g || 0, "", "GOALS"], [a.a || 0, "", "ASSISTS"]])])}</div></a>`; };
   const out = D.players.filter(gone), C = {}; playerAgg(D.played).forEach(p => C[nameKey(p.name)] = p);
   /* 過去に在籍した選手：在籍期間・移籍先と、Principaleでの通算成績 */
-  const outCard = p => { const a = C[nameKey(p.name)] || {}, t = D.trans.filter(x => same(x.name, p.name) && x.kind === "退団").pop() || {};
+  const outCard = p => { const a = C[nameKey(p.name)] || {}, t = D.trans.filter(x => same(x.name, p.name) && isLeave(x.kind)).pop() || {};
     const per = [p.joined, t.season].filter(Boolean), pt = per.length === 2 && per[0] !== per[1] ? per.join("–") : per[0] || "";
     /* 移籍後の成績（選手推移シートに入れた分の合計） */
     const af = D.loans.filter(x => x.perm && same(x.name, p.name)), sm = k => af.reduce((n, x) => n + (x[k] || 0), 0);
-    const dest = (t.club ? `${esc(t.club)}へ移籍` : "退団") + (af.length ? `・移籍後 ${sm("apps")}試合 ${sm("g")}得点` : "");
+    const dest = (t.kind === "引退" ? "現役引退" : t.kind === "契約満了" && !t.club ? "契約満了で退団" : t.club ? `${esc(t.club)}へ移籍` : "退団") + (af.length ? `・移籍後 ${sm("apps")}試合 ${sm("g")}得点` : "");
     return `<a class="pcard out" href="#/player/${pslug(p.name)}">
       <div class="ph-wrap">${isYouth(p) ? `<span class="acad">ACADEMY</span>` : ""}${face(p.name)}<span class="pos">${esc(p.pos || "")}</span></div>
       <div class="info"><b>${flag(p.nat)}${esc(p.name)}</b><small>${pt ? `${esc(pt)}在籍・` : ""}${dest}</small>${sqStats([[a.apps || 0, a.apps - a.starts ? `(${a.apps - a.starts})` : "", "APPS"], ...(/GK/.test(p.pos || a.pos || "") ? [[a.cs || 0, "", "CLEAN SHEETS"]] : [[a.g || 0, "", "GOALS"], [a.a || 0, "", "ASSISTS"]])])}</div></a>`; };
