@@ -23,7 +23,7 @@ function vSquad() {
   /* レンタル期間：開始日（なければ日付）から契約の月数ぶん。例 2027.1.1〜2027.6.30 */
   const loanTerm = name => { const t = D.trans.filter(x => same(x.name, name) && x.kind === "レンタル移籍").pop(), st = t && (t.start || t.date); if (!st) return "";
     const ed = t.months ? new Date(st.getFullYear(), st.getMonth() + t.months, st.getDate() - 1) : null, f = d => `${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()}`;
-    return `<div class="sq-per"><span>レンタル期間</span><b>${f(st)}〜${ed ? f(ed) : ""}</b></div>`; };
+    return `<div class="sq-per"><b>${f(st)}〜${ed ? f(ed) : ""}</b></div>`; };
   const card = (p, isLoan) => { const a = byN[nameKey(p.name)] || {}, lc = isLoan ? loanClub(p.name) : "", ls = isLoan ? D.loans.filter(x => same(x.name, p.name) && (!s || x.season === s)).pop() : null;
     return `<a class="pcard${isLoan ? " loan" : ""}" href="#/player/${pslug(p.name)}">
       <div class="ph-wrap">${p.no != null && !isLoan ? `<span class="no">${p.no}</span>` : ""}${isYouth(p) ? `<span class="acad">ACADEMY</span>` : ""}${face(p.name, "", null, true)}<span class="pos">${esc(p.pos || "")}</span>${isLoan ? "" : `<span class="ph-tags">${injAt(p.name) ? `<span class="injb">${ICON_INJ}負傷中</span>` : ""}${capTag(p.name, s, "cap-tag")}</span>`}</div>
