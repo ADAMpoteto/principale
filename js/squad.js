@@ -20,10 +20,14 @@ function vSquad() {
   const clubBox = (lab, c, sub) => { const col = (hexRGB(clubInfo(c).color) && clubInfo(c).color) || "#7cc0e8";
     return `<div class="sq-club" style="--cc:${esc(col)}"><span class="sq-c-t"><em>${lab}</em><b>${esc(c || "")}</b>${sub ? `<small>${sub}</small>` : ""}</span>${c ? `<span class="sq-c-l">${logo(c)}</span>` : ""}</div>`; };
   const lgOf = c => { const x = clubInfo(c); return esc(x.league || x.country || ""); };
+  /* レンタル期間：開始日（なければ日付）から契約の月数ぶん。例 2027.1.1〜2027.6.30 */
+  const loanTerm = name => { const t = D.trans.filter(x => same(x.name, name) && x.kind === "レンタル移籍").pop(), st = t && (t.start || t.date); if (!st) return "";
+    const ed = t.months ? new Date(st.getFullYear(), st.getMonth() + t.months, st.getDate() - 1) : null, f = d => `${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()}`;
+    return `<div class="sq-per"><span>レンタル期間</span><b>${f(st)}〜${ed ? f(ed) : ""}</b></div>`; };
   const card = (p, isLoan) => { const a = byN[nameKey(p.name)] || {}, lc = isLoan ? loanClub(p.name) : "", ls = isLoan ? D.loans.filter(x => same(x.name, p.name) && (!s || x.season === s)).pop() : null;
     return `<a class="pcard${isLoan ? " loan" : ""}" href="#/player/${pslug(p.name)}">
       <div class="ph-wrap">${p.no != null && !isLoan ? `<span class="no">${p.no}</span>` : ""}${isYouth(p) ? `<span class="acad">ACADEMY</span>` : ""}${face(p.name, "", null, true)}<span class="pos">${esc(p.pos || "")}</span>${isLoan ? "" : `<span class="ph-tags">${injAt(p.name) ? `<span class="injb">${ICON_INJ}負傷中</span>` : ""}${capTag(p.name, s, "cap-tag")}</span>`}</div>
-      <div class="info"><b>${flag(p.nat)}${esc(p.name)}</b>${isLoan ? (lc ? clubBox("ON LOAN", lc, lgOf(lc)) : `<small>レンタル中</small>`) : ""}${isLoan ? (ls ? sqStats([[ls.apps ?? 0, "", "APPS"], [ls.g ?? 0, "", "GOALS"], [ls.a ?? 0, "", "ASSISTS"]]) : "")
+      <div class="info"><b>${flag(p.nat)}${esc(p.name)}</b>${isLoan ? (lc ? clubBox("ON LOAN", lc, lgOf(lc)) : `<small>レンタル中</small>`) + loanTerm(p.name) : ""}${isLoan ? (ls ? sqStats([[ls.apps ?? 0, "", "APPS"], [ls.g ?? 0, "", "GOALS"], [ls.a ?? 0, "", "ASSISTS"]]) : "")
         : sqStats([[a.apps || 0, a.apps - a.starts ? `(${a.apps - a.starts})` : "", "APPS"], ...(/GK/.test(p.pos || a.pos || "") ? [[a.cs || 0, "", "CLEAN SHEETS"]] : [[a.g || 0, "", "GOALS"], [a.a || 0, "", "ASSISTS"]])])}</div></a>`; };
   const out = D.players.filter(gone), C = {}; playerAgg(D.played).forEach(p => C[nameKey(p.name)] = p);
   /* 過去に在籍した選手：在籍期間・移籍先と、Principaleでの通算成績 */
