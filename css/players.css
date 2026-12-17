@@ -277,3 +277,7 @@ a.pcard{color:inherit;text-decoration:none}
 .sq-club.none::before{background:var(--tx3)}.sq-club.none::after{display:none}
 .sq-club.none em{color:var(--tx3);min-height:0;padding:0}
 .pgrid > .pcard{min-width:0}  /* クラブ名が長くてもカードの幅を広げない */
+/* レンタル期間（レンタル先のバーと成績の間） */
+.sq-per{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 8px;margin-top:8px;padding-bottom:7px;border-bottom:1px solid var(--line)}
+.sq-per span{font-size:11px;font-weight:700;color:var(--tx3)}
+.pcard .info .sq-per b{font-family:var(--en);font-size:13px;font-weight:700;letter-spacing:.02em;color:var(--tx)}
