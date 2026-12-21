@@ -159,10 +159,12 @@ function xHero(m, o) {
     <span class="xgl-bt">${o.min ? `<em>${esc(o.min + "'")}</em>` : ""}<span class="xgl-n">${o.kick ? `<i>${esc(o.kick)}</i>` : ""}<b>${esc(pr.roma || o.name)}</b>${pr.roma ? `<small>${esc(o.name)}</small>` : ""}</span>${o.tag ? `<span class="xgl-tg">${esc(o.tag)}</span>` : ""}</span></a>`;
 }
 function xPost(p) {
+  /* ハッシュタグは本文から抜き出して、一番下に1つずつ並べる */
+  const TG = /#[^\s#\d][^\s#]*/g, tags = [...new Set(p.text.match(TG) || [])], body = p.text.replace(TG, "").split("\n").map(l => l.replace(/\s+$/, "")).join("\n").replace(/\n+$/, "");
   const a = xAcc(), e = xEng(p), go = p.m ? `#/match/${p.m.id}` : p.news ? `#/news/${encodeURIComponent(p.news.id)}` : p.face ? `#/player/${pslug(p.face)}` : "";
   return `<article class="xp"><div class="xp-av">${logo(clubName(), "")}</div><div class="xp-b">
     <div class="xp-h"><b>${esc(a.name)}</b><i class="xp-ck">${XI.ck}</i><span>${esc(a.id)}</span></div>
-    <div class="xp-t">${xText(p.text)}${p.link ? `<br><a class="xp-url" href="${p.link}">${esc(xUrl(p.link))}</a>` : ""}</div>${xMedia(p)}
+    <div class="xp-t">${xText(body)}${p.link ? `<br><a class="xp-url" href="${p.link}">${esc(xUrl(p.link))}</a>` : ""}${tags.length ? `<br><br>${tags.map(t => `<span class="xp-tag">${esc(t)}</span>`).join("<br>")}` : ""}</div>${xMedia(p)}
     <div class="xp-tm">${go ? `<a href="${go}">${xTime(p.t)}</a>` : xTime(p.t)}・<b>${xNum(e.view)}</b> 件の表示</div>
     <div class="xp-f"><span>${XI.rep}${xNum(e.rep)}</span><span>${XI.rt}${xNum(e.rt)}</span><span>${XI.like}${xNum(e.likes)}</span><span>${XI.view}${xNum(e.view)}</span></div>
   </div></article>`;
