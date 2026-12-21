@@ -31,7 +31,7 @@ function buildPosts() {
     if (!m.played) return;
     /* スタメン発表：キックオフの1時間前。画像（スタメン11人と控え） */
     if (m.lu.some(l => l.role === "先発")) add(`xi-${m.id}`, xAdd(xKick(m), -60), 1300, `【STARTING XI】\n${rt}\nvs ${m.opp}\n\n本日のスターティングメンバーはこちら！\n\n${tag}`, { m, kind: "match", xi: true });
-    add(`ko-${m.id}`, xKick(m), 350, `KICK OFF⚽️\n${h.home} vs ${h.away}\n\n${tag}`, { m, kind: "match", sb: { g: { me: 0, opp: 0 }, lab: "KICK OFF" } });
+    add(`ko-${m.id}`, xKick(m), 350, `KICK OFF⚽️\n${h.home} vs ${h.away}\n\n${tag}`, { m, kind: "match", sb: { g: { me: 0, opp: 0 }, lab: "KICK OFF", upto: -2 } });
     /* ゴール・退場：試合経過から */
     const g = { me: 0, opp: 0 }, ev = [...m.ev].sort((a, b) => a.ord - b.ord || a.i - b.i);
     let ht = null;
@@ -40,20 +40,20 @@ function buildPosts() {
       if (/^PK戦/.test(e.kind) || !e.side) return;
       if (isGoal(e)) { g[e.side]++;
         const mn = e.min ? `${e.min}'` : "";
-        if (e.side === "me") add(`g-${m.id}-${e.i}`, xMinT(m, e.mn), 1700, `GOOOAL!!!!⚽️🔥\n\n${mn} ${e.kind === "オウンゴール" ? "オウンゴール" : e.player}${e.rel ? `\nアシスト：${e.rel}` : ""}${/PK/.test(e.kind) ? "（PK）" : ""}\n\n${xScore(m, g)}\n${tag}`, { m, kind: "match", goal: e.kind === "オウンゴール" ? null : { name: e.player, min: e.min, g: { ...g } }, sb: e.kind === "オウンゴール" ? { g: { ...g }, lab: `${mn} OWN GOAL` } : null });
-        else add(`g-${m.id}-${e.i}`, xMinT(m, e.mn), 300, `${mn} 失点\n\n${xScore(m, g)}\n${tag}`, { m, kind: "match", sb: { g: { ...g }, lab: `${mn} ${e.kind === "オウンゴール" ? "OWN GOAL" : "GOAL"}`.trim() } });
+        if (e.side === "me") add(`g-${m.id}-${e.i}`, xMinT(m, e.mn), 1700, `GOOOAL!!!!⚽️🔥\n\n${mn} ${e.kind === "オウンゴール" ? "オウンゴール" : e.player}${e.rel ? `\nアシスト：${e.rel}` : ""}${/PK/.test(e.kind) ? "（PK）" : ""}\n\n${xScore(m, g)}\n${tag}`, { m, kind: "match", goal: e.kind === "オウンゴール" ? null : { name: e.player, min: e.min, g: { ...g } }, sb: e.kind === "オウンゴール" ? { g: { ...g }, lab: "GOAL", upto: e.ord } : null });
+        else add(`g-${m.id}-${e.i}`, xMinT(m, e.mn), 300, `${mn} 失点\n\n${xScore(m, g)}\n${tag}`, { m, kind: "match", sb: { g: { ...g }, lab: "GOAL", upto: e.ord, opp: true } });
       }
       if (e.kind === "退場" && e.side === "me") add(`rc-${m.id}-${e.i}`, xMinT(m, e.mn), 300, `${e.min ? e.min + "' " : ""}${e.player}選手が退場となりました。\n\n${xScore(m, g)}\n${tag}`, { m, kind: "match" });
     });
     if (!ht && m.ev.length) { const gg = { me: 0, opp: 0 }; m.ev.filter(e => isGoal(e) && e.mn <= 45 && !/^PK戦/.test(e.kind)).forEach(e => gg[e.side]++); ht = gg; }
-    if (ht) add(`ht-${m.id}`, xMinT(m, 46), 450, `HALF TIME\n\n${xScore(m, ht)}\n\n後半も熱い応援をお願いします！\n${tag}`, { m, kind: "match", sb: { g: ht, lab: "HALF TIME" } });
+    if (ht) add(`ht-${m.id}`, xMinT(m, 46), 450, `HALF TIME\n\n${xScore(m, ht)}\n\n後半も熱い応援をお願いします！\n${tag}`, { m, kind: "match", sb: { g: ht, lab: "HALF TIME", upto: 45.98 } });
     /* 試合終了 */
     const res = m.pkRes || m.res, end = xAdd(xKick(m), m.ev.some(e => e.kind === "延長開始") ? 150 : 112) ;
     const sc = m.ev.filter(e => e.side === "me" && isGoal(e) && !/^PK戦/.test(e.kind)).map(e => `${e.min ? e.min + "' " : ""}${e.kind === "オウンゴール" ? "オウンゴール" : e.player}`);
     const msg = res === "W" ? "勝利！！\nたくさんのご声援、ありがとうございました！" : res === "D" ? "引き分けで試合終了。\nご声援ありがとうございました。" : "悔しい敗戦となりました。\n次戦も共に戦いましょう。";
     add(`ft-${m.id}`, end, res === "W" ? 2600 : res === "D" ? 1300 : 1000,
       `FULL TIME\n${rt}\n\n${h.home} ${m.ha === "A" ? m.ga : m.gf}-${m.ha === "A" ? m.gf : m.ga} ${h.away}${m.pk ? `\n（PK ${m.ha === "A" ? m.pk.b + "-" + m.pk.a : m.pk.a + "-" + m.pk.b}）` : ""}${sc.length ? `\n\n⚽️ ${sc.join("\n⚽️ ")}` : ""}\n\n${msg}\n${tag}`,
-      { m, kind: "match", sb: { g: { me: m.gf, opp: m.ga }, lab: "", pk: m.pk } });
+      { m, kind: "match", sb: { g: { me: m.gf, opp: m.ga }, lab: "FULL TIME", pk: m.pk, upto: 9998, ft: true } });
     if (m.mom && m.lu.some(l => same(l.name, m.mom))) add(`mom-${m.id}`, xAdd(end, 25), 1000,
       `🏅MAN OF THE MATCH🏅\n\n本日のマン・オブ・ザ・マッチは\n${m.mom}選手${m.momL && m.momL.rating != null ? `（評価 ${Number(m.momL.rating).toFixed(1)}）` : ""}！\n\nおめでとうございます👏\n${tag}`, { m, kind: "match", face: m.mom, cardK: roundTitle(m), cardH: "MAN OF THE MATCH", cardCls: "mom" });
     if (ytInfo(m.video)) add(`hl-${m.id}`, xAdd(end, 180), 800, `【HIGHLIGHTS】\n${rt} vs ${m.opp}\n\nハイライト動画を公開しました！\n${tag}`, { m, kind: "match", yt: m.video });
@@ -117,19 +117,27 @@ function xXI(m) {
   const card = l => `<div class="xi-c"><em>${l.no ?? ""}</em>${face(l.name, "xi-f")}<span class="xi-n">${nm(l.name)}</span></div>`;
   const sc = l => `<div class="xi-s"><em>${l.no ?? ""}</em>${face(l.name, "xi-f")}<b>${esc(l.name)}</b></div>`;
   return `<a class="xp-md xp-xi" href="#/match/${m.id}"><div class="xi">
-    <div class="xi-hd"><b>STARTING <span>XI</span></b><i>${esc(m.comp || "")}${m.round ? `<br>${esc(/^\d+節$/.test(String(m.round).trim()) ? "第" + String(m.round).trim() : m.round)}` : ""}</i></div>
+    <div class="xi-hd"><b>STARTING <span>XI</span></b><i>${compLogo(m.comp, "xi-cl")}<span>${esc(m.comp || "")}${m.round ? `<br>${esc(/^\d+節$/.test(String(m.round).trim()) ? "第" + String(m.round).trim() : m.round)}` : ""}</span></i></div>
     <div class="xi-g"><div class="xi-info"><span>${logo(h.home, "")}${logo(h.away, "")}</span><b>${esc(kickoff(m) || "")}</b><small>KICK OFF</small><i>vs ${esc(m.opp)}</i></div>${st.map(card).join("")}</div>
     ${sub.length ? `<div class="xi-sub" style="--n:${Math.max(sub.length, 7)}">${sub.map(sc).join("")}</div>` : ""}
     <div class="xi-ft">${esc(String(D.conf["スローガン"] || clubName()).toUpperCase())}</div></div></a>`;
 }
-/* スコア画像：YouTubeのサムネイルと同じ型（左右にチームカラー、真ん中に大会ロゴとスコア） */
+/* スコア画像（正方形）：上に見出しと大会、真ん中にエンブレムとスコア、下に得点者 */
 function xSB(m, o) {
   const h = homeAway(m), me = D.conf["テーマカラー"] || "#2E95D6", col = c => isMe(c) ? me : oppColor(c);
   const sc = side => o.g[side === "home" ? h.hs : h.as];
   const pk = o.pk ? (m.ha === "A" ? `PK ${o.pk.b}-${o.pk.a}` : `PK ${o.pk.a}-${o.pk.b}`) : "";
-  return `<a class="xp-md xsb" href="#/match/${m.id}" style="--hc:${col(h.home)};--ac:${col(h.away)}"><span class="xsb-l"></span><span class="xsb-r"></span><span class="xsb-m"></span>
-    <span class="xsb-t xsb-h">${logo(h.home, "")}</span><span class="xsb-t xsb-a">${logo(h.away, "")}</span>
-    <span class="xsb-c">${compLogo(m.comp, "xsb-cl")}<b class="xsb-s">${sc("home")}<i></i>${sc("away")}</b>${o.lab || pk ? `<em>${esc(o.lab || pk)}</em>` : ""}</span></a>`;
+  const G = m.ev.filter(e => isGoal(e) && !/^PK戦/.test(e.kind) && e.ord <= o.upto);
+  const gl = side => G.filter(e => e.side === side).map(e => `<span>${esc(e.player || "")}${e.kind === "オウンゴール" ? " (OG)" : /PK/.test(e.kind) ? " (PK)" : ""} <b>${esc(e.min ? e.min + "'" : "")}</b></span>`).join("");
+  const res = o.ft ? ({ W: "WIN", D: "DRAW", L: "LOSS" }[m.pkRes || m.res] || "") : "";
+  const rd = /^\d+節$/.test(String(m.round || "").trim()) ? "第" + String(m.round).trim() : (m.round || "");
+  return `<a class="xp-md xsq${o.opp ? " opp" : ""}" href="#/match/${m.id}" style="--hc:${col(h.home)};--ac:${col(h.away)}"><span class="xsq-bg"></span>
+    <span class="xsq-hd"><b>${esc(o.lab)}</b>${res ? `<em class="r-${m.pkRes || m.res}">${res}</em>` : ""}</span>
+    <span class="xsq-cp">${compLogo(m.comp, "xsq-cl")}<span>${esc(m.comp || "")}<br>${esc(rd)}</span></span>
+    <span class="xsq-mid"><span class="xsq-t h">${logo(h.home, "")}<i>${esc(shortOf(h.home))}</i></span><b class="xsq-s">${sc("home")}<i></i>${sc("away")}</b><span class="xsq-t a">${logo(h.away, "")}<i>${esc(shortOf(h.away))}</i></span></span>
+    ${pk ? `<span class="xsq-pk">${pk}</span>` : ""}
+    <span class="xsq-gl"><span class="h">${gl(h.hs)}</span><span class="a">${gl(h.as)}</span></span>
+    <span class="xsq-ft">${esc(String(D.conf["スローガン"] || clubName()).toUpperCase())}</span></a>`;
 }
 /* ゴール画像：真ん中に大きくGOAL、その前に選手 */
 function xGoal(m, o) {
