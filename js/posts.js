@@ -2,6 +2,7 @@
 
 const xAcc = () => ({ name: `${clubName()} 公式`, id: "@" + String(clubName()).toLowerCase().replace(/[^a-z0-9]/g, "") + "_official" });
 const xShort = c => { const x = D.clubs[nameKey(c)]; return (x && x.short) || String(c).replace(/[^A-Za-z]/g, "").slice(0, 3).toUpperCase(); };
+const xClubTag = () => String(clubName()).replace(/[\s・.]/g, "");
 const xTag = m => { const h = homeAway(m); return `#${xShort(h.home)}${xShort(h.away)}`; };
 const xAt = (d, hh, mm) => new Date(d.getFullYear(), d.getMonth(), d.getDate(), hh, mm || 0);
 const xKick = m => { const [h, mi] = String(kickoff(m) || "15:00").split(":").map(Number); return xAt(m.date, isNaN(h) ? 15 : h, mi || 0); };
@@ -23,15 +24,13 @@ function buildPosts() {
   const club = clubName();
   /* ---------- 試合 ---------- */
   D.matches.filter(m => m.date).forEach(m => {
-    const h = homeAway(m), rt = roundTitle(m), tag = `#${xShort(club)} ${xTag(m)}`;
+    const h = homeAway(m), rt = roundTitle(m), tag = `#${xClubTag()} #${String(m.comp || "").replace(/[\s・]/g, "")} ${xTag(m)}`.replace(/# /g, "");
     /* 前日：試合の告知 */
     add(`pv-${m.id}`, xAt(new Date(m.date.getTime() - 864e5), 18), 500,
       `【MATCH DAY -1】\n明日は${rt}！\n\n🆚 ${m.opp}（${m.ha === "A" ? "AWAY" : "HOME"}）\n🏟 ${venue(m) || "-"}\n⏰ ${kickoff(m) || "-"} KICK OFF\n\n${tag}`, { m, kind: "match" });
     if (!m.played) return;
-    /* スタメン発表：キックオフの1時間前 */
-    const GR = [["GK", /GK/], ["DF", /B$|CB|SW/], ["MF", /M$|CM|DM|AM|^RM|^LM/], ["FW", /.*/]], st = m.lu.filter(l => l.role === "先発"), used = new Set();
-    if (st.length) { const lines = GR.map(([g, re]) => { const L = st.filter(l => !used.has(l) && re.test(l.pos)); L.forEach(l => used.add(l)); return L.length ? `${g}　${L.map(l => `${l.no ?? ""} ${l.name}`.trim()).join("、")}` : ""; }).filter(Boolean);
-      add(`xi-${m.id}`, xAdd(xKick(m), -60), 1300, `【STARTING XI】\n${rt} vs ${m.opp}\n本日のスターティングメンバーです！\n\n${lines.join("\n")}\n\n${tag}`, { m, kind: "match" }); }
+    /* スタメン発表：キックオフの1時間前。画像（スタメン11人と控え） */
+    if (m.lu.some(l => l.role === "先発")) add(`xi-${m.id}`, xAdd(xKick(m), -60), 1300, `【STARTING XI】\n${rt}\nvs ${m.opp}\n\n本日のスターティングメンバーはこちら！\n\n${tag}`, { m, kind: "match", xi: true });
     add(`ko-${m.id}`, xKick(m), 350, `KICK OFF⚽️\n${h.home} vs ${h.away}\n\n${tag}`, { m, kind: "match" });
     /* ゴール・退場：試合経過から */
     const g = { me: 0, opp: 0 }, ev = [...m.ev].sort((a, b) => a.ord - b.ord || a.i - b.i);
@@ -64,7 +63,7 @@ function buildPosts() {
   buildNews().filter(n => n.cat !== "MATCH" && n.d).forEach(n => {
     const t = n.m0 ? xAdd(xKick(n.m0), 150) : xAt(n.d, 18);
     const lab = n.inj ? "🏥 メディカル" : n.rm ? "📢 お知らせ" : n.tr ? (/昇格/.test(n.tr.kind) ? "🎓 トップチーム昇格" : /加入|復帰/.test(n.tr.kind) ? "✍️ 新加入" : /延長/.test(n.tr.kind) ? "✍️ 契約更新" : "📢 お知らせ") : n.cat === "RECORD" ? "📊 記録" : n.title ? "🏆 優勝" : "📢 お知らせ";
-    add(`n-${n.id}`, t, (NW[n.cat] || 900) * (n.rm ? 1.4 : n.title ? 3 : 1), `【${lab}】\n${n.t}\n\n詳しくはクラブ公式サイトをご覧ください👇\n#${xShort(club)}`, { kind: "news", news: n });
+    add(`n-${n.id}`, t, (NW[n.cat] || 900) * (n.rm ? 1.4 : n.title ? 3 : 1), `【${lab}】\n${n.t}\n\n詳しくはクラブ公式サイトをご覧ください👇\n#${xClubTag()}`, { kind: "news", news: n });
   });
   /* ---------- 誕生日（在籍中の選手、退団した選手、レンタル中の選手） ---------- */
   const st0 = renameDate() || (D.played[0] && D.played[0].date), now = gameToday();
@@ -78,9 +77,9 @@ function buildPosts() {
       const loan = !lv && T.filter(t => t.kind === "レンタル移籍" && ed(t) <= bd).find(t => { const e2 = t.months ? new Date(ed(t).getFullYear(), ed(t).getMonth() + t.months, ed(t).getDate()) : null; return !e2 || e2 > bd; });
       let text;
       if (lv) { const now2 = (D.loans.filter(x => same(x.name, p.name) && x.moved).pop() || {}).club || (lv.kind === "退団" ? lv.club : "");
-        text = `🎂HAPPY BIRTHDAY🎂\n\n本日${md}は、${ed(lv).getFullYear()}年まで${club}でプレーした\n${p.name}選手の${ag}歳の誕生日です！\n${lv.kind === "引退" ? "" : now2 ? `\n現在は${now2}で活躍中です。\n` : ""}\nおめでとうございます🎉\n#${xShort(club)}`; }
-      else if (loan) text = `🎂HAPPY BIRTHDAY🎂\n\n本日${md}は、${loan.club}へレンタル移籍中の\n${p.name}選手の${ag}歳の誕生日です！\n\nおめでとうございます🎉\n#${xShort(club)}`;
-      else text = `🎂HAPPY BIRTHDAY🎂\n\n本日${md}は\n${p.no != null ? `#${p.no} ` : ""}${p.name}選手の${ag}歳の誕生日です！\n\nおめでとうございます🎉\n素敵な1年になりますように！\n#${xShort(club)}`;
+        text = `🎂HAPPY BIRTHDAY🎂\n\n本日${md}は、${ed(lv).getFullYear()}年まで${club}でプレーした\n${p.name}選手の${ag}歳の誕生日です！\n${lv.kind === "引退" ? "" : now2 ? `\n現在は${now2}で活躍中です。\n` : ""}\nおめでとうございます🎉\n#${xClubTag()}`; }
+      else if (loan) text = `🎂HAPPY BIRTHDAY🎂\n\n本日${md}は、${loan.club}へレンタル移籍中の\n${p.name}選手の${ag}歳の誕生日です！\n\nおめでとうございます🎉\n#${xClubTag()}`;
+      else text = `🎂HAPPY BIRTHDAY🎂\n\n本日${md}は\n${p.no != null ? `#${p.no} ` : ""}${p.name}選手の${ag}歳の誕生日です！\n\nおめでとうございます🎉\n素敵な1年になりますように！\n#${xClubTag()}`;
       add(`bd-${nameKey(p.name)}-${y}`, xAt(bd, 9), lv ? 700 : 1000, text, { kind: "bday", face: p.name, away: !!(lv || loan), cardK: md, cardH: "HAPPY BIRTHDAY", cardX: `${ag}歳`, cardCls: "bd" });
     }
   });
@@ -100,12 +99,27 @@ const xTime = d => `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日
 const xText = s => esc(s).replace(/(#[^\s#\d][^\s#]*)/g, `<span class="xp-tag">$1</span>`).replace(/\n/g, "<br>");
 function xMedia(p) {
   if (p.yt) return `<div class="xp-md">${ytBox(p.yt, "xp-yt")}</div>`;
+  if (p.xi) return xXI(p.m);
   if (p.card) { const m = p.m, h = homeAway(m);
     return `<a class="xp-md xp-sc" href="#/match/${m.id}"><span class="xp-sc-c">${esc(roundTitle(m))}</span><span class="xp-sc-r"><span>${logo(h.home, "")}<i>${esc(h.home)}</i></span><b>${m.ha === "A" ? m.ga : m.gf}<em>-</em>${m.ha === "A" ? m.gf : m.ga}</b><span>${logo(h.away, "")}<i>${esc(h.away)}</i></span></span><span class="xp-sc-f">FULL TIME</span></a>`; }
   if (p.news) return `<a class="xp-md xp-ln" href="#/news/${encodeURIComponent(p.news.id)}">${newsThumb(p.news)}<span class="xp-ln-b"><small>${esc(location.host || "principale")}</small><b>${esc(p.news.t)}</b></span></a>`;
   if (p.face) { const pr = prof(p.face) || {};
     return `<a class="xp-md xp-pc ${p.cardCls || ""}" href="#/player/${pslug(p.face)}"><span class="xp-pc-t"><em>${esc(p.cardK || "")}</em><b>${esc(p.cardH || "")}</b><span class="xp-pc-n">${esc(pr.roma || p.face)}</span>${pr.roma ? `<small>${esc(p.face)}</small>` : ""}${p.cardX ? `<i>${esc(p.cardX)}</i>` : ""}</span>${face(p.face, "xp-pc-f", null, p.away)}</a>`; }
   return "";
+}
+/* スタメン画像：GK・DF・MF・FWの順に3＋4＋4人、左上に対戦カードとキックオフ、下に控え */
+const XI_ORD = ["GK", "SW", "LWB", "LB", "LCB", "CB", "RCB", "RB", "RWB", "LDM", "CDM", "RDM", "LM", "LCM", "CM", "RCM", "RM", "LAM", "CAM", "RAM", "LW", "LF", "CF", "RF", "RW", "LS", "ST", "RS"];
+function xXI(m) {
+  const h = homeAway(m), ord = l => { const i = XI_ORD.indexOf(l.pos); return i < 0 ? 99 : i; };
+  const st = m.lu.filter(l => l.role === "先発").sort((a, b) => ord(a) - ord(b)), sub = [...m.lu.filter(l => l.role === "途中出場"), ...(m.bench || [])];
+  const nm = name => { const pr = prof(name) || {}; return `<b>${esc(name)}</b>${pr.roma ? `<small>${esc(pr.roma)}</small>` : ""}`; };
+  const card = l => `<div class="xi-c"><em>${l.no ?? ""}</em>${face(l.name, "xi-f")}<span class="xi-n">${nm(l.name)}</span></div>`;
+  const sc = l => `<div class="xi-s"><em>${l.no ?? ""}</em>${face(l.name, "xi-f")}<b>${esc(l.name)}</b></div>`;
+  return `<a class="xp-md xp-xi" href="#/match/${m.id}"><div class="xi">
+    <div class="xi-hd"><b>STARTING <span>XI</span></b><i>${esc(m.comp || "")}${m.round ? `<br>${esc(/^\d+節$/.test(String(m.round).trim()) ? "第" + String(m.round).trim() : m.round)}` : ""}</i></div>
+    <div class="xi-g"><div class="xi-info"><span>${logo(h.home, "")}${logo(h.away, "")}</span><b>${esc(kickoff(m) || "")}</b><small>KICK OFF</small><i>vs ${esc(m.opp)}</i></div>${st.map(card).join("")}</div>
+    ${sub.length ? `<div class="xi-sub" style="--n:${Math.max(sub.length, 7)}">${sub.map(sc).join("")}</div>` : ""}
+    <div class="xi-ft">${esc(String(D.conf["スローガン"] || clubName()).toUpperCase())}</div></div></a>`;
 }
 function xPost(p) {
   const a = xAcc(), e = xEng(p), go = p.m ? `#/match/${p.m.id}` : p.news ? `#/news/${encodeURIComponent(p.news.id)}` : p.face ? `#/player/${pslug(p.face)}` : "";

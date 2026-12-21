@@ -352,3 +352,30 @@
 .xp-pc-n{font-family:var(--en);font-weight:700;font-size:4.6cqw;letter-spacing:.04em;line-height:1.1;padding-left:2cqw;border-left:3px solid var(--sky)}
 .xp-pc-t small{font-size:3cqw;font-weight:700;opacity:.85;padding-left:2cqw;border-left:3px solid var(--sky)}
 .xp-pc-t i{font-style:normal;margin-top:2.2cqw;font-size:3.4cqw;font-weight:700;background:rgba(255,255,255,.12);padding:.4cqw 2cqw}
+/* スタメン画像 */
+.xp-xi{container-type:inline-size;border:0}
+.xi{background:radial-gradient(130% 80% at 80% 0%,#21486e 0%,#172a3d 55%,#0f1d2b 100%);color:#fff;padding:4cqw 3.5cqw 2.5cqw;position:relative}
+.xi::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(120deg,transparent 0 14px,rgba(255,255,255,.025) 14px 15px);pointer-events:none}
+.xi-hd{position:relative;display:flex;align-items:flex-start;justify-content:space-between;gap:2cqw;margin-bottom:2.5cqw}
+.xi-hd b{font-family:var(--en);font-weight:800;font-style:italic;font-size:9.6cqw;line-height:.9;letter-spacing:.01em;white-space:nowrap}
+.xi-hd b span{color:var(--sky)}
+.xi-hd i{font-style:normal;background:#fff;color:var(--navy);font-size:2.6cqw;font-weight:700;padding:1cqw 2.2cqw;line-height:1.35;text-align:center;white-space:nowrap;align-self:center}
+.xi-g{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:1.6cqw}
+.xi-info{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.xi-info span{display:flex;gap:1.5cqw}
+.xi-info .logo{width:9cqw;height:9cqw}
+.xi-info b{font-family:var(--en);font-weight:800;font-size:6.4cqw;line-height:1;margin-top:2.5cqw}
+.xi-info small{font-family:var(--en);font-weight:700;font-size:3cqw;letter-spacing:.1em;color:var(--sky)}
+.xi-info i{font-style:normal;font-size:2.3cqw;font-weight:700;opacity:.8;margin-top:1cqw;line-height:1.3}
+.xi-c{position:relative;aspect-ratio:4/5.4;background:linear-gradient(180deg,#2d5a82 0%,#1d3a57 70%);overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
+.xi-c em{position:absolute;left:1.2cqw;top:.4cqw;z-index:2;font-style:normal;font-family:var(--en);font-weight:800;font-size:6.5cqw;line-height:1;color:#ffd166;text-shadow:0 1px 3px rgba(0,0,0,.4)}
+.xi-c .xi-f{position:absolute;left:0;right:0;top:4%;width:100%;height:78%;border-radius:0;background:none;object-fit:cover;object-position:top}
+.xi-n{position:relative;z-index:1;background:linear-gradient(180deg,rgba(15,29,43,0) 0%,rgba(15,29,43,.92) 40%);padding:3cqw .8cqw 1cqw;text-align:center;line-height:1.15}
+.xi-n b{display:block;font-size:2.9cqw;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.xi-n small{display:block;font-family:var(--en);font-size:2cqw;font-weight:600;letter-spacing:.04em;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-transform:uppercase}
+.xi-sub{position:relative;display:grid;grid-template-columns:repeat(var(--n),1fr);gap:1cqw;margin-top:2.4cqw}
+.xi-s{position:relative;aspect-ratio:4/5.6;background:linear-gradient(180deg,#2d5a82 0%,#1d3a57 75%);overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
+.xi-s em{position:absolute;left:.6cqw;top:.2cqw;z-index:2;font-style:normal;font-family:var(--en);font-weight:800;font-size:3.4cqw;line-height:1;color:#ffd166}
+.xi-s .xi-f{position:absolute;left:0;right:0;top:6%;width:100%;height:74%;border-radius:0;background:none;object-fit:cover;object-position:top}
+.xi-s b{position:relative;z-index:1;display:block;background:rgba(15,29,43,.9);font-size:1.9cqw;font-weight:700;text-align:center;padding:.6cqw .2cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.xi-ft{position:relative;text-align:center;font-family:var(--en);font-weight:700;font-style:italic;letter-spacing:.16em;font-size:2.6cqw;opacity:.75;margin-top:2.2cqw}

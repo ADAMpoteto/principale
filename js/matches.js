@@ -41,7 +41,7 @@ function cmpRow(label, a, b, d, u, low) {
 function vMatch(id) {
   const m = D.matches.find(x => x.id === parseInt(id, 10)); if (!m) return `<div class="wrap">${empty("試合が見つかりません。")}</div>`;
   const h = homeAway(m);
-  if (!["facts", "stats", "pstats", "lineup", "x"].includes(ST.mtab)) ST.mtab = "facts";
+  if (!["facts", "stats", "pstats", "lineup"].includes(ST.mtab)) ST.mtab = "facts";
   const evGoals = side => m.ev.filter(e => e.side === side && isGoal(e));
   const goalsTxt = side => {
     const E = evGoals(side);
@@ -50,11 +50,9 @@ function vMatch(id) {
   };
   const hG = goalsTxt(h.hs), aG = goalsTxt(h.as);
   const club = c => `<div class="club">${logo(c, "lg")}<span>${esc(c)}</span></div>`;
-  const XP = m.played ? buildPosts().filter(p => p.m === m).reverse() : [];
-  const tabs = [["facts", "SUMMARY", "概要"], ["stats", "TEAM STATS", "チームスタッツ"], ["pstats", "PLAYER STATS", "選手スタッツ"], ["lineup", "LINE-UP", "メンバー"], ...(XP.length ? [["x", "OFFICIAL X", "公式X"]] : [])];
-  if (ST.mtab === "x" && !XP.length) ST.mtab = "facts";
+  const tabs = [["facts", "SUMMARY", "概要"], ["stats", "TEAM STATS", "チームスタッツ"], ["pstats", "PLAYER STATS", "選手スタッツ"], ["lineup", "LINE-UP", "メンバー"]];
   let body = "";
-  if (m.played) body = ST.mtab === "facts" ? matchFacts(m, h) + headToHead(m) : ST.mtab === "stats" ? matchStats(m, h, false) : ST.mtab === "pstats" ? matchPlayerStats(m, h) : ST.mtab === "x" ? xList(XP) : matchLineup(m);
+  if (m.played) body = ST.mtab === "facts" ? matchFacts(m, h) + headToHead(m) : ST.mtab === "stats" ? matchStats(m, h, false) : ST.mtab === "pstats" ? matchPlayerStats(m, h) : matchLineup(m);
   /* 試合前でもスタメンが入っていれば表示 */
   else body = (ytInfo(m.video) ? `<div class="ph">VIDEO<small>動画</small></div><div class="hlw">${ytBox(m.video, "hl")}</div>` : "") + matchPreview(m, h) + (m.lu.length || m.luOpp.length ? `<div class="ph">LINE-UP<small>メンバー</small></div>${matchLineup(m)}` : "");
   /* 得点者：ホームは右寄せ、アウェイは左寄せでスコアの下に */
