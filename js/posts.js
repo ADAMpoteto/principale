@@ -37,7 +37,7 @@ function buildPosts() {
     const h = homeAway(m), rt = roundTitle(m), tag = `#${xClubTag()} #${String(m.comp || "").replace(/[\s・]/g, "")} ${xTag(m)}`.replace(/# /g, "");
     /* 前日：試合の告知 */
     add(`pv-${m.id}`, xAt(new Date(m.date.getTime() - 864e5), 18), 500,
-      `【NEXT MATCH】\n明日は${rt}！\n\n${h.home} vs ${h.away}\n🏟 ${venue(m) || "-"}\n⏰ ${kickoff(m) || "-"} KICK OFF\n\n${tag}`, { m, kind: "match", sb: { vs: true, lab: "NEXT MATCH" } });
+      `【NEXT MATCH】\n明日は${rt}！\n\n🆚\uFE0F ${m.opp}（${m.ha === "A" ? "AWAY" : "HOME"}）\n🏟 ${venue(m) || "-"}\n⏰ ${kickoff(m) || "-"} KICK OFF\n\n${tag}`, { m, kind: "match", sb: { vs: true, lab: "NEXT MATCH" } });
     if (!m.played) return;
     /* スタメン発表：キックオフの1時間前。画像（スタメン11人と控え） */
     if (m.lu.some(l => l.role === "先発")) add(`xi-${m.id}`, xAdd(xKick(m), -60), 1300, `【STARTING XI】\n${rt}\nvs ${m.opp}\n\n本日のスターティングメンバーはこちら！\n\n${tag}`, { m, kind: "match", xi: true });
@@ -106,7 +106,8 @@ const XI = {
   view: `<svg viewBox="0 0 24 24"><path d="M5 20V12M10 20V6M15 20v-9M20 20V4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`
 };
 const xTime = d => `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日 ${pad(d.getHours())}:${pad(d.getMinutes())}`;
-const xText = s => esc(s).replace(/(#[^\s#\d][^\s#]*)/g, `<span class="xp-tag">$1</span>`).replace(/\n/g, "<br>");
+/* 絵文字はカラー絵文字のフォントで出す（日本語フォントの白黒の字にならないように） */
+const xText = s => esc(s).replace(/(\p{Extended_Pictographic}|[\u{1F170}-\u{1F251}])\uFE0F?/gu, m => `<span class="xe">${m.includes("\uFE0F") ? m : m + "\uFE0F"}</span>`).replace(/(#[^\s#\d][^\s#]*)/g, `<span class="xp-tag">$1</span>`).replace(/\n/g, "<br>");
 function xMedia(p) {
   if (p.yt) return `<div class="xp-md">${ytBox(p.yt, "xp-yt")}</div>`;
   if (p.xi) return xXI(p.m);
