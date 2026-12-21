@@ -176,6 +176,27 @@ function buildNews() {
   const RS = new Set();
   (D.rumors || []).forEach(x => { const k = nameKey(x.name) + "|" + nameKey(x.club); if (RS.has(k)) return; RS.add(k);
     N.push({ id: "u" + x.i, d: x.date, cat: "TRANSFER", rm: x, t: `${x.name}選手に関する一部報道について` }); });
+  birthdays().forEach(b => N.push({ id: b.id, d: b.d, cat: "CLUB", bd: b, t: `${b.p.name}選手 誕生日のお知らせ` }));
   N.push(...milestones());
   return N.filter(n => n.d).sort((a, b) => b.d - a.d || (b.top || 0) - (a.top || 0) || (a.cat === "MATCH" ? -1 : 0));
+}
+
+/* 誕生日：トップチームに上がってからの誕生日（在籍中・レンタル中・退団後）。ニュースとTwitterで使う */
+const posGroup = pos => { const p = pos || ""; return !p ? "" : p === "GK" ? "GK" : /B$|CB|SW/.test(p) ? "DF" : /M$|CM|DM|AM/.test(p) ? "MF" : "FW"; };
+function birthdays() {
+  const st0 = renameDate() || (D.played[0] && D.played[0].date), now = gameToday(), R = [];
+  if (!st0) return R;
+  D.players.forEach(p => {
+    if (!p.birth) return;
+    for (let y = st0.getFullYear(); y <= now.getFullYear(); y++) {
+      const d = new Date(y, p.birth.getMonth(), p.birth.getDate()); if (d < st0 || d > now) continue;
+      const T = D.trans.filter(t => same(t.name, p.name)), ed = t => t.start || t.date;
+      if (T.some(t => /^(ユース昇格|加入|レンタル加入)$/.test(t.kind) && ed(t) > d)) continue;  // まだトップチームにいない
+      const lv = T.filter(t => isLeave(t.kind) && ed(t) <= d).pop();
+      const loan = !lv && T.filter(t => t.kind === "レンタル移籍" && ed(t) <= d).find(t => { const e2 = t.months ? new Date(ed(t).getFullYear(), ed(t).getMonth() + t.months, ed(t).getDate()) : null; return !e2 || e2 > d; });
+      const nowClub = lv ? (D.loans.filter(x => same(x.name, p.name) && x.moved).pop() || {}).club || (lv.kind === "退団" ? lv.club : "") : "";
+      R.push({ id: `bd-${nameKey(p.name)}-${y}`, d, p, ag: y - p.birth.getFullYear(), lv, ly: lv ? ed(lv).getFullYear() : 0, loan, nowClub, pos: posGroup(p.pos) });
+    }
+  });
+  return R;
 }

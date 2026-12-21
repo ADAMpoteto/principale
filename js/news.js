@@ -2,10 +2,10 @@
 
 /* ---------- ニュース（試合・移籍から自動で作る） ---------- */
 const MON_EN = ["JANUARY", "FEBRUARY", "MARCH", "APRIL", "MAY", "JUNE", "JULY", "AUGUST", "SEPTEMBER", "OCTOBER", "NOVEMBER", "DECEMBER"];
-const NCAT = { CLUB: "チーム", PREVIEW: "試合情報", RESULT: "試合結果", ACADEMY: "トップ昇格", CONTRACT: "契約更新", LOAN: "レンタル", TRANSFER: "退団", FIRST: "初記録", TEAMREC: "チーム記録", RECORD: "通算記録", AWARD: "個人賞", MEDICAL: "メディカル", RUMOR: "移籍報道" };  /* タブはこの順（「すべて」は先頭） */
+const NCAT = { CLUB: "チーム", PREVIEW: "試合情報", RESULT: "試合結果", ACADEMY: "トップ昇格", CONTRACT: "契約更新", LOAN: "レンタル", TRANSFER: "退団", FIRST: "初記録", TEAMREC: "チーム記録", RECORD: "通算記録", AWARD: "個人賞", MEDICAL: "メディカル", BIRTHDAY: "誕生日", RUMOR: "移籍報道" };  /* タブはこの順（「すべて」は先頭） */
 /* 表示用のカテゴリー（n.cat は並び順などの判定用にそのまま使う） */
 const ncat = n => n.cat === "MATCH" ? (n.kind === "result" ? "RESULT" : "PREVIEW")
-  : n.rm ? "RUMOR"
+  : n.rm ? "RUMOR" : n.bd ? "BIRTHDAY"
   : n.cat === "TRANSFER" ? (n.tr && n.tr.kind === "契約延長" ? "CONTRACT" : n.tr && n.tr.kind === "ユース昇格" ? "ACADEMY" : n.tr && /レンタル/.test(n.tr.kind) ? "LOAN" : "TRANSFER")
   : n.cat === "RECORD" ? (n.ms && (n.ms.en === "YEARS OLD" || n.ms.srec) ? "TEAMREC" : n.ms && n.ms.firsts ? (isYouth(prof(n.ms.who) || { name: n.ms.who }) ? "FIRST" : "RECORD")
     : n.ms && /^(TOTW|MONTHLY MVP|AWARD)$/.test(n.ms.en || "") ? "AWARD"
@@ -27,6 +27,8 @@ function newsThumb(n) {
   const fit = t => Math.min(12.5, 100 / Math.max(4, t.length)).toFixed(2);
   const V = ({ ac, kick, head, who, crest, x }) => `<div class="nt nt-v ac-${ac}"><b class="nv-wm" aria-hidden="true">${esc(head)}<br>${esc(head)}<br>${esc(head)}</b><i class="nv-sl"></i><i class="nv-bar"></i>${crest ? `<div class="nv-crest">${logo(clubName(), "")}</div>` : face(who)}
     <div class="nv-t">${kick ? `<span class="nv-k">${esc(kick)}</span>` : ""}<b class="nv-h" style="font-size:${fit(head)}cqw">${esc(head)}</b>${who && !crest ? nm2(who) : ""}${x || ""}</div></div>`;
+  if (n.bd) { const b = n.bd;
+    return V({ ac: "gold", kick: `${MON_EN[b.d.getMonth()]} ${b.d.getDate()}`, head: "HAPPY BIRTHDAY", who: b.p.name, x: `<span class="nv-x">${b.ag} YEARS OLD</span>` }); }
   if (n.inj) { const x = n.inj;
     return V({ ac: "red", kick: "MEDICAL UPDATE", head: "INJURY", who: x.name }); }
   if (n.rm) { const x = n.rm; return V({ ac: "gray", kick: "OFFICIAL STATEMENT", head: "STATEMENT", who: x.name, x: clubLine("×", x.club) }); }
@@ -98,6 +100,12 @@ function newsBody(n) {
     return P(`${esc(oldName())}は新たなオーナーグループによる買収にともない、クラブ名を「${esc(clubName())}」に変更しました。\nアカデミーとトップチームはそのまま引き継がれます。\n新しい${esc(clubName())}をよろしくお願いいたします。`)
       + T([["新クラブ名", esc(clubName())], ["旧クラブ名", esc(oldName())], ["変更日", dJ(d)], ["スタジアム", esc(st || "")]])
       + `<p class="nbtn"><a class="btn" href="#/club">CLUB</a></p>`; }
+  if (n.bd) { const b = n.bd, nm = esc(b.p.name), md = `${b.d.getMonth() + 1}月${b.d.getDate()}日`;
+    const lead = b.lv ? `本日${md}は、${b.ly}年まで${esc(clubName())}でプレーした${nm}選手の${b.ag}歳の誕生日です。${b.lv.kind !== "引退" && b.nowClub ? `\n現在は${esc(b.nowClub)}でプレーしています。` : ""}\nおめでとうございます！`
+      : b.loan ? `本日${md}は、${esc(b.loan.club)}へレンタル移籍中の${nm}選手の${b.ag}歳の誕生日です。\nおめでとうございます！`
+      : `本日${md}は、${b.pos ? b.pos + " " : ""}${nm}選手の${b.ag}歳の誕生日です。\nおめでとうございます！\n${nm}選手にとって素敵な1年になりますように。`;
+    return P(lead) + T([["名前", nm], ["ポジション", esc(b.p.pos || "")], ["生年月日", dJ(b.p.birth)], ["年齢", `${b.ag}歳`], ...(b.lv || b.loan ? [["現在の所属", esc(b.loan ? b.loan.club : b.nowClub || (b.lv.kind === "引退" ? "現役引退" : ""))]] : [])])
+      + `<p class="nbtn"><a class="btn" href="#/player/${pslug(b.p.name)}">PROFILE</a></p>`; }
   if (n.inj) { const x = n.inj, d = x.date;
     /* 試合中の負傷：負傷日が試合の日か、前日の試合の試合経過にその選手の「負傷」がある（ゲームでは翌日に診断が出るため）。それ以外はトレーニング中 */
     const m = D.played.find(q => dKey(q.date) === dKey(d)) || D.played.find(q => dKey(q.date) === dKey(new Date(+d - 864e5)) && (q.ev || []).some(e => e.kind === "負傷" && e.side !== "opp" && same(e.player, x.name)));

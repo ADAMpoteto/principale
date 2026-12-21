@@ -72,28 +72,18 @@ function buildPosts() {
   });
   /* ---------- ニュース（試合以外） ---------- */
   const NW = { TRANSFER: 1800, RECORD: 1100, CLUB: 900 };
-  buildNews().filter(n => n.cat !== "MATCH" && n.d).forEach(n => {
+  buildNews().filter(n => n.cat !== "MATCH" && !n.bd && n.d).forEach(n => {
     const t = n.m0 ? xAdd(xKick(n.m0), 150) : xAt(n.d, 18);
     const lab = n.inj ? "🏥 メディカル" : n.rm ? "📢 お知らせ" : n.tr ? (/昇格/.test(n.tr.kind) ? "🎓 トップチーム昇格" : /加入|復帰/.test(n.tr.kind) ? "✍️ 新加入" : /延長/.test(n.tr.kind) ? "✍️ 契約更新" : "📢 お知らせ") : n.cat === "RECORD" ? "📊 記録" : n.title ? "🏆 優勝" : "📢 お知らせ";
     add(`n-${n.id}`, t, (NW[n.cat] || 900) * (n.rm ? 1.4 : n.title ? 3 : 1), `【${lab}】\n${n.t}\n\n詳しくはクラブ公式サイトをご覧ください👇\n#${xClubTag()}${(() => { const w = (n.tr || n.inj || n.rm || {}).name || (n.ms || {}).who; return w ? " " + xPT(w) : ""; })()}`, { kind: "news", news: n, link: `#/news/${encodeURIComponent(n.id)}` });
   });
   /* ---------- 誕生日（在籍中の選手、退団した選手、レンタル中の選手） ---------- */
-  const st0 = renameDate() || (D.played[0] && D.played[0].date), now = gameToday();
-  if (st0) D.players.forEach(p => {
-    if (!p.birth) return;
-    for (let y = st0.getFullYear(); y <= now.getFullYear(); y++) {
-      const bd = new Date(y, p.birth.getMonth(), p.birth.getDate()); if (bd < st0 || bd > now) continue;
-      const T = D.trans.filter(t => same(t.name, p.name)), ed = t => t.start || t.date;
-      if (T.some(t => /^(ユース昇格|加入|レンタル加入)$/.test(t.kind) && ed(t) > bd)) continue;  // まだトップチームにいない
-      const lv = T.filter(t => isLeave(t.kind) && ed(t) <= bd).pop(), ag = y - p.birth.getFullYear(), md = `${bd.getMonth() + 1}月${bd.getDate()}日`;
-      const loan = !lv && T.filter(t => t.kind === "レンタル移籍" && ed(t) <= bd).find(t => { const e2 = t.months ? new Date(ed(t).getFullYear(), ed(t).getMonth() + t.months, ed(t).getDate()) : null; return !e2 || e2 > bd; });
-      let text;
-      if (lv) { const now2 = (D.loans.filter(x => same(x.name, p.name) && x.moved).pop() || {}).club || (lv.kind === "退団" ? lv.club : "");
-        text = `🎂HAPPY BIRTHDAY🎂\n\n本日${md}は、${ed(lv).getFullYear()}年まで${club}でプレーした\n${p.name}選手の${ag}歳の誕生日です！\n${lv.kind === "引退" ? "" : now2 ? `\n現在は${now2}で活躍中です。\n` : ""}\nおめでとうございます🎉\n#${xClubTag()} ${xPT(p.name)}`; }
-      else if (loan) text = `🎂HAPPY BIRTHDAY🎂\n\n本日${md}は、${loan.club}へレンタル移籍中の\n${p.name}選手の${ag}歳の誕生日です！\n\nおめでとうございます🎉\n#${xClubTag()} ${xPT(p.name)}`;
-      else text = `🎂HAPPY BIRTHDAY🎂\n\n本日${md}は\n${p.no != null ? `#${p.no} ` : ""}${p.name}選手の${ag}歳の誕生日です！\n\nおめでとうございます🎉\n素敵な1年になりますように！\n#${xClubTag()} ${xPT(p.name)}`;
-      add(`bd-${nameKey(p.name)}-${y}`, xAt(bd, 9), lv ? 700 : 1000, text, { kind: "bday", face: p.name, away: !!(lv || loan), cardK: md, cardH: "HAPPY BIRTHDAY", cardX: `${ag}歳`, cardCls: "bd", link: `#/player/${pslug(p.name)}` });
-    }
+  const now = gameToday();
+  birthdays().forEach(b => { const p = b.p, md = `${b.d.getMonth() + 1}月${b.d.getDate()}日`, tg = `\n#${xClubTag()} ${xPT(p.name)}`;
+    const text = b.lv ? `🎂HAPPY BIRTHDAY🎂\n\n本日${md}は、${b.ly}年まで${club}でプレーした\n${p.name}選手の${b.ag}歳の誕生日です！\n${b.lv.kind !== "引退" && b.nowClub ? `\n現在は${b.nowClub}で活躍中です。\n` : ""}\nおめでとうございます🎉${tg}`
+      : b.loan ? `🎂HAPPY BIRTHDAY🎂\n\n本日${md}は、${b.loan.club}へレンタル移籍中の\n${p.name}選手の${b.ag}歳の誕生日です！\n\nおめでとうございます🎉${tg}`
+      : `🎂HAPPY BIRTHDAY🎂\n\n本日${md}は\n${b.pos ? b.pos + " " : ""}${p.name}選手の${b.ag}歳の誕生日です！\n\nおめでとうございます🎉\n素敵な1年になりますように！${tg}`;
+    add(b.id, xAt(b.d, 9), b.lv ? 700 : 1000, text, { kind: "bday", face: p.name, away: !!(b.lv || b.loan), cardK: md, cardH: "HAPPY BIRTHDAY", cardX: `${b.ag}歳`, cardCls: "bd", link: `#/news/${b.id}` });
   });
   const lim = xAt(now, 23, 59);
   return P.filter(p => p.t <= lim).sort((a, b) => b.t - a.t || a.id.localeCompare(b.id));
@@ -105,6 +95,12 @@ const XI = {
   rep: `<svg viewBox="0 0 24 24"><path d="M4 11.5a7.5 7 0 0 1 7.5-7h1a7.5 7 0 0 1 0 15H11l-4.5 3v-4A7 7 0 0 1 4 11.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>`,
   rt: `<svg viewBox="0 0 24 24"><path d="M7 5l-3 3 3 3M4 8h11a4 4 0 0 1 4 4v1M17 19l3-3-3-3M20 16H9a4 4 0 0 1-4-4v-1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
   like: `<svg viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.6 4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>`,
+  bm: `<svg viewBox="0 0 24 24"><path d="M6.5 3.5h11v17l-5.5-4-5.5 4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>`,
+  sh: `<svg viewBox="0 0 24 24"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M5 13v6.5h14V13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  cal: `<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 10h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`,
+  pin: `<svg viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="10" r="2.3" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>`,
+  lnk: `<svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`,
+  ball: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7.5l3.5 2.6-1.3 4.1H9.8l-1.3-4.1z" fill="currentColor"/></svg>`,
   view: `<svg viewBox="0 0 24 24"><path d="M5 20V12M10 20V6M15 20v-9M20 20V4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`
 };
 /* リンクの表示：Twitterのように長いURLは途中で省略 */
@@ -161,28 +157,31 @@ function xHero(m, o) {
 function xPost(p) {
   /* ハッシュタグは本文から抜き出して、一番下に1つずつ並べる */
   const TG = /#[^\s#\d][^\s#]*/g, tags = [...new Set(p.text.match(TG) || [])], body = p.text.replace(TG, "").split("\n").map(l => l.replace(/\s+$/, "")).join("\n").replace(/\n+$/, "");
-  const a = xAcc(), e = xEng(p), go = p.m ? `#/match/${p.m.id}` : p.news ? `#/news/${encodeURIComponent(p.news.id)}` : p.face ? `#/player/${pslug(p.face)}` : "";
+  const a = xAcc(), e = xEng(p), go = p.link || (p.m ? `#/match/${p.m.id}` : "");
   return `<article class="xp"><div class="xp-av">${logo(clubName(), "")}</div><div class="xp-b">
-    <div class="xp-h"><b>${esc(a.name)}</b><i class="xp-ck">${XI.ck}</i><span>${esc(a.id)}</span></div>
+    <div class="xp-h"><b>${esc(a.name)}</b><i class="xp-ck">${XI.ck}</i><span class="xp-id">${esc(a.id)}</span><span class="xp-dt"> · ${go ? `<a href="${go}">${xDate(p.t)}</a>` : xDate(p.t)}</span></div>
     <div class="xp-t">${xText(body)}${p.link ? `<br><a class="xp-url" href="${p.link}">${esc(xUrl(p.link))}</a>` : ""}${tags.length ? `<br><br>${tags.map(t => `<span class="xp-tag">${esc(t)}</span>`).join("<br>")}` : ""}</div>${xMedia(p)}
-    <div class="xp-tm">${go ? `<a href="${go}">${xTime(p.t)}</a>` : xTime(p.t)}・<b>${xNum(e.view)}</b> 件の表示</div>
-    <div class="xp-f"><span>${XI.rep}${xNum(e.rep)}</span><span>${XI.rt}${xNum(e.rt)}</span><span>${XI.like}${xNum(e.likes)}</span><span>${XI.view}${xNum(e.view)}</span></div>
+    <div class="xp-f"><span>${XI.rep}${xNum(e.rep)}</span><span class="xa-rt">${XI.rt}${xNum(e.rt)}</span><span class="xa-lk">${XI.like}${xNum(e.likes)}</span><span>${XI.view}${xNum(e.view)}</span><span class="xp-f2">${XI.bm}${XI.sh}</span></div>
   </div></article>`;
 }
+/* 日付：今年なら「12月29日」、前の年なら「2025年12月29日」（ゲーム内の日付が基準） */
+const xDate = d => { const now = gameToday(); return d.getFullYear() === now.getFullYear() ? `${d.getMonth() + 1}月${d.getDate()}日` : `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日`; };
 const xList = L => `<div class="xtl">${L.map(xPost).join("")}</div>`;
 
-/* Twitterのページ */
-const X_TABS = [["all", "すべて"], ["match", "試合"], ["news", "お知らせ"], ["bday", "誕生日"]];
+/* Twitterのページ：プロフィール（ヘッダー画像・アイコン・自己紹介・フォロー数）とツイート */
 function vX() {
-  const all = buildPosts(), k = ST.xtab || "all", L = k === "all" ? all : all.filter(p => p.kind === k), n = ST.xn || 30, a = xAcc();
-  const fol = new Set(D.played.map(m => nameKey(m.opp))).size;
-  return band("TWITTER", "Twitter") + `<div class="wrap xwrap"><div class="xprof">${logo(clubName(), "")}<div><b>${esc(a.name)}<i class="xp-ck">${XI.ck}</i></b><span>${esc(a.id)}</span>
-    <p class="xprof-n"><span><b>${xNum(all.length)}</b> ツイート</span><span><b>${xNum(fol)}</b> フォロー中</span><span><b>${xNum(xFollowers())}</b> フォロワー</span></p></div></div>
-    <nav class="xtabs" id="xtabs">${X_TABS.map(([t, j]) => `<a href="javascript:void 0" data-t="${t}" class="${k === t ? "on" : ""}">${j}</a>`).join("")}</nav>
-    ${L.length ? xList(L.slice(0, n)) : `<div class="panel">${empty("ツイートはまだありません。")}</div>`}
-    ${L.length > n ? `<p class="xmore"><a class="btn" href="javascript:void 0" id="xmore">もっと見る</a></p>` : ""}</div>`;
+  const all = buildPosts(), n = ST.xn || 30, a = xAcc(), fol = new Set(D.played.map(m => nameKey(m.opp))).size, st = renameDate(), f = D.conf["創設年"];
+  return `<div class="wrap xwrap"><div class="xprof">
+    <div class="xprof-bn"><b>${esc(String(D.conf["スローガン"] || clubName()).toUpperCase())}</b></div>
+    <div class="xprof-av">${logo(clubName(), "")}</div>
+    <div class="xprof-b"><b class="xprof-nm">${esc(a.name)}<i class="xp-ck">${XI.ck}</i></b><span class="xprof-id">${esc(a.id)}</span>
+      <p class="xprof-bio">${esc(clubName())}の公式アカウントです。試合情報やクラブの最新ニュースをお届けします⚽️</p>
+      <p class="xprof-mt">${D.conf["ホームスタジアム"] ? `<span>${XI.pin}${esc(D.conf["ホームスタジアム"])}</span>` : ""}<span>${XI.lnk}<a href="#/">${esc((location.host || "principale") + location.pathname.replace(/index\.html$/, ""))}</a></span>${f ? `<span>${XI.ball}${esc(f)}年創設</span>` : ""}${st ? `<span>${XI.cal}${st.getFullYear()}年${st.getMonth() + 1}月からTwitterを利用しています</span>` : ""}</p>
+      <p class="xprof-n"><span><b>${xNum(fol)}</b> フォロー中</span><span><b>${xNum(xFollowers())}</b> フォロワー</span></p></div>
+    <nav class="xtabs"><a class="on">ツイート<small>${xNum(all.length)}</small></a></nav></div>
+    ${all.length ? xList(all.slice(0, n)) : `<div class="panel">${empty("ツイートはまだありません。")}</div>`}
+    ${all.length > n ? `<p class="xmore"><a class="btn" href="javascript:void 0" id="xmore">もっと見る</a></p>` : ""}</div>`;
 }
 function bX() {
-  document.querySelectorAll("#xtabs a").forEach(a => a.onclick = () => { ST.xtab = a.dataset.t; ST.xn = 30; render(); });
   const mo = $("xmore"); if (mo) mo.onclick = () => { const y = scrollY; ST.xn = (ST.xn || 30) + 30; render(); scrollTo(0, y); };
 }
