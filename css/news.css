@@ -318,9 +318,8 @@
 .xp-sc-r b{font-family:var(--en);font-size:44px;font-weight:800;line-height:1;letter-spacing:.02em}
 .xp-sc-r em{font-style:normal;margin:0 6px;opacity:.7}
 .xp-sc-f{display:inline-block;font-family:var(--en);font-weight:700;letter-spacing:.12em;font-size:13px;background:var(--sky);color:var(--navy);padding:1px 10px}
-.xhome{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
+.xhome{display:block}
 .xhome .xp{background:var(--white);border:1px solid var(--line)}
-@media (max-width:900px){.xhome{grid-template-columns:1fr;gap:0}.xhome .xp + .xp{border-top:0}}
 .xwrap{max-width:640px}
 .xmore{text-align:center;margin:20px 0}
 .xp-pc{position:relative;display:flex;align-items:flex-end;justify-content:flex-end;aspect-ratio:1/1;background:radial-gradient(120% 90% at 85% 30%,#2b4a68 0%,var(--navy) 60%);overflow:hidden;container-type:inline-size}
