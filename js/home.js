@@ -8,7 +8,7 @@ function vHome() {
   const upc = D.matches.filter(m => !m.played);
   const next = upc[0], lastM = L[L.length - 1] || D.played[D.played.length - 1];
   const P = playerAgg(L);
-  const st = standing(s, null, true);
+  const st = standing(s, null, 14);  /* 右の列（成績＋最新ツイート）と高さをそろえる */
   const me = D.table.find(t => t.season === s && isMe(t.club));
   const nextHome = upc.find(m => m.ha === "H") || next;
   const kv = nextHome ? (() => { const h = homeAway(nextHome), d = nextHome.date; return `<section class="kv"><div class="kv-in">
@@ -28,7 +28,6 @@ function vHome() {
   <div class="wrap">
     ${sec("NEWS", "ニュース", "#/news", "MORE")}
     ${news.length ? `<div class="ngrid ng3">${news.slice(0, 6).map(newsCard).join("")}</div>` : `<div class="panel">${empty("ニュースはまだありません。")}</div>`}
-    ${(() => { const X = buildPosts().slice(0, 3); return X.length ? sec("TWITTER", "Twitter", "#/x", "MORE") + `<div class="xhome">${X.map(xPost).join("")}</div>` : ""; })()}
     <div class="grid" style="margin-top:8px"><div>
       ${sec("STANDINGS", st ? st.comp : "順位表", "#/table", "MORE")}
       ${me ? `<div class="stc"><div class="stc-rk"><b>${me.rank}</b><small>位</small></div><div class="stc-r"><span>${me.p}試合</span><b>${me.w}勝 ${me.d}分 ${me.l}敗</b><span>勝点 <b>${me.pts}</b>　得失点差 ${me.gf - me.ga > 0 ? "+" : ""}${me.gf - me.ga}${asOf ? `　（${asOf} 時点）` : ""}</span></div></div>` : ""}
@@ -40,6 +39,7 @@ function vHome() {
         <div class="tile"><span>直近5試合</span><b class="form5" style="margin-top:8px">${L.slice(-5).map(wdl).join("")}</b></div>
         <div class="tile"><span>得点</span><b>${r.gf}</b></div><div class="tile"><span>失点</span><b>${r.ga}</b></div>
         <div class="tile"><span>得失点差</span><b>${r.gf - r.ga > 0 ? "+" : ""}${r.gf - r.ga}</b></div><div class="tile"><span>クリーンシート</span><b>${r.cs}</b></div></div>` : `<div class="panel">${empty("まだ試合がありません。")}</div>`}
+      ${(() => { const X = buildPosts()[0]; return X ? sec("TWITTER", "Twitter", "#/x", "MORE") + `<div class="xhome">${xPost(X)}</div>` : ""; })()}
     </div></div>
   </div>
   <div class="wrap">${tops.length ? sec("TOP PLAYERS", "チーム内ランキング", "#/stats", "MORE") + `<div class="sgrid sgrid3">${tops.join("")}</div>` : ""}</div>`;
