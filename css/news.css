@@ -292,12 +292,12 @@
 /* 見出し（報道の内容など）の直後の表は、見出しの線とつなげる */
 .art .ph + .inj-dl{margin-top:0;border-top:0}
 
-/* ---------- 公式X ---------- */
+/* ---------- Twitter ---------- */
 .xtl{background:var(--white);border:1px solid var(--line)}
 .xp{display:flex;gap:12px;padding:14px 16px 10px;border-top:1px solid var(--line);min-width:0}
 .xtl > .xp:first-child{border-top:0}
-.xp-av{flex:none;width:42px;height:42px;border-radius:50%;background:#fff;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;overflow:hidden}
-.xp-av .logo{width:34px;height:34px}
+.xp-av{flex:none;width:44px;height:44px;display:flex;align-items:center;justify-content:center}
+.xp-av .logo{width:44px;height:44px;object-fit:contain}
 .xp-b{flex:1;min-width:0}
 .xp-h{display:flex;align-items:center;gap:4px;font-size:14px;line-height:1.3;flex-wrap:wrap}
 .xp-h b{font-weight:700}
@@ -441,3 +441,5 @@
 .xprof-n span{font-size:13.5px}
 .xprof-n b{display:inline;font-size:14px;color:var(--tx);font-weight:700}
 .xe{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;font-style:normal}
+.xp-url{color:var(--blue);word-break:break-all}
+.xp-url:hover{text-decoration:underline}

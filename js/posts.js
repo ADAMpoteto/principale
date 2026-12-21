@@ -1,6 +1,8 @@
-/* 公式X：クラブ公式アカウントの投稿（シートのデータから自動で作る） */
+/* Twitter：クラブ公式アカウントのツイート（シートのデータから自動で作る） */
 
-const xAcc = () => ({ name: `${clubName()} 公式`, id: "@" + String(clubName()).toLowerCase().replace(/[^a-z0-9]/g, "") + "_official" });
+const xAcc = () => ({ name: String(clubName()), id: "@" + String(clubName()).replace(/[^A-Za-z0-9_]/g, "") });
+/* 選手のハッシュタグ（#徳田隼人） */
+const xPT = (...ns) => ns.filter(Boolean).map(n => "#" + String(n).replace(/[\s・]/g, "")).join(" ");
 const xShort = c => { const x = D.clubs[nameKey(c)]; return (x && x.short) || String(c).replace(/[^A-Za-z]/g, "").slice(0, 3).toUpperCase(); };
 const xClubTag = () => String(clubName()).replace(/[\s・.]/g, "");
 const xTag = m => { const h = homeAway(m); return `#${xShort(h.home)}${xShort(h.away)}`; };
@@ -37,10 +39,10 @@ function buildPosts() {
     const h = homeAway(m), rt = roundTitle(m), tag = `#${xClubTag()} #${String(m.comp || "").replace(/[\s・]/g, "")} ${xTag(m)}`.replace(/# /g, "");
     /* 前日：試合の告知 */
     add(`pv-${m.id}`, xAt(new Date(m.date.getTime() - 864e5), 18), 500,
-      `【NEXT MATCH】\n明日は${rt}！\n\n🆚\uFE0F ${m.opp}（${m.ha === "A" ? "AWAY" : "HOME"}）\n🏟 ${venue(m) || "-"}\n⏰ ${kickoff(m) || "-"} KICK OFF\n\n${tag}`, { m, kind: "match", sb: { vs: true, lab: "NEXT MATCH" } });
+      `【NEXT MATCH】\n明日は${rt}！\n\n🆚\uFE0F ${m.opp}（${m.ha === "A" ? "AWAY" : "HOME"}）\n🏟 ${venue(m) || "-"}\n⏰ ${kickoff(m) || "-"} KICK OFF\n\n${tag}`, { m, kind: "match", sb: { vs: true, lab: "NEXT MATCH" }, link: `#/match/${m.id}` });
     if (!m.played) return;
     /* スタメン発表：キックオフの1時間前。画像（スタメン11人と控え） */
-    if (m.lu.some(l => l.role === "先発")) add(`xi-${m.id}`, xAdd(xKick(m), -60), 1300, `【STARTING XI】\n${rt}\nvs ${m.opp}\n\n本日のスターティングメンバーはこちら！\n\n${tag}`, { m, kind: "match", xi: true });
+    if (m.lu.some(l => l.role === "先発")) add(`xi-${m.id}`, xAdd(xKick(m), -60), 1300, `【STARTING XI】\n${rt}\nvs ${m.opp}\n\n本日のスターティングメンバーはこちら！\n\n${tag}`, { m, kind: "match", xi: true, link: `#/match/${m.id}` });
     add(`ko-${m.id}`, xKick(m), 350, `KICK OFF⚽️\n${h.home} vs ${h.away}\n\n${tag}`, { m, kind: "match", sb: { g: { me: 0, opp: 0 }, lab: "KICK OFF", upto: -2 } });
     /* ゴール・退場：試合経過から */
     const g = { me: 0, opp: 0 }, ev = [...m.ev].sort((a, b) => a.ord - b.ord || a.i - b.i);
@@ -50,7 +52,7 @@ function buildPosts() {
       if (/^PK戦/.test(e.kind) || !e.side) return;
       if (isGoal(e)) { g[e.side]++;
         const mn = e.min ? `${e.min}'` : "";
-        if (e.side === "me") add(`g-${m.id}-${e.i}`, xMinT(m, e.mn), 1700, `GOOOAL!!!!⚽️🔥\n\n${mn} ${e.kind === "オウンゴール" ? "オウンゴール" : e.player}${e.rel ? `\nアシスト：${e.rel}` : ""}${/PK/.test(e.kind) ? "（PK）" : ""}\n\n${xScore(m, g)}\n${tag}`, { m, kind: "match", hero: e.kind === "オウンゴール" ? null : { word: "GOAL", name: e.player, min: e.min }, sb: e.kind === "オウンゴール" ? { g: { ...g }, lab: "GOAL", upto: e.ord } : null });
+        if (e.side === "me") add(`g-${m.id}-${e.i}`, xMinT(m, e.mn), 1700, `GOOOAL!!!!⚽️🔥\n\n${mn} ${e.kind === "オウンゴール" ? "オウンゴール" : e.player}${e.rel ? `（${e.rel}）` : ""}${/PK/.test(e.kind) ? " PK" : ""}\n\n${xScore(m, g)}\n${tag}${e.kind === "オウンゴール" ? "" : " " + xPT(e.player, e.rel)}`, { m, kind: "match", hero: e.kind === "オウンゴール" ? null : { word: "GOAL", name: e.player, min: e.min }, sb: e.kind === "オウンゴール" ? { g: { ...g }, lab: "GOAL", upto: e.ord } : null });
         else add(`g-${m.id}-${e.i}`, xMinT(m, e.mn), 300, `${mn} 失点\n\n${xScore(m, g)}\n${tag}`, { m, kind: "match", sb: { g: { ...g }, lab: "GOAL", upto: e.ord, opp: true } });
       }
       if (e.kind === "退場" && e.side === "me") add(`rc-${m.id}-${e.i}`, xMinT(m, e.mn), 300, `${e.min ? e.min + "' " : ""}${e.player}選手が退場となりました。\n\n${xScore(m, g)}\n${tag}`, { m, kind: "match" });
@@ -63,17 +65,17 @@ function buildPosts() {
     const msg = res === "W" ? "勝利！！\nたくさんのご声援、ありがとうございました！" : res === "D" ? "引き分けで試合終了。\nご声援ありがとうございました。" : "悔しい敗戦となりました。\n次戦も共に戦いましょう。";
     add(`ft-${m.id}`, end, res === "W" ? 2600 : res === "D" ? 1300 : 1000,
       `FULL TIME\n${rt}\n\n${h.home} ${m.ha === "A" ? m.ga : m.gf}-${m.ha === "A" ? m.gf : m.ga} ${h.away}${m.pk ? `\n（PK ${m.ha === "A" ? m.pk.b + "-" + m.pk.a : m.pk.a + "-" + m.pk.b}）` : ""}${sc.length ? `\n\n⚽️ ${sc.join("\n⚽️ ")}` : ""}\n\n${msg}\n${tag}`,
-      { m, kind: "match", sb: { g: { me: m.gf, opp: m.ga }, lab: "FULL TIME", pk: m.pk, upto: 9998, ft: true } });
+      { m, kind: "match", sb: { g: { me: m.gf, opp: m.ga }, lab: "FULL TIME", pk: m.pk, upto: 9998, ft: true }, link: `#/match/${m.id}` });
     if (m.mom && m.lu.some(l => same(l.name, m.mom))) add(`mom-${m.id}`, xAdd(end, 25), 1000,
-      `🏅MAN OF THE MATCH🏅\n\n本日のマン・オブ・ザ・マッチは\n${m.mom}選手${m.momL && m.momL.rating != null ? `（評価 ${Number(m.momL.rating).toFixed(1)}）` : ""}！\n\nおめでとうございます👏\n${tag}`, { m, kind: "match", hero: { word: "MOM", name: m.mom, kick: "MAN OF THE MATCH", tag: m.momL && m.momL.rating != null ? `RATING ${Number(m.momL.rating).toFixed(1)}` : "" } });
-    if (ytInfo(m.video)) add(`hl-${m.id}`, xAdd(end, 180), 800, `【HIGHLIGHTS】\n${rt} vs ${m.opp}\n\nハイライト動画を公開しました！\n${tag}`, { m, kind: "match", yt: m.video });
+      `🏅MAN OF THE MATCH🏅\n\n本日のマンオブザマッチは、${m.mom}選手が選出されました！\n\n${tag} ${xPT(m.mom)}`, { m, kind: "match", hero: { word: "MOM", name: m.mom, kick: "MAN OF THE MATCH" } });
+    if (ytInfo(m.video)) add(`hl-${m.id}`, xAdd(end, 180), 800, `【HIGHLIGHTS】\n${rt} vs ${m.opp}\n\nハイライト動画を公開しました！\n${tag}`, { m, kind: "match", yt: m.video, link: `#/match/${m.id}` });
   });
   /* ---------- ニュース（試合以外） ---------- */
   const NW = { TRANSFER: 1800, RECORD: 1100, CLUB: 900 };
   buildNews().filter(n => n.cat !== "MATCH" && n.d).forEach(n => {
     const t = n.m0 ? xAdd(xKick(n.m0), 150) : xAt(n.d, 18);
     const lab = n.inj ? "🏥 メディカル" : n.rm ? "📢 お知らせ" : n.tr ? (/昇格/.test(n.tr.kind) ? "🎓 トップチーム昇格" : /加入|復帰/.test(n.tr.kind) ? "✍️ 新加入" : /延長/.test(n.tr.kind) ? "✍️ 契約更新" : "📢 お知らせ") : n.cat === "RECORD" ? "📊 記録" : n.title ? "🏆 優勝" : "📢 お知らせ";
-    add(`n-${n.id}`, t, (NW[n.cat] || 900) * (n.rm ? 1.4 : n.title ? 3 : 1), `【${lab}】\n${n.t}\n\n詳しくはクラブ公式サイトをご覧ください👇\n#${xClubTag()}`, { kind: "news", news: n });
+    add(`n-${n.id}`, t, (NW[n.cat] || 900) * (n.rm ? 1.4 : n.title ? 3 : 1), `【${lab}】\n${n.t}\n\n詳しくはクラブ公式サイトをご覧ください👇\n#${xClubTag()}${(() => { const w = (n.tr || n.inj || n.rm || {}).name || (n.ms || {}).who; return w ? " " + xPT(w) : ""; })()}`, { kind: "news", news: n, link: `#/news/${encodeURIComponent(n.id)}` });
   });
   /* ---------- 誕生日（在籍中の選手、退団した選手、レンタル中の選手） ---------- */
   const st0 = renameDate() || (D.played[0] && D.played[0].date), now = gameToday();
@@ -87,10 +89,10 @@ function buildPosts() {
       const loan = !lv && T.filter(t => t.kind === "レンタル移籍" && ed(t) <= bd).find(t => { const e2 = t.months ? new Date(ed(t).getFullYear(), ed(t).getMonth() + t.months, ed(t).getDate()) : null; return !e2 || e2 > bd; });
       let text;
       if (lv) { const now2 = (D.loans.filter(x => same(x.name, p.name) && x.moved).pop() || {}).club || (lv.kind === "退団" ? lv.club : "");
-        text = `🎂HAPPY BIRTHDAY🎂\n\n本日${md}は、${ed(lv).getFullYear()}年まで${club}でプレーした\n${p.name}選手の${ag}歳の誕生日です！\n${lv.kind === "引退" ? "" : now2 ? `\n現在は${now2}で活躍中です。\n` : ""}\nおめでとうございます🎉\n#${xClubTag()}`; }
-      else if (loan) text = `🎂HAPPY BIRTHDAY🎂\n\n本日${md}は、${loan.club}へレンタル移籍中の\n${p.name}選手の${ag}歳の誕生日です！\n\nおめでとうございます🎉\n#${xClubTag()}`;
-      else text = `🎂HAPPY BIRTHDAY🎂\n\n本日${md}は\n${p.no != null ? `#${p.no} ` : ""}${p.name}選手の${ag}歳の誕生日です！\n\nおめでとうございます🎉\n素敵な1年になりますように！\n#${xClubTag()}`;
-      add(`bd-${nameKey(p.name)}-${y}`, xAt(bd, 9), lv ? 700 : 1000, text, { kind: "bday", face: p.name, away: !!(lv || loan), cardK: md, cardH: "HAPPY BIRTHDAY", cardX: `${ag}歳`, cardCls: "bd" });
+        text = `🎂HAPPY BIRTHDAY🎂\n\n本日${md}は、${ed(lv).getFullYear()}年まで${club}でプレーした\n${p.name}選手の${ag}歳の誕生日です！\n${lv.kind === "引退" ? "" : now2 ? `\n現在は${now2}で活躍中です。\n` : ""}\nおめでとうございます🎉\n#${xClubTag()} ${xPT(p.name)}`; }
+      else if (loan) text = `🎂HAPPY BIRTHDAY🎂\n\n本日${md}は、${loan.club}へレンタル移籍中の\n${p.name}選手の${ag}歳の誕生日です！\n\nおめでとうございます🎉\n#${xClubTag()} ${xPT(p.name)}`;
+      else text = `🎂HAPPY BIRTHDAY🎂\n\n本日${md}は\n${p.no != null ? `#${p.no} ` : ""}${p.name}選手の${ag}歳の誕生日です！\n\nおめでとうございます🎉\n素敵な1年になりますように！\n#${xClubTag()} ${xPT(p.name)}`;
+      add(`bd-${nameKey(p.name)}-${y}`, xAt(bd, 9), lv ? 700 : 1000, text, { kind: "bday", face: p.name, away: !!(lv || loan), cardK: md, cardH: "HAPPY BIRTHDAY", cardX: `${ag}歳`, cardCls: "bd", link: `#/player/${pslug(p.name)}` });
     }
   });
   const lim = xAt(now, 23, 59);
@@ -105,17 +107,20 @@ const XI = {
   like: `<svg viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.6 4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>`,
   view: `<svg viewBox="0 0 24 24"><path d="M5 20V12M10 20V6M15 20v-9M20 20V4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`
 };
+/* リンクの表示：Twitterのように長いURLは途中で省略 */
+const xUrl = h => { const u = (location.host || "principale") + location.pathname.replace(/index\.html$/, "") + h; return u.length > 34 ? u.slice(0, 33) + "…" : u; };
 const xTime = d => `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日 ${pad(d.getHours())}:${pad(d.getMinutes())}`;
 /* 絵文字はカラー絵文字のフォントで出す（日本語フォントの白黒の字にならないように） */
 const xText = s => esc(s).replace(/(\p{Extended_Pictographic}|[\u{1F170}-\u{1F251}])\uFE0F?/gu, m => `<span class="xe">${m.includes("\uFE0F") ? m : m + "\uFE0F"}</span>`).replace(/(#[^\s#\d][^\s#]*)/g, `<span class="xp-tag">$1</span>`).replace(/\n/g, "<br>");
-function xMedia(p) {
+function xMedia(p) { return xMedia0(p).replace(/^\s*<a (class="xp-md[^"]*")(?: href="[^"]*")?/, "<div $1").replace(/<\/a>\s*$/, "</div>"); }
+function xMedia0(p) {
   if (p.yt) return `<div class="xp-md">${ytBox(p.yt, "xp-yt")}</div>`;
   if (p.xi) return xXI(p.m);
   if (p.hero) return xHero(p.m, p.hero);
   if (p.sb) return xSB(p.m, p.sb);
   if (p.card) { const m = p.m, h = homeAway(m);
     return `<a class="xp-md xp-sc" href="#/match/${m.id}"><span class="xp-sc-c">${esc(roundTitle(m))}</span><span class="xp-sc-r"><span>${logo(h.home, "")}<i>${esc(h.home)}</i></span><b>${m.ha === "A" ? m.ga : m.gf}<em>-</em>${m.ha === "A" ? m.gf : m.ga}</b><span>${logo(h.away, "")}<i>${esc(h.away)}</i></span></span><span class="xp-sc-f">FULL TIME</span></a>`; }
-  if (p.news) return `<a class="xp-md xp-ln" href="#/news/${encodeURIComponent(p.news.id)}">${newsThumb(p.news)}<span class="xp-ln-b"><small>${esc(location.host || "principale")}</small><b>${esc(p.news.t)}</b></span></a>`;
+  if (p.news) return `<div class="xp-md xp-ln">${newsThumb(p.news)}</div>`;
   if (p.face) { const pr = prof(p.face) || {};
     return `<a class="xp-md xp-pc ${p.cardCls || ""}" href="#/player/${pslug(p.face)}"><span class="xp-pc-t"><em>${esc(p.cardK || "")}</em><b>${esc(p.cardH || "")}</b><span class="xp-pc-n">${esc(pr.roma || p.face)}</span>${pr.roma ? `<small>${esc(p.face)}</small>` : ""}${p.cardX ? `<i>${esc(p.cardX)}</i>` : ""}</span>${face(p.face, "xp-pc-f", null, p.away)}</a>`; }
   return "";
@@ -157,22 +162,22 @@ function xPost(p) {
   const a = xAcc(), e = xEng(p), go = p.m ? `#/match/${p.m.id}` : p.news ? `#/news/${encodeURIComponent(p.news.id)}` : p.face ? `#/player/${pslug(p.face)}` : "";
   return `<article class="xp"><div class="xp-av">${logo(clubName(), "")}</div><div class="xp-b">
     <div class="xp-h"><b>${esc(a.name)}</b><i class="xp-ck">${XI.ck}</i><span>${esc(a.id)}</span></div>
-    <div class="xp-t">${xText(p.text)}</div>${xMedia(p)}
+    <div class="xp-t">${xText(p.text)}${p.link ? `<br><a class="xp-url" href="${p.link}">${esc(xUrl(p.link))}</a>` : ""}</div>${xMedia(p)}
     <div class="xp-tm">${go ? `<a href="${go}">${xTime(p.t)}</a>` : xTime(p.t)}・<b>${xNum(e.view)}</b> 件の表示</div>
     <div class="xp-f"><span>${XI.rep}${xNum(e.rep)}</span><span>${XI.rt}${xNum(e.rt)}</span><span>${XI.like}${xNum(e.likes)}</span><span>${XI.view}${xNum(e.view)}</span></div>
   </div></article>`;
 }
 const xList = L => `<div class="xtl">${L.map(xPost).join("")}</div>`;
 
-/* 公式Xのページ */
+/* Twitterのページ */
 const X_TABS = [["all", "すべて"], ["match", "試合"], ["news", "お知らせ"], ["bday", "誕生日"]];
 function vX() {
   const all = buildPosts(), k = ST.xtab || "all", L = k === "all" ? all : all.filter(p => p.kind === k), n = ST.xn || 30, a = xAcc();
   const fol = new Set(D.played.map(m => nameKey(m.opp))).size;
-  return band("OFFICIAL X", "公式X") + `<div class="wrap xwrap"><div class="xprof">${logo(clubName(), "")}<div><b>${esc(a.name)}<i class="xp-ck">${XI.ck}</i></b><span>${esc(a.id)}</span>
-    <p class="xprof-n"><span><b>${xNum(all.length)}</b> ポスト</span><span><b>${xNum(fol)}</b> フォロー中</span><span><b>${xNum(xFollowers())}</b> フォロワー</span></p></div></div>
+  return band("TWITTER", "Twitter") + `<div class="wrap xwrap"><div class="xprof">${logo(clubName(), "")}<div><b>${esc(a.name)}<i class="xp-ck">${XI.ck}</i></b><span>${esc(a.id)}</span>
+    <p class="xprof-n"><span><b>${xNum(all.length)}</b> ツイート</span><span><b>${xNum(fol)}</b> フォロー中</span><span><b>${xNum(xFollowers())}</b> フォロワー</span></p></div></div>
     <nav class="xtabs" id="xtabs">${X_TABS.map(([t, j]) => `<a href="javascript:void 0" data-t="${t}" class="${k === t ? "on" : ""}">${j}</a>`).join("")}</nav>
-    ${L.length ? xList(L.slice(0, n)) : `<div class="panel">${empty("投稿はまだありません。")}</div>`}
+    ${L.length ? xList(L.slice(0, n)) : `<div class="panel">${empty("ツイートはまだありません。")}</div>`}
     ${L.length > n ? `<p class="xmore"><a class="btn" href="javascript:void 0" id="xmore">もっと見る</a></p>` : ""}</div>`;
 }
 function bX() {
