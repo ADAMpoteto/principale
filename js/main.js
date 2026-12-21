@@ -10,14 +10,14 @@ function fillSeason() {
 }
 function render() {
   const { page, arg } = parseHash();
-  const V = { home: vHome, news: vNews, matches: vMatches, match: vMatch, table: vTable, stats: vStats, squad: vSquad, player: vPlayer, transfers: vTransfers, club: vClub, history: vHistory, staff: vStaff };
-  const B = { news: bNews, matches: bMatches, stats: bStats, match: bMatch, table: bTable };
+  const V = { home: vHome, news: vNews, matches: vMatches, match: vMatch, table: vTable, stats: vStats, squad: vSquad, player: vPlayer, transfers: vTransfers, club: vClub, history: vHistory, staff: vStaff, x: vX };
+  const B = { x: bX, news: bNews, matches: bMatches, stats: bStats, match: bMatch, table: bTable };
   const view = $("view");
   $("tip").hidden = true;
   view.innerHTML = (V[page] || vHome)(page === "player" || page === "staff" ? fromSlug(arg) : arg);
   (B[page] || (() => { }))();
   bindTips(view);
-  const navKey = { match: "matches", table: "matches", stats: "matches", player: "squad", transfers: "squad", staff: "squad", history: "club" }[page] || page;
+  const navKey = { match: "matches", table: "matches", stats: "matches", player: "squad", transfers: "squad", staff: "squad", history: "club", x: "news" }[page] || page;
   document.querySelectorAll("#tabs a").forEach(a => a.classList.toggle("on", a.dataset.p === navKey));
   fillSeason();
 }

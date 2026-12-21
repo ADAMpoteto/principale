@@ -28,6 +28,7 @@ function vHome() {
   <div class="wrap">
     ${sec("NEWS", "ニュース", "#/news", "MORE")}
     ${news.length ? `<div class="ngrid ng3">${news.slice(0, 6).map(newsCard).join("")}</div>` : `<div class="panel">${empty("ニュースはまだありません。")}</div>`}
+    ${(() => { const X = buildPosts().slice(0, 3); return X.length ? sec("OFFICIAL X", "公式X", "#/x", "MORE") + `<div class="xhome">${X.map(xPost).join("")}</div>` : ""; })()}
     <div class="grid" style="margin-top:8px"><div>
       ${sec("STANDINGS", st ? st.comp : "順位表", "#/table", "MORE")}
       ${me ? `<div class="stc"><div class="stc-rk"><b>${me.rank}</b><small>位</small></div><div class="stc-r"><span>${me.p}試合</span><b>${me.w}勝 ${me.d}分 ${me.l}敗</b><span>勝点 <b>${me.pts}</b>　得失点差 ${me.gf - me.ga > 0 ? "+" : ""}${me.gf - me.ga}${asOf ? `　（${asOf} 時点）` : ""}</span></div></div>` : ""}
