@@ -379,3 +379,36 @@
 .xi-s .xi-f{position:absolute;left:0;right:0;top:6%;width:100%;height:74%;border-radius:0;background:none;object-fit:cover;object-position:top}
 .xi-s b{position:relative;z-index:1;display:block;background:rgba(15,29,43,.9);font-size:1.9cqw;font-weight:700;text-align:center;padding:.6cqw .2cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .xi-ft{position:relative;text-align:center;font-family:var(--en);font-weight:700;font-style:italic;letter-spacing:.16em;font-size:2.6cqw;opacity:.75;margin-top:2.2cqw}
+/* スコア画像（YouTubeのサムネイルと同じ型） */
+.xsb{position:relative;display:block;aspect-ratio:16/9;background:#1a2a3a;overflow:hidden;container-type:inline-size;border:0}
+.xsb-l,.xsb-r,.xsb-m{position:absolute;inset:0}
+.xsb-l{background:linear-gradient(160deg,color-mix(in srgb,var(--hc) 100%,#fff 6%),color-mix(in srgb,var(--hc) 78%,#000))}
+.xsb-r{background:linear-gradient(160deg,color-mix(in srgb,var(--ac) 100%,#fff 4%),color-mix(in srgb,var(--ac) 72%,#000));clip-path:polygon(84% 0,100% 0,100% 100%,70% 100%)}
+.xsb-m{clip-path:polygon(30% 0,84% 0,70% 100%,16% 100%);background:radial-gradient(60% 60% at 50% 50%,#2b4560 0%,#1f3247 55%,#18293a 100%)}
+.xsb-m::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(110deg,transparent 0 3.4cqw,rgba(255,255,255,.045) 3.4cqw calc(3.4cqw + 1px))}
+.xsb-t{position:absolute;top:50%;transform:translateY(-50%);width:22cqw;height:22cqw;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 .8cqw 1.4cqw rgba(0,0,0,.35))}
+.xsb-t .logo{width:100%;height:100%;object-fit:contain}
+.xsb-h{left:11cqw}.xsb-a{right:11cqw}
+.xsb-c{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:1cqw}
+.xsb-cl{width:9cqw;height:9cqw;object-fit:contain;margin-bottom:1cqw}
+.xsb-s{display:flex;align-items:center;gap:2.4cqw;font-family:var(--en);font-weight:800;font-style:italic;font-size:17cqw;line-height:.9;color:#fff;text-shadow:0 .5cqw 1.2cqw rgba(0,0,0,.35)}
+.xsb-s i{display:block;width:5cqw;height:2.4cqw;background:var(--sky);transform:skewX(-12deg)}
+.xsb-c em{font-style:normal;font-family:var(--en);font-weight:700;letter-spacing:.14em;font-size:3cqw;color:var(--navy);background:var(--sky);padding:.2cqw 2cqw;margin-top:1cqw;white-space:nowrap}
+/* ゴール画像 */
+.xgl{position:relative;display:block;aspect-ratio:1/1;overflow:hidden;container-type:inline-size;border:0;background:#0f1d2b}
+.xgl-bg{position:absolute;inset:0;background:radial-gradient(70% 60% at 50% 42%,#2f6f9f 0%,#1a3552 45%,#0f1d2b 100%)}
+.xgl-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 0 62%,rgba(124,192,232,.22) 62% 66%,transparent 66%),repeating-linear-gradient(115deg,transparent 0 3cqw,rgba(255,255,255,.035) 3cqw calc(3cqw + 1px))}
+.xgl-w{position:absolute;left:50%;top:36%;transform:translate(-50%,-50%) skewX(-8deg);font-family:var(--en);font-weight:800;font-style:italic;font-size:44cqw;line-height:.8;letter-spacing:.01em;white-space:nowrap;
+  background:linear-gradient(180deg,#bfe4fa 0%,var(--sky) 55%,#3d8fc4 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.xgl-f{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:auto;height:84%;border-radius:0;background:none;object-fit:contain;object-position:bottom;z-index:1;filter:drop-shadow(0 0 2.4cqw rgba(0,0,0,.45))}
+.xgl-top{position:absolute;left:4cqw;right:4cqw;top:4cqw;z-index:3;display:flex;align-items:center;gap:2cqw;color:#fff;font-size:3.2cqw;font-weight:700}
+.xgl-top .xgl-sc{margin-left:auto}
+.xgl-top .logo{width:9cqw;height:9cqw}
+.xgl-bt{position:absolute;left:0;right:0;bottom:0;z-index:3;display:flex;align-items:center;gap:3cqw;padding:12cqw 4cqw 3.5cqw;background:linear-gradient(180deg,rgba(15,29,43,0) 0%,rgba(15,29,43,.88) 45%);color:#fff}
+.xgl-bt em{font-style:normal;font-family:var(--en);font-weight:800;font-size:10cqw;line-height:1;color:#ffd166}
+.xgl-n{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.1}
+.xgl-n b{font-family:var(--en);font-weight:800;font-style:italic;font-size:8cqw;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.xgl-n small{font-size:3.4cqw;font-weight:700;opacity:.85}
+.xgl-sc{display:flex;align-items:center;gap:1.6cqw;background:rgba(255,255,255,.1);padding:1.2cqw 2.2cqw}
+.xgl-sc .logo{width:6.5cqw;height:6.5cqw}
+.xgl-sc b{font-family:var(--en);font-weight:800;font-size:6cqw;line-height:1;white-space:nowrap}
