@@ -49,7 +49,7 @@ function gameToday() {
   const c = typeof D !== "undefined" && D.conf ? pDate(D.conf["ゲーム内の日付"] || "") : null;
   if (c) return GAME_TODAY = c;
   if (typeof D === "undefined" || !D.played) return new Date();
-  const ds = [...(D.played || []), ...(D.trans || []), ...(D.growth || [])].map(x => x.date).filter(d => d && !isNaN(d));
+  const ds = [...(D.played || []), ...(D.trans || []), ...(D.growth || []), ...(D.inj || []), ...(D.rumors || []), ...(D.awards || [])].map(x => x.date)  /* ニュースになるデータ全部の一番新しい日付 */.filter(d => d && !isNaN(d));
   return GAME_TODAY = ds.length ? new Date(Math.max(...ds)) : new Date();
 }
 function age(birth, at) { if (!birth) return null; const t = at || gameToday(); let a = t.getFullYear() - birth.getFullYear(); if (t.getMonth() < birth.getMonth() || (t.getMonth() === birth.getMonth() && t.getDate() < birth.getDate())) a--; return a; }
