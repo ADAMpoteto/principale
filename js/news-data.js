@@ -225,6 +225,7 @@ function newsAt(n) {
   if (n.cat === "MATCH" && n.kind === "info") { const pv = D.played.filter(m => m.date && dKey(m.date) === dKey(n.d)).pop();
     return pv ? addMin(ftAt(pv), 90) : atHM(n.d, 12); }  // 試合情報：前の試合が終わった1時間半後（前の試合がない日は12時）
   if (n.bd || (n.tr && n.tr.kind === "ユース昇格")) return atHM(n.d, 9);  // 誕生日・トップ昇格：朝9時
+  if (n.m0 && dKey(n.m0.date) !== dKey(n.d)) return atHM(n.d, 12);  // 試合の何日か後に発表するもの（TOTWなど）：その日の12時
   if (n.m0) return addMin(ftAt(n.m0), 40);  // 試合での記録：試合終了の40分後
   return atHM(n.d, 18);  // そのほか：18時
 }

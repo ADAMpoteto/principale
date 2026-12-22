@@ -462,3 +462,47 @@
 .xtabs a small{font-weight:400;color:#536471;font-size:13px}
 .xtabs a.on::after{content:"";position:absolute;left:12px;right:12px;bottom:0;height:4px;border-radius:2px;background:#1d9bf0}
 .xprof + .xtl{border-top:0}
+/* Twitter：PCは左のメニュー・真ん中のタイムライン・右の列（本物のTwitterと同じ3列） */
+.xshell{display:block}
+.xl,.xr{display:none}
+@media (min-width:1080px){
+  .xshell{display:grid;grid-template-columns:minmax(200px,250px) 600px minmax(280px,350px);justify-content:center;gap:0 28px;align-items:start;max-width:1280px}
+  .xshell .xwrap{max-width:none;margin:0}
+  .xl,.xr{display:block;position:sticky;top:90px;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Segoe UI","Noto Sans JP",sans-serif}
+  .xl-in{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+  .xl-logo{display:flex;width:52px;height:52px;border-radius:50%;align-items:center;justify-content:center;margin-bottom:4px}
+  .xl-logo .logo{width:40px;height:40px}
+  .xl-i{display:flex;align-items:center;gap:18px;padding:11px 18px 11px 12px;border-radius:999px;font-size:19px;color:#0f1419}
+  .xl-i:hover{background:rgba(15,20,25,.07)}
+  .xl-i svg{width:26px;height:26px}
+  .xl-i.on{font-weight:800}
+  .xl-tw{display:block;width:90%;margin:14px 0 0;padding:15px 0;border-radius:999px;background:#1d9bf0;color:#fff;font-weight:800;font-size:16px;text-align:center}
+  .xl-me{display:flex;align-items:center;gap:10px;margin-top:28px;padding:10px 12px;border-radius:999px;width:100%}
+  .xl-me .logo{width:40px;height:40px}
+  .xl-me b{display:block;font-size:15px;color:#0f1419}.xl-me small{display:block;font-size:14px;color:#536471}
+  .xr-in{display:flex;flex-direction:column;gap:16px}
+  .xr-s{display:flex;align-items:center;gap:10px;height:44px;padding:0 18px;border-radius:999px;background:#eff3f4;color:#536471;font-size:15px}
+  .xr-s svg{display:none}
+  .xr-s::before{content:"";width:16px;height:16px;border:2px solid #536471;border-radius:50%;box-sizing:border-box;box-shadow:5px 5px 0 -3.5px #536471}
+  .xr-b{border:1px solid var(--line);border-radius:16px;background:var(--white);padding:12px 0 6px}
+  .xr-b h3{margin:0 0 6px;padding:0 16px;font-size:20px;font-weight:800;color:#0f1419}
+  .xr-t{padding:10px 16px}
+  .xr-t small{display:block;font-size:13px;color:#536471}
+  .xr-t b{display:block;font-size:15px;color:#0f1419;margin:2px 0}
+  .xr-u{display:flex;align-items:center;gap:10px;padding:10px 16px}
+  .xr-u:hover,.xr-t:hover{background:rgba(15,20,25,.03)}
+  .xr-u .logo{width:40px;height:40px;flex:none;object-fit:contain}
+  .xr-u span{flex:1;min-width:0}
+  .xr-u b{display:block;font-size:15px;color:#0f1419;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .xr-u small{display:block;font-size:14px;color:#536471;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .xr-u i{font-style:normal;font-size:14px;font-weight:700;border:1px solid #cfd9de;border-radius:999px;padding:6px 14px;color:#0f1419;flex:none}
+  .xr-ft{font-size:13px;color:#536471;padding:0 16px;margin:0}
+}
+@media (min-width:1080px) and (max-width:1279px){
+  .xshell{grid-template-columns:64px 600px 290px;gap:0 20px}
+  .xl-i span,.xl-me span{display:none}
+  .xl-i{padding:12px}
+  .xl-tw{width:52px;height:52px;padding:0;font-size:0;position:relative}
+  .xl-tw::after{content:"+";font-size:28px;line-height:52px}
+  .xl-me{padding:6px}
+}
