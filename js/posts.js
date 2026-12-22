@@ -73,7 +73,7 @@ function buildPosts() {
   /* ---------- ニュース（試合以外） ---------- */
   const NW = { TRANSFER: 1800, RECORD: 1100, CLUB: 900 };
   buildNews().filter(n => n.cat !== "MATCH" && !n.bd && n.d).forEach(n => {
-    const t = n.m0 ? xAdd(xKick(n.m0), 150) : xAt(n.d, 18);
+    const t = n.tr && n.tr.kind === "ユース昇格" ? xAt(n.d, 9) : n.m0 ? xAdd(xKick(n.m0), 150) : xAt(n.d, 18);  /* トップ昇格は朝9時、試合での記録は試合後、ほかは18時 */
     const lab = n.inj ? "🏥 メディカル" : n.rm ? "📢 お知らせ" : n.tr ? (/昇格/.test(n.tr.kind) ? "🎓 トップチーム昇格" : /加入|復帰/.test(n.tr.kind) ? "✍️ 新加入" : /延長/.test(n.tr.kind) ? "✍️ 契約更新" : "📢 お知らせ") : n.cat === "RECORD" ? "📊 記録" : n.title ? "🏆 優勝" : "📢 お知らせ";
     add(`n-${n.id}`, t, (NW[n.cat] || 900) * (n.rm ? 1.4 : n.title ? 3 : 1), `【${lab}】\n${n.t}\n\n詳しくはクラブ公式サイトをご覧ください👇\n#${xClubTag()}${(() => { const w = (n.tr || n.inj || n.rm || {}).name || (n.ms || {}).who; return w ? " " + xPT(w) : ""; })()}`, { kind: "news", news: n, link: `#/news/${encodeURIComponent(n.id)}` });
   });
@@ -165,7 +165,7 @@ function xPost(p) {
   </div></article>`;
 }
 /* 日付：今年なら「12月29日」、前の年なら「2025年12月29日」（ゲーム内の日付が基準） */
-const xDate = d => { const now = gameToday(); return d.getFullYear() === now.getFullYear() ? `${d.getMonth() + 1}月${d.getDate()}日` : `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日`; };
+const xDate = d => { const now = gameToday(); return (d.getFullYear() === now.getFullYear() ? `${d.getMonth() + 1}月${d.getDate()}日` : `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日`) + ` ${d.getHours()}:${pad(d.getMinutes())}`; };
 const xList = L => `<div class="xtl">${L.map(xPost).join("")}</div>`;
 
 /* Twitterのページ：プロフィール（ヘッダー画像・アイコン・自己紹介・フォロー数）とツイート */
