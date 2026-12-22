@@ -10,7 +10,7 @@ const xAt = (d, hh, mm) => new Date(d.getFullYear(), d.getMonth(), d.getDate(), 
 const xKick = m => { const [h, mi] = String(kickoff(m) || "15:00").split(":").map(Number); return xAt(m.date, isNaN(h) ? 15 : h, mi || 0); };
 const xAdd = (d, min) => new Date(d.getTime() + min * 6e4);
 /* 試合の中の時刻：後半はハーフタイムの15分を足す */
-const xMinT = (m, mn) => xAdd(xKick(m), (mn || 0) + (mn > 45 ? 15 : 0) + 1);
+const xMinT = (m, mn) => xAdd(matchClock(m, mn || 0), 1);  /* 後半はハーフタイム20分を足す（news-data.js） */
 const xScore = (m, g) => { const h = homeAway(m), hs = h.hs === "me" ? g.me : g.opp, as = h.hs === "me" ? g.opp : g.me; return `${h.home} ${hs}-${as} ${h.away}`; };
 /* いいね数など：同じ投稿は毎回同じ数字（IDから作る）。クラブの注目度は月ごとに少しずつ上がる */
 function xHash(s) { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return (h >>> 0) / 4294967296; }

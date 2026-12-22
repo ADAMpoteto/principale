@@ -206,8 +206,15 @@ function birthdays() {
 const atHM = (d, hh, mm) => new Date(d.getFullYear(), d.getMonth(), d.getDate(), hh, mm || 0);
 const addMin = (d, min) => new Date(d.getTime() + min * 6e4);
 const kickAt = m => { const [h, mi] = String(kickoff(m) || "15:00").split(":").map(Number); return atHM(m.date, isNaN(h) ? 15 : h, mi || 0); };
-/* 試合終了：キックオフから112分（延長は150分） */
-const ftAt = m => addMin(kickAt(m), (m.ev || []).some(e => e.kind === "延長開始") ? 150 : 112);
+/* 試合の長さ（分）：出場選手の一番長い出場時間（アディショナルタイム込み）。なければ90分（延長は120分）。最後の出来事の分より短くはしない */
+const playMin = m => { const ET = (m.ev || []).some(e => e.kind === "延長開始");
+  const mx = Math.max(0, ...[...(m.lu || []), ...(m.luOpp || [])].map(l => (l.s && l.s["出場時間"]) || 0), ...(m.ev || []).filter(e => !/^PK戦/.test(e.kind) && e.mn > 0 && e.mn <= 130).map(e => e.mn));
+  return mx >= 60 ? mx : ET ? 120 : 90; };
+/* 試合の中の時刻：後半はハーフタイム20分、延長は前の休み5分を足す */
+const HT_BREAK = 20, ET_BREAK = 5;
+const matchClock = (m, mn) => addMin(kickAt(m), mn + (mn > 45 ? HT_BREAK : 0) + (mn > 90 && (m.ev || []).some(e => e.kind === "延長開始") ? ET_BREAK : 0));
+/* 試合終了：キックオフ＋試合の長さ＋休み（PK戦があれば＋10分） */
+const ftAt = m => addMin(matchClock(m, playMin(m)), m.pk ? 10 : 0);
 function newsAt(n) {
   if (n.cat === "MATCH" && n.kind === "result") return addMin(ftAt(n.m), 15);  // 試合結果：試合終了の15分後
   if (n.cat === "MATCH" && n.kind === "info") { const pv = D.played.filter(m => m.date && dKey(m.date) === dKey(n.d)).pop();
