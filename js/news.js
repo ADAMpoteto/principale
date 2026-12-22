@@ -65,8 +65,8 @@ function newsThumb(n) {
   if (n.title) return V({ ac: "gold", kick: n.title, head: "CHAMPIONS", crest: true });
   return `<div class="nt nt-c2">${ICON.cup}<div class="nt-w">NEWS</div></div>`;
 }
-const newsCard = n => `<a class="ncard" href="#/news/${encodeURIComponent(n.id)}">${newsThumb(n)}<div class="nb"><div class="nmeta"><time>${dotY(n.d)}</time>${catTag(n)}</div><b>${esc(n.t)}</b></div></a>`;
-const newsList = L => `<div class="news">${L.map(n => `<a href="#/news/${encodeURIComponent(n.id)}"><time>${dotY(n.d)}</time>${catTag(n)}<b>${esc(n.t)}</b></a>`).join("")}</div>`;
+const newsCard = n => `<a class="ncard" href="#/news/${encodeURIComponent(n.id)}">${newsThumb(n)}<div class="nb"><div class="nmeta"><time>${dotY(n.d)}${n.at ? ` ${n.at.getHours()}:${pad(n.at.getMinutes())}` : ""}</time>${catTag(n)}</div><b>${esc(n.t)}</b></div></a>`;
+const newsList = L => `<div class="news">${L.map(n => `<a href="#/news/${encodeURIComponent(n.id)}"><time>${dotY(n.d)}${n.at ? ` ${n.at.getHours()}:${pad(n.at.getMinutes())}` : ""}</time>${catTag(n)}<b>${esc(n.t)}</b></a>`).join("")}</div>`;
 function newsBody(n) {
   /* 1文ごとに改行（\n で区切る） */
   const P = s => `<p>${String(s).split("\n").filter(Boolean).join("<br>")}</p>`;
@@ -160,7 +160,7 @@ function vNewsDetail(id) {
   const all = buildNews(), i = all.findIndex(n => n.id === id), n = all[i];
   if (!n) return band("NEWS", "ニュース") + `<div class="wrap narrow">${empty("記事が見つかりません。")}</div>`;
   const pv = all[i + 1], nx = all[i - 1];
-  return band("NEWS", "ニュース") + `<div class="wrap narrow"><article class="art"><div class="nmeta"><time>${dotY(n.d)}</time>${catTag(n)}</div>
+  return band("NEWS", "ニュース") + `<div class="wrap narrow"><article class="art"><div class="nmeta"><time>${dotY(n.d)}${n.at ? ` ${n.at.getHours()}:${pad(n.at.getMinutes())}` : ""}</time>${catTag(n)}</div>
     <h1>${esc(n.t)}</h1><div class="art-th">${newsThumb(n)}</div><div class="art-b">${newsBody(n)}</div></article>
     <nav class="mnav">${pv ? `<a class="mnav-a" href="#/news/${encodeURIComponent(pv.id)}"><small>‹ 前の記事</small><b>${esc(pv.t)}</b></a>` : "<span></span>"}<a class="btn" href="#/news">NEWS</a>${nx ? `<a class="mnav-a" href="#/news/${encodeURIComponent(nx.id)}"><small>次の記事 ›</small><b>${esc(nx.t)}</b></a>` : "<span></span>"}</nav></div>`;
 }

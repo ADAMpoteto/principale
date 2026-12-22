@@ -60,7 +60,7 @@ function buildPosts() {
     if (!ht && m.ev.length) { const gg = { me: 0, opp: 0 }; m.ev.filter(e => isGoal(e) && e.mn <= 45 && !/^PK戦/.test(e.kind)).forEach(e => gg[e.side]++); ht = gg; }
     if (ht) add(`ht-${m.id}`, xMinT(m, 46), 450, `HALF TIME\n\n${xScore(m, ht)}\n\n後半も熱い応援をお願いします！\n${tag}`, { m, kind: "match", sb: { g: ht, lab: "HALF TIME", upto: 45.98 } });
     /* 試合終了 */
-    const res = m.pkRes || m.res, end = xAdd(xKick(m), m.ev.some(e => e.kind === "延長開始") ? 150 : 112) ;
+    const res = m.pkRes || m.res, end = ftAt(m);
     const sc = m.ev.filter(e => e.side === "me" && isGoal(e) && !/^PK戦/.test(e.kind)).map(e => `${e.min ? e.min + "' " : ""}${e.kind === "オウンゴール" ? "オウンゴール" : e.player}`);
     const msg = res === "W" ? "勝利！！\nたくさんのご声援、ありがとうございました！" : res === "D" ? "引き分けで試合終了。\nご声援ありがとうございました。" : "悔しい敗戦となりました。\n次戦も共に戦いましょう。";
     add(`ft-${m.id}`, end, res === "W" ? 2600 : res === "D" ? 1300 : 1000,
@@ -73,7 +73,7 @@ function buildPosts() {
   /* ---------- ニュース（試合以外） ---------- */
   const NW = { TRANSFER: 1800, RECORD: 1100, CLUB: 900 };
   buildNews().filter(n => n.cat !== "MATCH" && !n.bd && n.d).forEach(n => {
-    const t = n.tr && n.tr.kind === "ユース昇格" ? xAt(n.d, 9) : n.m0 ? xAdd(xKick(n.m0), 150) : xAt(n.d, 18);  /* トップ昇格は朝9時、試合での記録は試合後、ほかは18時 */
+    const t = n.at || xAt(n.d, 18);  /* ニュースと同じ時刻 */
     const lab = n.inj ? "🏥 メディカル" : n.rm ? "📢 お知らせ" : n.tr ? (/昇格/.test(n.tr.kind) ? "🎓 トップチーム昇格" : /加入|復帰/.test(n.tr.kind) ? "✍️ 新加入" : /延長/.test(n.tr.kind) ? "✍️ 契約更新" : "📢 お知らせ") : n.cat === "RECORD" ? "📊 記録" : n.title ? "🏆 優勝" : "📢 お知らせ";
     add(`n-${n.id}`, t, (NW[n.cat] || 900) * (n.rm ? 1.4 : n.title ? 3 : 1), `【${lab}】\n${n.t}\n\n詳しくはクラブ公式サイトをご覧ください👇\n#${xClubTag()}${(() => { const w = (n.tr || n.inj || n.rm || {}).name || (n.ms || {}).who; return w ? " " + xPT(w) : ""; })()}`, { kind: "news", news: n, link: `#/news/${encodeURIComponent(n.id)}` });
   });
@@ -83,7 +83,7 @@ function buildPosts() {
     const text = b.lv ? `🎂HAPPY BIRTHDAY🎂\n\n本日${md}は、${b.ly}年まで${club}でプレーした\n${p.name}選手の${b.ag}歳の誕生日です！\n${b.lv.kind !== "引退" && b.nowClub ? `\n現在は${b.nowClub}で活躍中です。\n` : ""}\nおめでとうございます🎉${tg}`
       : b.loan ? `🎂HAPPY BIRTHDAY🎂\n\n本日${md}は、${b.loan.club}へレンタル移籍中の\n${p.name}選手の${b.ag}歳の誕生日です！\n\nおめでとうございます🎉${tg}`
       : `🎂HAPPY BIRTHDAY🎂\n\n本日${md}は\n${b.pos ? b.pos + " " : ""}${p.name}選手の${b.ag}歳の誕生日です！\n\nおめでとうございます🎉\n素敵な1年になりますように！${tg}`;
-    add(b.id, xAt(b.d, 9), b.lv ? 700 : 1000, text, { kind: "bday", face: p.name, away: !!(b.lv || b.loan), cardK: md, cardH: "HAPPY BIRTHDAY", cardX: `${b.ag}歳`, cardCls: "bd", link: `#/news/${b.id}` });
+    add(b.id, newsAt({ bd: b, d: b.d }), b.lv ? 700 : 1000, text, { kind: "bday", face: p.name, away: !!(b.lv || b.loan), cardK: md, cardH: "HAPPY BIRTHDAY", cardX: `${b.ag}歳`, cardCls: "bd", link: `#/news/${b.id}` });
   });
   const lim = xAt(now, 23, 59);
   return P.filter(p => p.t <= lim).sort((a, b) => b.t - a.t || a.id.localeCompare(b.id));
