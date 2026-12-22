@@ -15,19 +15,20 @@ const xScore = (m, g) => { const h = homeAway(m), hs = h.hs === "me" ? g.me : g.
 /* いいね数など：同じ投稿は毎回同じ数字（IDから作る）。クラブの注目度は月ごとに少しずつ上がる */
 function xHash(s) { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return (h >>> 0) / 4294967296; }
 function xEng(p) {
-  const st = renameDate() || new Date(2026, 6, 1), mo = Math.max(0, (p.t - st) / 2.63e9), r = k => xHash(p.id + k);
-  const likes = Math.round(p.w * (1 + mo * 0.05) * (0.7 + r("l") * 0.6));
+  const r = k => xHash(p.id + k);
+  const likes = Math.round(p.w * (xFollowers(p.t) / 6000) * (0.7 + r("l") * 0.6));  /* その時点のフォロワー数に比例 */
   return { likes, rt: Math.round(likes * (0.1 + r("r") * 0.1)), rep: Math.round(likes * (0.015 + r("p") * 0.03)), view: Math.round(likes * (16 + r("v") * 14)) };
 }
 /* フォロワー数：クラブの人気（試合の結果・得点・優勝・リーグの格・観客数）で増える */
-function xFollowers() {
-  const now = gameToday(), tierK = lg => /プレミア/.test(lg) ? 12 : /チャンピオンシップ/.test(lg) ? 5 : /リーグ1/.test(lg) ? 2.2 : 1;
+const XF = {};
+function xFollowers(at) {
+  const now = at || xAt(gameToday(), 23, 59), key = +now; if (XF[key] != null) return XF[key]; tierK = lg => /プレミア/.test(lg) ? 12 : /チャンピオンシップ/.test(lg) ? 5 : /リーグ1/.test(lg) ? 2.2 : 1;
   let f = 1800;
-  D.played.filter(m => m.date <= now).forEach(m => { const k = tierK(clubInfo(clubName()).league || "") * (/カップ|トロフィー|シールド|UEFA/.test(m.comp || "") ? 1.3 : 1);
+  D.played.filter(m => ftAt(m) <= now).forEach(m => { const k = tierK(clubInfo(clubName()).league || "") * (/カップ|トロフィー|シールド|UEFA/.test(m.comp || "") ? 1.3 : 1);
     f += k * ({ W: 420, D: 160, L: 60 }[m.pkRes || m.res] || 0) + k * 45 * (m.gf || 0) + (m.att ? m.att * 0.02 : 0); });
   D.seasons.forEach(s => { f += String(s.titles || "").split(/[、,，\/／]/).filter(x => x.trim()).length * 25000; });
   f += D.trans.filter(t => t.date <= now && /^(加入|ユース昇格|レンタル加入)$/.test(t.kind)).length * 150;
-  return Math.round(f);
+  return XF[key] = Math.round(f);
 }
 const xNum = n => n >= 1e4 ? (Math.round(n / 1e3) / 10).toFixed(1).replace(/\.0$/, "") + "万" : n.toLocaleString();
 
@@ -58,7 +59,7 @@ function buildPosts() {
       if (e.kind === "退場" && e.side === "me") add(`rc-${m.id}-${e.i}`, xMinT(m, e.mn), 300, `${e.min ? e.min + "' " : ""}${e.player}選手が退場となりました。\n\n${xScore(m, g)}\n${tag}`, { m, kind: "match" });
     });
     if (!ht && m.ev.length) { const gg = { me: 0, opp: 0 }; m.ev.filter(e => isGoal(e) && e.mn <= 45 && !/^PK戦/.test(e.kind)).forEach(e => gg[e.side]++); ht = gg; }
-    if (ht) add(`ht-${m.id}`, xMinT(m, 46), 450, `HALF TIME\n\n${xScore(m, ht)}\n\n後半も熱い応援をお願いします！\n${tag}`, { m, kind: "match", sb: { g: ht, lab: "HALF TIME", upto: 45.98 } });
+    if (ht) add(`ht-${m.id}`, htAt(m), 450, `HALF TIME\n\n${xScore(m, ht)}\n\n後半も熱い応援をお願いします！\n${tag}`, { m, kind: "match", sb: { g: ht, lab: "HALF TIME", upto: 45.98 } });
     /* 試合終了 */
     const res = m.pkRes || m.res, end = ftAt(m);
     const sc = m.ev.filter(e => e.side === "me" && isGoal(e) && !/^PK戦/.test(e.kind)).map(e => `${e.min ? e.min + "' " : ""}${e.kind === "オウンゴール" ? "オウンゴール" : e.player}`);
@@ -68,13 +69,14 @@ function buildPosts() {
       { m, kind: "match", sb: { g: { me: m.gf, opp: m.ga }, lab: "FULL TIME", pk: m.pk, upto: 9998, ft: true }, link: `#/match/${m.id}` });
     if (m.mom && m.lu.some(l => same(l.name, m.mom))) add(`mom-${m.id}`, xAdd(end, 25), 1000,
       `🏅MAN OF THE MATCH🏅\n\n本日のマンオブザマッチは、${m.mom}選手が選出されました！\n\n${tag} ${xPT(m.mom)}`, { m, kind: "match", hero: { word: "MOM", name: m.mom, kick: "MAN OF THE MATCH" } });
-    if (ytInfo(m.video)) add(`hl-${m.id}`, xAdd(end, 180), 800, `【HIGHLIGHTS】\n${rt} vs ${m.opp}\n\nハイライト動画を公開しました！\n${tag}`, { m, kind: "match", yt: m.video, link: `#/match/${m.id}` });
+    if (ytInfo(m.video)) add(`hl-${m.id}`, xAdd(end, 90), 800, `【HIGHLIGHTS】\n${rt} vs ${m.opp}\n\nハイライト動画を公開しました！\n${tag}`, { m, kind: "match", yt: m.video, link: `#/match/${m.id}` });
   });
   /* ---------- ニュース（試合以外） ---------- */
   const NW = { TRANSFER: 1800, RECORD: 1100, CLUB: 900 };
   buildNews().filter(n => n.cat !== "MATCH" && !n.bd && n.d).forEach(n => {
     const t = n.at || xAt(n.d, 18);  /* ニュースと同じ時刻 */
-    const lab = n.inj ? "🏥 メディカル" : n.rm ? "📢 お知らせ" : n.tr ? (/昇格/.test(n.tr.kind) ? "🎓 トップチーム昇格" : /加入|復帰/.test(n.tr.kind) ? "✍️ 新加入" : /延長/.test(n.tr.kind) ? "✍️ 契約更新" : "📢 お知らせ") : n.cat === "RECORD" ? "📊 記録" : n.title ? "🏆 優勝" : "📢 お知らせ";
+    const EM = { CLUB: "📢", ACADEMY: "🎓", CONTRACT: "✍️", LOAN: "✈️", TRANSFER: "👋", FIRST: "🎉", TEAMREC: "📊", RECORD: "📊", AWARD: "🏆", MEDICAL: "🏥", RUMOR: "📢" }, c = ncat(n);
+    const lab = `${EM[c] || "📢"} ${NCAT[c] || "お知らせ"}`;  /* ニュースのカテゴリーと同じ名前 */
     add(`n-${n.id}`, t, (NW[n.cat] || 900) * (n.rm ? 1.4 : n.title ? 3 : 1), `【${lab}】\n${n.t}\n\n詳しくはクラブ公式サイトをご覧ください👇\n#${xClubTag()}${(() => { const w = (n.tr || n.inj || n.rm || {}).name || (n.ms || {}).who; return w ? " " + xPT(w) : ""; })()}`, { kind: "news", news: n, link: `#/news/${encodeURIComponent(n.id)}` });
   });
   /* ---------- 誕生日（在籍中の選手、退団した選手、レンタル中の選手） ---------- */
