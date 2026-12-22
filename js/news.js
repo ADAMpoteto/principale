@@ -65,8 +65,8 @@ function newsThumb(n) {
   if (n.title) return V({ ac: "gold", kick: n.title, head: "CHAMPIONS", crest: true });
   return `<div class="nt nt-c2">${ICON.cup}<div class="nt-w">NEWS</div></div>`;
 }
-const newsCard = n => `<a class="ncard" href="#/news/${encodeURIComponent(n.id)}">${newsThumb(n)}<div class="nb"><div class="nmeta"><time>${dotY(n.d)}${n.at ? ` ${n.at.getHours()}:${pad(n.at.getMinutes())}` : ""}</time>${catTag(n)}</div><b>${esc(n.t)}</b></div></a>`;
-const newsList = L => `<div class="news">${L.map(n => `<a href="#/news/${encodeURIComponent(n.id)}"><time>${dotY(n.d)}${n.at ? ` ${n.at.getHours()}:${pad(n.at.getMinutes())}` : ""}</time>${catTag(n)}<b>${esc(n.t)}</b></a>`).join("")}</div>`;
+const newsCard = n => `<a class="ncard" href="#/news/${encodeURIComponent(n.id)}">${newsThumb(n)}<div class="nb"><div class="nmeta"><time>${dotY(n.d)}</time>${catTag(n)}</div><b>${esc(n.t)}</b></div></a>`;
+const newsList = L => `<div class="news">${L.map(n => `<a href="#/news/${encodeURIComponent(n.id)}"><time>${dotY(n.d)}</time>${catTag(n)}<b>${esc(n.t)}</b></a>`).join("")}</div>`;
 function newsBody(n) {
   /* 1文ごとに改行（\n で区切る） */
   const P = s => `<p>${String(s).split("\n").filter(Boolean).join("<br>")}</p>`;
