@@ -178,7 +178,8 @@ function buildNews() {
     N.push({ id: "u" + x.i, d: x.date, cat: "TRANSFER", rm: x, t: `${x.name}選手に関する一部報道について` }); });
   birthdays().forEach(b => N.push({ id: b.id, d: b.d, cat: "CLUB", bd: b, t: `${b.p.name}選手 誕生日のお知らせ` }));
   N.push(...milestones());
-  return N.filter(n => n.d).sort((a, b) => b.d - a.d || (b.top || 0) - (a.top || 0) || (a.cat === "MATCH" ? -1 : 0));
+  N.forEach(n => { if (n.d) n.at = newsAt(n); });
+  return N.filter(n => n.d).sort((a, b) => b.at - a.at || (b.top || 0) - (a.top || 0) || (a.cat === "MATCH" ? -1 : 0));
 }
 
 /* 誕生日：トップチームに上がってからの誕生日（在籍中・レンタル中・退団後）。ニュースとTwitterで使う */
@@ -199,4 +200,19 @@ function birthdays() {
     }
   });
   return R;
+}
+
+/* ---------- 時刻（ニュースとTwitterで同じ時刻を使う） ---------- */
+const atHM = (d, hh, mm) => new Date(d.getFullYear(), d.getMonth(), d.getDate(), hh, mm || 0);
+const addMin = (d, min) => new Date(d.getTime() + min * 6e4);
+const kickAt = m => { const [h, mi] = String(kickoff(m) || "15:00").split(":").map(Number); return atHM(m.date, isNaN(h) ? 15 : h, mi || 0); };
+/* 試合終了：キックオフから112分（延長は150分） */
+const ftAt = m => addMin(kickAt(m), (m.ev || []).some(e => e.kind === "延長開始") ? 150 : 112);
+function newsAt(n) {
+  if (n.cat === "MATCH" && n.kind === "result") return addMin(ftAt(n.m), 15);  // 試合結果：試合終了の15分後
+  if (n.cat === "MATCH" && n.kind === "info") { const pv = D.played.filter(m => m.date && dKey(m.date) === dKey(n.d)).pop();
+    return pv ? addMin(ftAt(pv), 90) : atHM(n.d, 12); }  // 試合情報：前の試合が終わった1時間半後（前の試合がない日は12時）
+  if (n.bd || (n.tr && n.tr.kind === "ユース昇格")) return atHM(n.d, 9);  // 誕生日・トップ昇格：朝9時
+  if (n.m0) return addMin(ftAt(n.m0), 40);  // 試合での記録：試合終了の40分後
+  return atHM(n.d, 18);  // そのほか：18時
 }
