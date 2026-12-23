@@ -179,7 +179,9 @@ function buildNews() {
   birthdays().forEach(b => N.push({ id: b.id, d: b.d, cat: "CLUB", bd: b, t: `${b.p.name}選手 誕生日のお知らせ` }));
   N.push(...milestones());
   N.forEach(n => { if (n.d) n.at = newsAt(n); });
-  return N.filter(n => n.d).sort((a, b) => b.at - a.at || (b.top || 0) - (a.top || 0) || (a.cat === "MATCH" ? -1 : 0));
+  /* ゲーム内の日付より先のもの（試合の5日後に発表するTOTWなど）は、その日になるまで出さない。Twitterも同じ */
+  const lim = new Date(gameToday().getFullYear(), gameToday().getMonth(), gameToday().getDate(), 23, 59);
+  return N.filter(n => n.d && n.at <= lim).sort((a, b) => b.at - a.at || (b.top || 0) - (a.top || 0) || (a.cat === "MATCH" ? -1 : 0));
 }
 
 /* 誕生日：トップチームに上がってからの誕生日（在籍中・レンタル中・退団後）。ニュースとTwitterで使う */
