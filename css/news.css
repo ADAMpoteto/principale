@@ -464,11 +464,11 @@
 .xprof + .xtl{border-top:0}
 /* Twitter：PCは左のメニュー・真ん中のタイムライン・右の列（本物のTwitterと同じ3列） */
 .xshell{display:block}
-.xl,.xr{display:none}
+.xtl-l,.xtl-r{display:none}  /* 「.xl」はエンブレムの大きさのクラスと重なるので使わない */
 @media (min-width:1080px){
   .xshell{display:grid;grid-template-columns:minmax(200px,250px) 600px minmax(280px,350px);justify-content:center;gap:0 28px;align-items:start;max-width:1280px}
   .xshell .xwrap{max-width:none;margin:0}
-  .xl,.xr{display:block;position:sticky;top:90px;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Segoe UI","Noto Sans JP",sans-serif}
+  .xtl-l,.xtl-r{display:block;position:sticky;top:90px;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Segoe UI","Noto Sans JP",sans-serif}
   .xl-in{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
   .xl-logo{display:flex;width:52px;height:52px;border-radius:50%;align-items:center;justify-content:center;margin-bottom:4px}
   .xl-logo .logo{width:40px;height:40px}
