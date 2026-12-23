@@ -282,3 +282,4 @@ button.all{display:block;width:100%;border:0;background:none;font:inherit;cursor
 .t td.club,.t td.club .cn,.t .at-c .cn{white-space:normal;overflow-wrap:anywhere;line-height:1.25}
 .tb-v.full .t td.club,.tb-v.full .t td.club .cn{white-space:nowrap}
 .grid > *{min-width:0}  /* 長いチーム名で列が広がらないように */
+@media (max-width:900px){.t tr.st-pc{display:none}}  /* ホームの順位表：スマホは6チーム、PCは右の列と高さをそろえる */

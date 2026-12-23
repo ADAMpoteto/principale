@@ -39,10 +39,12 @@ function standing(season, comp, mini) {
   const T = D.table.filter(r => r.season === season && r.comp === c).sort((a, b) => (a.rank ?? 99) - (b.rank ?? 99));
   if (!T.length) return null;
   let rows = T;
-  if (mini) { const k = typeof mini === "number" ? mini : 6, i = T.findIndex(r => isMe(r.club)); const a = Math.max(0, Math.min(T.length - k, i - Math.floor((k - 1) / 2))); rows = i < 0 ? T.slice(0, k) : T.slice(a, a + k); }  /* mini：自クラブのまわりの k チーム */
+  let sm = null;  /* スマホで出す6チーム（それ以外の行は狭い画面で隠す） */
+  const win = k => { const i = T.findIndex(r => isMe(r.club)), a = Math.max(0, Math.min(T.length - k, i - Math.floor((k - 1) / 2))); return i < 0 ? T.slice(0, k) : T.slice(a, a + k); };
+  if (mini) { const k = typeof mini === "number" ? mini : 6; rows = win(k); if (k > 6) sm = new Set(win(6)); }  /* mini：自クラブのまわりの k チーム */  /* mini：自クラブのまわりの k チーム */
   const gd = r => r.gf != null && r.ga != null ? (r.gf - r.ga > 0 ? "+" : "") + (r.gf - r.ga) : "";
   return { comp: c, comps, html: `<div class="tw"><table class="t"><thead><tr><th class="pos">順位</th><th class="l">クラブ</th><th>試合</th>${mini ? "" : `<th class="sx">勝</th><th class="sx">分</th><th class="sx">負</th><th class="sx">得点</th><th class="sx">失点</th>`}<th>得失差</th><th>勝点</th>${!mini && T.some(r => r.form && r.form.length) ? "<th class=\"fm\">直近5試合</th>" : ""}</tr></thead><tbody>
-    ${rows.map(r => `<tr class="${isMe(r.club) ? "me" : ""}"><td class="pos">${r.rank ?? ""}</td><td class="club l"><div>${logo(r.club, "sm")}<span>${clubName2(r.club)}</span></div></td><td>${r.p ?? ""}</td>
+    ${rows.map(r => `<tr class="${isMe(r.club) ? "me" : ""}${sm && !sm.has(r) ? " st-pc" : ""}"><td class="pos">${r.rank ?? ""}</td><td class="club l"><div>${logo(r.club, "sm")}<span>${clubName2(r.club)}</span></div></td><td>${r.p ?? ""}</td>
       ${mini ? "" : `<td class="sx">${r.w ?? ""}</td><td class="sx">${r.d ?? ""}</td><td class="sx">${r.l ?? ""}</td><td class="sx">${r.gf ?? ""}</td><td class="sx">${r.ga ?? ""}</td>`}<td>${gd(r)}</td><td><b>${r.pts ?? ""}</b></td>${!mini && T.some(r => r.form && r.form.length) ? `<td class="fm"><span class="form5">${(r.form || []).map(x => `<span class="wdl ${x}">${x}</span>`).join("")}</span></td>` : ""}</tr>`).join("")}</tbody></table></div>` };
 }
 function rkCard(M, P, label) {
