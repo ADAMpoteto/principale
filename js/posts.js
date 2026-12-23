@@ -215,6 +215,12 @@ function xRight(all) {
     ${fol.length ? `<div class="xr-b"><h3>次の対戦相手</h3>${fol.map(m => `<a class="xr-u" href="#/match/${m.id}">${logo(m.opp, "")}<span><b>${esc(m.opp)}</b><small>@${esc(String(m.opp).replace(/[^A-Za-z0-9]/g, ""))}</small></span><i>フォロー中</i></a>`).join("")}</div>` : ""}
     <p class="xr-ft">${esc(clubName())} 公式サイト ・ © ${gameToday().getFullYear()} ${esc(clubName())}</p></div></aside>`;
 }
+/* PCの左右の列：画面より高いときは、本物のTwitterと同じく下の端が見えたところで止まるようにする */
+function xStick() {
+  document.querySelectorAll(".xtl-l, .xtl-r").forEach(el => { const hdr = 90, h = el.offsetHeight; el.style.top = (h + hdr + 16 > innerHeight ? innerHeight - h - 16 : hdr) + "px"; });
+}
+addEventListener("resize", () => { if (document.querySelector(".xtl-r")) xStick(); });
 function bX() {
+  xStick(); setTimeout(xStick, 600);  /* 画像の読み込みで高さが変わったあとにもう一度 */
   const mo = $("xmore"); if (mo) mo.onclick = () => { const y = scrollY; ST.xn = (ST.xn || 30) + 30; render(); scrollTo(0, y); };
 }
