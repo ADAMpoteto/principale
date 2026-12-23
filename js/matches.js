@@ -133,8 +133,8 @@ function headToHead(m) {
   const top = Object.values(sc).sort((a, b) => b.n - a.n).slice(0, 3);
   const cell = (k, v) => `<div><span>${k}</span><b>${v}</b></div>`;
   return `<div class="ph">対戦成績<small>通算${r.n}試合</small></div>
-    <div class="h2s"><div class="h2s-top"><div class="h2s-t">${logo(me, "md")}<b>${r.w}</b><small>${esc(shortOf(me))} 勝利</small></div>
-      <div class="h2s-t d"><b>${r.d}</b><small>引き分け</small></div><div class="h2s-t">${logo(m.opp, "md")}<b>${r.l}</b><small>${esc(shortOf(m.opp))} 勝利</small></div></div>
+    <div class="h2s"><div class="h2s-top"><div class="h2s-t">${logo(me, "md")}<b>${r.w}</b><small>${esc(me)} 勝利</small></div>
+      <div class="h2s-t d"><b>${r.d}</b><small>引き分け</small></div><div class="h2s-t">${logo(m.opp, "md")}<b>${r.l}</b><small>${esc(m.opp)} 勝利</small></div></div>
       <div class="h2s-bar"><i class="w" style="width:${pc(r.w)}%"></i><i class="d" style="width:${pc(r.d)}%"></i><i class="l" style="width:${pc(r.l)}%"></i></div>
       <div class="h2s-g">${cell("得点", `${r.gf}<small>（1試合 ${fmtN(r.gf / r.n, 1)}）</small>`)}${cell("失点", `${r.ga}<small>（1試合 ${fmtN(r.ga / r.n, 1)}）</small>`)}
         ${cell("ホーム", ha("H"))}${cell("アウェイ", ha("A"))}${bw ? cell("最多得点差勝利", `<a href="#/match/${bw.id}">${bw.gf}-${bw.ga}<small>（${dotY(bw.date)}）</small></a>`) : ""}
@@ -199,7 +199,7 @@ function matchPlayerStats(m, h) {
     if (!L.length) return "";
     let rank = 0, prev = null;
     const rows = L.map((x, i) => { if (x.v !== prev) { rank = i + 1; prev = x.v; } const op = x.l.side === "opp", c = op ? m.opp : clubName();
-      const inner = `<span class="ps-rk">${rank}</span>${face(x.l.name, "ps-f", x.l.no)}<span class="ps-nm"><b>${esc(x.l.name)}</b><small>${logo(c, "xs")}${esc(shortOf(c))}${playedPos(m, x.l) ? "　" + esc(playedPos(m, x.l)) : ""}</small></span>${k === "評価" ? `<span class="ps-v">${rtChip(x.v)}</span>` : `<span class="ps-v">${fmtN(x.v, d)}${u === "%" ? "%" : ""}</span>`}`;
+      const inner = `<span class="ps-rk">${rank}</span>${face(x.l.name, "ps-f", x.l.no)}<span class="ps-nm"><b>${esc(x.l.name)}</b><small>${logo(c, "xs")}${esc(c)}${playedPos(m, x.l) ? "　" + esc(playedPos(m, x.l)) : ""}</small></span>${k === "評価" ? `<span class="ps-v">${rtChip(x.v)}</span>` : `<span class="ps-v">${fmtN(x.v, d)}${u === "%" ? "%" : ""}</span>`}`;
       const cls = `ps-r${rank === 1 ? " is-1" : ""}${i >= 5 ? " more" : i >= 3 ? " m-more" : ""}`;
       return op ? `<div class="${cls}">${inner}</div>` : `<a class="${cls}" href="#/player/${pslug(x.l.name)}">${inner}</a>`; }).join("");
     return `<div class="ps-c"><h3>${esc(k)}${u && u !== "%" ? `<small>（${u}）</small>` : ""}</h3>${rows}${L.length > 3 ? `<button class="ps-more${L.length > 5 ? "" : " m-only"}" type="button" onclick="this.parentNode.classList.toggle('open');this.textContent=this.parentNode.classList.contains('open')?'閉じる':'すべて見る（${L.length}人）'">すべて見る（${L.length}人）</button>` : ""}</div>`; }).join("");
