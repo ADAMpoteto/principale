@@ -55,9 +55,9 @@ function newsThumb(n) {
   if (n.m) { const h = homeAway(n.m);
     const res = n.kind === "result";
     return `<div class="nt nt-m2"><div class="nm-top">${compLogo(n.m.comp, "nm-cl")}${roundBr(n.m)}</div>
-      <div class="nm-t">${logo(h.home, "")}<b>${esc(shortOf(h.home))}</b></div>
+      <div class="nm-t">${logo(h.home, "")}<b>${esc(h.home)}</b></div>
       <div class="nm-c"><div class="nm-s">${res ? scoreTxt(n.m) : "VS"}</div><small>${res ? "FULL TIME" : dotY(n.m.date)}</small></div>
-      <div class="nm-t">${logo(h.away, "")}<b>${esc(shortOf(h.away))}</b></div></div>`; }
+      <div class="nm-t">${logo(h.away, "")}<b>${esc(h.away)}</b></div></div>`; }
   if (n.rename) return `<div class="nt nt-m2 nt-rn2"><div class="nm-top"><span class="rn-k">CLUB NAME CHANGE</span></div>
       <div class="nm-t">${logo(oldName(), "")}<b>${esc(oldName())}</b></div>
       <div class="nm-c"><div class="nm-s rn-s">NEW ERA</div><small>${dotY(n.d)}</small></div>

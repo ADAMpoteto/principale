@@ -60,7 +60,7 @@ function oppColor(c) { const me = hexRGB(D.conf["テーマカラー"]) || [46, 1
 /* 評価点の色 */
 const rtChip = (r, cls) => r == null ? "" : `<span class="rt ${rtCls(r)}${cls ? " " + cls : ""}">${fmtN(r, 1)}</span>`;
 function shortOf(c) { if (isMe(c)) return D.conf["略称"] || clubInfo(clubName()).short || initials(clubName()); return clubInfo(c).short || initials(c); }
-const clubName2 = c => `<span class="fn">${esc(c)}</span><span class="sn">${esc(shortOf(c))}</span>`;
+const clubName2 = c => `<span class="cn">${esc(c)}</span>`;  /* チーム名は正式名（略称は使わない） */
 const leagueOf = c => { const x = clubInfo(c); return [x.country, x.league].filter(Boolean).join("・"); };
 /* 日本人縛り */
 const isJP = p => !p.nat || /日本|japan/i.test(p.nat);

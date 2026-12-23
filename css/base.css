@@ -278,3 +278,7 @@ button.all{display:block;width:100%;border:0;background:none;font:inherit;cursor
   .tw .t td.l,.tw .t th.l{white-space:normal}
   .t th.fm,.t td.fm{display:none}
 }
+/* チーム名は正式名。狭い画面では折り返す（全表示の順位表は横スクロールなので折り返さない） */
+.t td.club,.t td.club .cn,.t .at-c .cn{white-space:normal;overflow-wrap:anywhere;line-height:1.25}
+.tb-v.full .t td.club,.tb-v.full .t td.club .cn{white-space:nowrap}
+.grid > *{min-width:0}  /* 長いチーム名で列が広がらないように */

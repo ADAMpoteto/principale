@@ -150,7 +150,7 @@ function allTime(all, big) {
       ${pos.length ? tile("平均ボール支配率", `${fmtN(pos.reduce((a, b) => a + b, 0) / pos.length, 1)}<small>%</small>`) : ""}
       ${att.length ? tile("ホーム平均観客数", `${fmtN(att.reduce((a, m) => a + m.att, 0) / att.length)}<small>人</small>`, topA ? `最多 ${fmtN(topA.att)}人（${esc(topA.opp)}戦）` : "") : ""}
       ${fTop ? tile("最多使用フォーメーション", esc(fTop[0]), `${fTop[1]}試合`) : ""}</div>
-    ${sec("OPPONENTS", "対戦相手別")}${tbl(opp.map(([o, l]) => row(`<span class="at-c">${logo(o, "at-cl")}<span class="fn">${esc(o)}</span><span class="sn">${esc(shortOf(o))}</span></span>`, record(l))))}`;
+    ${sec("OPPONENTS", "対戦相手別")}${tbl(opp.map(([o, l]) => row(`<span class="at-c">${logo(o, "at-cl")}<span class="cn">${esc(o)}</span></span>`, record(l))))}`;
 }
 function vClub() {
   const titles = [];
