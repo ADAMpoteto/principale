@@ -198,7 +198,7 @@ const XN = {
 };
 function xLeft() {
   const a = xAcc(), L = [["#/", "home", "ホーム"], ["#/news", "news", "ニュース"], ["#/matches", "match", "試合"], ["#/squad", "team", "選手"], ["#/table", "table", "順位表"], ["#/x", "prof", "プロフィール", 1]];
-  return `<aside class="xl"><div class="xl-in"><a class="xl-logo" href="#/x">${logo(clubName(), "")}</a>
+  return `<aside class="xtl-l"><div class="xl-in"><a class="xl-logo" href="#/x">${logo(clubName(), "")}</a>
     ${L.map(([h, i, t, on]) => `<a class="xl-i${on ? " on" : ""}" href="${h}">${XN[i]}<span>${t}</span></a>`).join("")}
     <span class="xl-tw">ツイートする</span>
     <div class="xl-me">${logo(clubName(), "")}<span><b>${esc(a.name)}</b><small>${esc(a.id)}</small></span></div></div></aside>`;
@@ -210,7 +210,7 @@ function xRight(all) {
   const tr = Object.entries(C).sort((a, b) => b[1] - a[1]).slice(0, 5);
   const nx = D.matches.filter(m => !m.played && m.date).slice(0, 3), seen = new Set();
   const fol = nx.filter(m => { const k = nameKey(m.opp); if (seen.has(k)) return false; seen.add(k); return true; });
-  return `<aside class="xr"><div class="xr-in"><div class="xr-s">${XI.view.replace(/M5 20V12M10 20V6M15 20v-9M20 20V4/, "")}<span>検索</span></div>
+  return `<aside class="xtl-r"><div class="xr-in"><div class="xr-s">${XI.view.replace(/M5 20V12M10 20V6M15 20v-9M20 20V4/, "")}<span>検索</span></div>
     ${tr.length ? `<div class="xr-b"><h3>いまどうしてる？</h3>${tr.map(([t, c], i) => `<div class="xr-t"><small>${i + 1}・サッカー・トレンド</small><b>${esc(t)}</b><small>${xNum(c * 3)}件のツイート</small></div>`).join("")}</div>` : ""}
     ${fol.length ? `<div class="xr-b"><h3>次の対戦相手</h3>${fol.map(m => `<a class="xr-u" href="#/match/${m.id}">${logo(m.opp, "")}<span><b>${esc(m.opp)}</b><small>@${esc(String(m.opp).replace(/[^A-Za-z0-9]/g, ""))}</small></span><i>フォロー中</i></a>`).join("")}</div>` : ""}
     <p class="xr-ft">${esc(clubName())} 公式サイト ・ © ${gameToday().getFullYear()} ${esc(clubName())}</p></div></aside>`;
