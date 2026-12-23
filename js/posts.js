@@ -217,10 +217,13 @@ function xRight(all) {
 }
 /* PCの左右の列：画面より高いときは、本物のTwitterと同じく下の端が見えたところで止まるようにする */
 function xStick() {
-  document.querySelectorAll(".xtl-l, .xtl-r").forEach(el => { const hdr = 90, h = el.offsetHeight; el.style.top = (h + hdr + 16 > innerHeight ? innerHeight - h - 16 : hdr) + "px"; });
+  const tp = document.querySelector(".top"), hdr = (tp ? tp.getBoundingClientRect().height : 76) + 14;
+  document.querySelectorAll(".xtl-l, .xtl-r").forEach(el => { const h = el.offsetHeight; el.style.top = (h + hdr + 16 > innerHeight ? innerHeight - h - 16 : hdr) + "px"; });
 }
 addEventListener("resize", () => { if (document.querySelector(".xtl-r")) xStick(); });
+/* エンブレムや文字の読み込みで列の高さが変わったら計算し直す */
+const XRO = typeof ResizeObserver !== "undefined" ? new ResizeObserver(() => xStick()) : null;
 function bX() {
-  xStick(); setTimeout(xStick, 600);  /* 画像の読み込みで高さが変わったあとにもう一度 */
+  xStick(); if (XRO) { XRO.disconnect(); document.querySelectorAll(".xtl-l, .xtl-r").forEach(el => XRO.observe(el)); } else setTimeout(xStick, 600);
   const mo = $("xmore"); if (mo) mo.onclick = () => { const y = scrollY; ST.xn = (ST.xn || 30) + 30; render(); scrollTo(0, y); };
 }
