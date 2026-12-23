@@ -328,8 +328,7 @@
 .xp-pc-t{position:absolute;left:6%;top:6%;z-index:1;color:#fff;max-width:88%;display:flex;flex-direction:column;align-items:flex-start}
 .xp-pc-t em{font-style:normal;font-family:var(--en);font-weight:700;font-size:4.2cqw;letter-spacing:.06em;color:var(--sky)}
 .xp-pc-t b{font-family:var(--en);font-weight:800;font-style:italic;font-size:13cqw;line-height:.95;letter-spacing:.01em;margin:1.5cqw 0 2.5cqw}
-.xp-pc.mom .xp-pc-t b{font-size:10cqw}
-.xp-pc.bd .xp-pc-t b{font-size:11cqw;color:#ffd166}
+.xp-pc.xp-bd .xp-pc-t b{font-size:11cqw;color:#ffd166}
 .xp-pc-n{font-family:var(--en);font-weight:700;font-size:5.6cqw;letter-spacing:.04em;line-height:1.1;padding-left:2cqw;border-left:3px solid var(--sky)}
 .xp-pc-t small{font-size:3cqw;font-weight:700;opacity:.85;padding-left:2cqw;border-left:3px solid var(--sky)}
 .xp-pc-t i{font-style:normal;margin-top:2.2cqw;font-size:3.4cqw;font-weight:700;background:rgba(255,255,255,.12);padding:.4cqw 2cqw}
