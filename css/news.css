@@ -505,3 +505,12 @@
   .xl-tw::after{content:"+";font-size:28px;line-height:52px}
   .xl-me{padding:6px}
 }
+/* 画面の高さが低いPC（ノートPCなど）：左右の列を詰める */
+@media (min-width:1080px) and (max-height:820px){
+  .xl-i{padding-top:7px;padding-bottom:7px;font-size:17px}
+  .xl-tw{padding:11px 0;margin-top:10px}
+  .xl-me{margin-top:14px}
+  .xr-in{gap:12px}
+  .xr-t{padding:7px 16px}
+  .xr-u{padding:7px 16px}
+}
