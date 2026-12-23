@@ -53,9 +53,9 @@ function vPlayer(name) {
       /* クラブはエンブレムだけ（名前は画像の説明に） */
       const td = r => `<td class="cr-c" title="${esc(r.c)}${r.note ? `（${esc(r.note)}）` : ""}">${logo(r.c, "sm")}</td>`;
       return sec("CAREER", "シーズン別成績") + `<div class="tw"><table class="t cr"><thead><tr><th class="l cr-se">シーズン</th><th>クラブ</th><th>出場</th><th><span class="cr-lg">出場</span>時間</th><th>得点</th><th>アシスト</th><th>MOM</th><th><span class="cr-lg">平均</span>評価</th></tr></thead><tbody>
-        ${R.map(r => `<tr><td class="l cr-se">${esc(r.se)}</td>${td(r)}<td>${r.apps ?? ""}</td><td>${r.own ? (r.min != null ? fmtN(r.min) : "") : "-"}</td><td>${r.g ?? ""}</td><td>${r.a ?? ""}</td><td>${r.own ? r.mom ?? "" : "-"}</td><td>${rt(r.rating)}</td></tr>`).join("")}
+        ${R.map(r => `<tr><td class="l cr-se">${esc(r.se)}</td>${td(r)}<td>${r.apps ?? ""}</td><td>${r.own ? (r.min != null ? fmtN(r.min) : "") : "-"}</td><td>${r.g ?? ""}</td><td>${r.a ?? ""}</td><td>${r.own ? r.mom ?? "" : "-"}</td><td>${rtA(r.rating)}</td></tr>`).join("")}
         ${[own.length > 1 ? [other ? "Principale通算" : "通算", own] : null, other ? ["キャリア通算", R] : null].filter(Boolean).map(([lb, L]) => { const t = totOf(L);
-          return `<tr class="me"><td class="l cr-se" colspan="2">${lb}</td><td>${t.apps}</td><td>${t.min ? fmtN(t.min) : ""}</td><td>${t.g}</td><td>${t.a}</td><td>${t.mom}</td><td>${rt(t.rating)}</td></tr>`; }).join("")}</tbody></table></div>`; })()}
+          return `<tr class="me"><td class="l cr-se" colspan="2">${lb}</td><td>${t.apps}</td><td>${t.min ? fmtN(t.min) : ""}</td><td>${t.g}</td><td>${t.a}</td><td>${t.mom}</td><td>${rtA(t.rating)}</td></tr>`; }).join("")}</tbody></table></div>`; })()}
     ${all ? secS("RATING", ratings.length > 20 ? "試合ごとの評価（直近20試合）" : "試合ごとの評価") + (ratings.length ? `<div class="chart">${ratingChart(ratings.slice(-20))}</div>` : noApp) : ""}
     ${all ? secS("MATCHES", "出場試合") : ""}${matches.length ? `<div class="panel">
       ${matches.map(({ m, l }, i) => { const st = [l.s["出場時間"] != null ? `${l.s["出場時間"]}分` : l.role !== "先発" ? "途中出場" : "", l.s["得点"] ? `${l.s["得点"]}得点` : "", l.s["アシスト"] ? `${l.s["アシスト"]}アシスト` : ""].filter(Boolean);
