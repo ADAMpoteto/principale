@@ -88,7 +88,7 @@ function buildPosts() {
     const text = b.lv ? `🎂HAPPY BIRTHDAY🎂\n\n本日${md}は、${b.ly}年まで${club}でプレーした\n${p.name}選手の${b.ag}歳の誕生日です！\n${b.lv.kind !== "引退" && b.nowClub ? `\n現在は${b.nowClub}で活躍中です。\n` : ""}\nおめでとうございます🎉${tg}`
       : b.loan ? `🎂HAPPY BIRTHDAY🎂\n\n本日${md}は、${b.loan.club}へレンタル移籍中の\n${p.name}選手の${b.ag}歳の誕生日です！\n\nおめでとうございます🎉${tg}`
       : `🎂HAPPY BIRTHDAY🎂\n\n本日${md}は\n${b.pos ? b.pos + " " : ""}${p.name}選手の${b.ag}歳の誕生日です！\n\nおめでとうございます🎉\n素敵な1年になりますように！${tg}`;
-    add(b.id, newsAt({ bd: b, d: b.d }), b.lv ? 700 : 1000, text, { kind: "bday", face: p.name, away: false, cardK: md, cardH: "HAPPY BIRTHDAY", cardX: `${b.ag}歳`, cardCls: "bd", link: `#/news/${b.id}` });
+    add(b.id, newsAt({ bd: b, d: b.d }), b.lv ? 700 : 1000, text, { kind: "bday", face: p.name, away: false, cardK: md, cardH: "HAPPY BIRTHDAY", cardX: `${b.ag}歳`, cardCls: "xp-bd", link: `#/news/${b.id}` });
   });
   const lim = xAt(now, 23, 59);
   return P.filter(p => p.t <= lim).sort((a, b) => b.t - a.t || a.id.localeCompare(b.id));
