@@ -56,7 +56,8 @@
   .tb-v .t td.club,.tb-v .t th.l{width:auto}
   .tb-v.full .tw .t{width:max-content;min-width:0}
   .tb-v.full .t td.club,.tb-v.full .t th.l{width:calc(100vw - 42px - 43px - 156px);max-width:calc(100vw - 42px - 43px - 156px);box-sizing:border-box}
-  .tb-v.full .t td.club span{overflow:hidden;text-overflow:ellipsis}
+  /* フルでもクラブ名は省略せず、ショートと同じく折り返す */
+  .tb-v.full .t td.club,.tb-v.full .t td.club .cn,.tb-v.full .t td.club span{white-space:normal;overflow:visible;text-overflow:clip}
   .tb-v.full .t th.fm,.tb-v.full .t td.fm{width:128px;box-sizing:border-box}
   .tb-v.full .t .pos,.tb-v.full .t .club,.tb-v.full .t th.l{position:sticky;z-index:1}
   .tb-v.full .t .pos{left:0}
