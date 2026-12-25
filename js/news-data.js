@@ -214,14 +214,16 @@ const playMin = m => { const ET = (m.ev || []).some(e => e.kind === "延長開�
   return mx >= 60 ? mx : ET ? 120 : 90; };
 /* 試合の中の時刻：「45+2」は前半のアディショナルタイム。後半は前半の追加分（2分）とハーフタイム20分、延長はさらに休み5分を足す */
 const HT_BREAK = 20, ET_BREAK = 5, FH_ADD = 2;
+/* 前半の追加タイム：最低2分。前半の最後の出来事（45+2など）より1分は長くとる */
+const fhAdd = m => Math.max(FH_ADD, ...(m.ev || []).filter(e => e.mn >= 45 && e.mn < 45.5).map(e => Math.round((e.mn - 45) * 100) + 1));
 const matchClock = (m, mn) => { const b = Math.floor(mn), ad = Math.round((mn - b) * 100), ET = (m.ev || []).some(e => e.kind === "延長開始");
-  return addMin(kickAt(m), b + ad + (b > 45 ? FH_ADD + HT_BREAK : 0) + (b > 90 && ET ? ET_BREAK : 0)); };
+  return addMin(kickAt(m), b + ad + (b > 45 ? fhAdd(m) + HT_BREAK : 0) + (b > 90 && ET ? ET_BREAK : 0)); };
 /* 試合終了：キックオフ＋試合の長さ＋ハーフタイム。最後の出来事より後になるようにする（PK戦があれば＋10分） */
 const ftAt = m => { const ev = (m.ev || []).filter(e => !/^PK戦/.test(e.kind) && e.mn > 0 && e.mn <= 130);
   const t = Math.max(addMin(kickAt(m), playMin(m) + HT_BREAK + ((m.ev || []).some(e => e.kind === "延長開始") ? ET_BREAK : 0)), ...ev.map(e => matchClock(m, e.mn)));
   return addMin(new Date(t), 2 + (m.pk ? 10 : 0)); };
-/* ハーフタイム：前半45分＋追加分の直後 */
-const htAt = m => addMin(matchClock(m, 45 + FH_ADD / 100), 1);
+/* ハーフタイム：前半終了（45分＋追加タイム）の1分後 */
+const htAt = m => addMin(matchClock(m, 45 + fhAdd(m) / 100), 1);
 function newsAt(n) {
   if (n.cat === "MATCH" && n.kind === "result") return addMin(ftAt(n.m), 15);  // 試合結果：試合終了の15分後
   if (n.cat === "MATCH" && n.kind === "info") { const pv = D.played.filter(m => m.date && dKey(m.date) === dKey(n.d)).pop();
