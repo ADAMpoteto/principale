@@ -33,7 +33,7 @@ function xFollowers(at) {
 const xNum = n => n >= 1e4 ? (Math.round(n / 1e3) / 10).toFixed(1).replace(/\.0$/, "") + "万" : n.toLocaleString();
 
 function buildPosts() {
-  const P = [], add = (id, t, w, text, o = {}) => { if (t && !isNaN(t)) P.push({ id, t, w, text, ...o }); };
+  const P = [], add = (id, t, w, text, o = {}) => { if (t && !isNaN(t)) P.push({ id, t, w, text, seq: P.length, ...o }); };  /* seq：同じ時刻なら出来事の順（後に起きたものを上に） */
   const club = clubName();
   /* ---------- 試合 ---------- */
   D.matches.filter(m => m.date).forEach(m => {
@@ -91,7 +91,7 @@ function buildPosts() {
     add(b.id, newsAt({ bd: b, d: b.d }), b.lv ? 700 : 1000, text, { kind: "bday", face: p.name, away: false, cardK: md, cardH: "HAPPY BIRTHDAY", cardX: `${b.ag}歳`, cardCls: "xp-bd", link: `#/news/${b.id}` });
   });
   const lim = xAt(now, 23, 59);
-  return P.filter(p => p.t <= lim).sort((a, b) => b.t - a.t || a.id.localeCompare(b.id));
+  return P.filter(p => p.t <= lim).sort((a, b) => b.t - a.t || b.seq - a.seq);
 }
 
 /* ---------- 表示 ---------- */
