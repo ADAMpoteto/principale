@@ -166,7 +166,7 @@ function xPost(p) {
   return `<article class="xp"><div class="xp-av">${logo(clubName(), "")}</div><div class="xp-b">
     <div class="xp-h"><b>${esc(a.name)}</b><i class="xp-ck">${XI.ck}</i><span class="xp-id">${esc(a.id)}</span><span class="xp-dt"> · ${go ? `<a href="${go}">${xDate(p.t)}</a>` : xDate(p.t)}</span></div>
     <div class="xp-t">${xText(body)}${p.link ? `<br><a class="xp-url" href="${p.link}">${esc(xUrl(p.link))}</a>` : ""}${tags.length ? `<br><br>${tags.map(t => `<span class="xp-tag">${esc(t)}</span>`).join("<br>")}` : ""}</div>${xMedia(p)}
-    <div class="xp-f"><span>${XI.rep}${xNum(e.rep)}</span><span class="xa-rt">${XI.rt}${xNum(e.rt)}</span><span class="xa-lk">${XI.like}${xNum(e.likes)}</span><span>${XI.view}${xNum(e.view)}</span><span class="xp-f2">${XI.bm}${XI.sh}</span></div>
+    <div class="xp-f"><span>${XI.rep}${xNum(e.rep)}</span><span class="xa-rt">${XI.rt}${xNum(e.rt)}</span><span class="xa-lk">${XI.like}${xNum(e.likes)}</span><span>${XI.view}${xNum(e.view)}</span></div>
   </div></article>`;
 }
 /* 日付：今年なら「12月29日」、前の年なら「2025年12月29日」（ゲーム内の日付が基準） */
