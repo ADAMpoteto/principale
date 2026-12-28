@@ -435,7 +435,6 @@
 .xp-f{display:flex;justify-content:space-between;align-items:center;margin-top:10px;color:#536471;font-size:13px}
 .xp-f span{display:inline-flex;align-items:center;gap:4px}
 .xp-f svg{width:18.5px;height:18.5px}
-.xp-f2{gap:14px!important}
 .xp-f .xa-rt:hover{color:#00ba7c}.xp-f .xa-lk:hover{color:#f91880}
 /* プロフィール */
 .xwrap{max-width:600px}
