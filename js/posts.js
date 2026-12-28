@@ -56,6 +56,12 @@ function buildPosts() {
         if (e.side === "me") add(`g-${m.id}-${e.i}`, xMinT(m, e.mn), 1700, `GOOOAL!!!!⚽️🔥\n\n${mn} ${e.kind === "オウンゴール" ? "オウンゴール" : e.player}${e.rel ? `（${e.rel}）` : ""}${/PK/.test(e.kind) ? " PK" : ""}\n\n${xScore(m, g)}\n${tag}${e.kind === "オウンゴール" ? "" : " " + xPT(e.player, e.rel)}`, { m, kind: "match", hero: e.kind === "オウンゴール" ? null : { word: "GOAL", name: e.player, min: e.min }, sb: e.kind === "オウンゴール" ? { g: { ...g }, lab: "GOAL", upto: e.ord } : null });
         else add(`g-${m.id}-${e.i}`, xMinT(m, e.mn), 300, `${mn} 失点\n\n${xScore(m, g)}\n${tag}`, { m, kind: "match", sb: { g: { ...g }, lab: "GOAL", upto: e.ord, opp: true } });
       }
+      /* 選手交代：同じ時間の交代はまとめて1ツイート */
+      if (e.kind === "交代" && e.side === "me" && e.player) {
+        const grp = ev.filter(x => x.kind === "交代" && x.side === "me" && x.player && x.mn === e.mn);
+        if (grp[0] === e) {
+          add(`sub-${m.id}-${e.i}`, xMinT(m, e.mn), 400, `🔄 選手交代${e.min ? ` ${e.min}'` : ""}\n\n${grp.map(x => `IN ${x.player}${x.rel ? `\nOUT ${x.rel}` : ""}`).join("\n\n")}\n\n${tag} ${xPT(...grp.flatMap(x => [x.player, x.rel].filter(Boolean)))}`, { m, kind: "match" }); }
+      }
       if (e.kind === "退場" && e.side === "me") add(`rc-${m.id}-${e.i}`, xMinT(m, e.mn), 300, `${e.min ? e.min + "' " : ""}${e.player}選手が退場となりました。\n\n${xScore(m, g)}\n${tag}`, { m, kind: "match" });
     });
     if (!ht && m.ev.length) { const gg = { me: 0, opp: 0 }; m.ev.filter(e => isGoal(e) && e.mn <= 45 && !/^PK戦/.test(e.kind)).forEach(e => gg[e.side]++); ht = gg; }

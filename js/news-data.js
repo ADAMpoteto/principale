@@ -196,7 +196,7 @@ function birthdays() {
       const T = D.trans.filter(t => same(t.name, p.name)), ed = t => t.start || t.date;
       if (T.some(t => /^(ユース昇格|加入|レンタル加入)$/.test(t.kind) && ed(t) > d)) continue;  // まだトップチームにいない
       const lv = T.filter(t => isLeave(t.kind) && ed(t) <= d).pop();
-      const loan = !lv && T.filter(t => t.kind === "レンタル移籍" && ed(t) <= d).find(t => { const e2 = t.months ? new Date(ed(t).getFullYear(), ed(t).getMonth() + t.months, ed(t).getDate()) : null; return !e2 || e2 > d; });
+      const loan = !lv && T.filter(t => t.kind === "レンタル移籍" && ed(t) <= d).find(t => { const e2 = t.months ? loanEnd(ed(t), t.months) : null; return !e2 || e2 >= d; });
       const nowClub = lv ? (D.loans.filter(x => same(x.name, p.name) && x.moved).pop() || {}).club || (lv.kind === "退団" ? lv.club : "") : "";
       R.push({ id: `bd-${nameKey(p.name)}-${y}`, d, p, ag: y - p.birth.getFullYear(), lv, ly: lv ? ed(lv).getFullYear() : 0, loan, nowClub, pos: posGroup(p.pos) });
     }

@@ -134,7 +134,7 @@ function newsBody(n) {
     else if (t.kind === "加入") L.push(`このたび、${cl ? cl + "より" : ""}${who}が${cl ? "完全移籍にて" : ""}加入することに決まりましたので、お知らせいたします。`);
     else if (t.kind === "レンタル復帰") L.push(`このたび、${cl ? cl + "へ" : ""}レンタル移籍していた${who}が復帰することになりましたので、お知らせいたします。`);
     else L.push(`${who}の${esc(t.kind)}についてお知らせいたします。`);
-    if (loan && t.months) { const s0 = t.start || t.date, e0 = new Date(s0.getFullYear(), s0.getMonth() + t.months, s0.getDate() - 1), f = d => `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日`;
+    if (loan && t.months) { const s0 = t.start || t.date, e0 = loanEnd(s0, t.months), f = d => `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日`;
       L.push(`レンタル期間は、${f(s0)}〜${f(e0)}となります。`); }
     if (loan && cn) L.push(`なお、契約により期間中、${t.kind === "レンタル移籍" ? esc(clubName()) : cn}と対戦する全ての公式戦に出場することができません。`);
     /* 契約満了・引退のメモは選手のコメントとして載せる */
