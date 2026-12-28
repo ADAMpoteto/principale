@@ -320,7 +320,7 @@
 .xp-sc-f{display:inline-block;font-family:var(--en);font-weight:700;letter-spacing:.12em;font-size:13px;background:var(--sky);color:var(--navy);padding:1px 10px}
 .xhome{display:block}
 .xhome .xp{background:var(--white);border:1px solid var(--line)}
-.xwrap{max-width:640px}
+.xwrap{max-width:none}
 .xmore{text-align:center;margin:20px 0}
 .xp-pc{position:relative;display:flex;align-items:flex-end;justify-content:flex-end;aspect-ratio:1/1;background:radial-gradient(120% 90% at 85% 30%,#2b4a68 0%,var(--navy) 60%);overflow:hidden;container-type:inline-size}
 .xp-pc::before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 54%,rgba(124,192,232,.18) 54%,rgba(124,192,232,.18) 58%,transparent 58%)}
@@ -437,7 +437,7 @@
 .xp-f svg{width:18.5px;height:18.5px}
 .xp-f .xa-rt:hover{color:#00ba7c}.xp-f .xa-lk:hover{color:#f91880}
 /* プロフィール */
-.xwrap{max-width:600px}
+.xwrap{max-width:none}
 .xprof{background:var(--white);border:1px solid var(--line);border-bottom:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Segoe UI","Noto Sans JP",sans-serif}
 .xprof-bn{position:relative;aspect-ratio:3/1;background:linear-gradient(120deg,var(--navy) 0%,#1d3a57 45%,var(--blue) 100%);overflow:hidden;display:flex;align-items:center;justify-content:flex-end;padding:0 6%}
 .xprof-bn::before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 0 55%,rgba(124,192,232,.35) 55% 62%,transparent 62% 66%,rgba(124,192,232,.2) 66% 70%,transparent 70%),repeating-linear-gradient(115deg,transparent 0 12px,rgba(255,255,255,.04) 12px 13px)}
@@ -464,7 +464,7 @@
 .xshell{display:block}
 .xtl-l,.xtl-r{display:none}  /* 「.xl」はエンブレムの大きさのクラスと重なるので使わない */
 @media (min-width:1080px){
-  .xshell{display:grid;grid-template-columns:minmax(200px,250px) 600px minmax(280px,350px);justify-content:center;gap:0 28px;align-items:start;max-width:1280px}
+  .xshell{display:grid;grid-template-columns:minmax(200px,250px) minmax(0,1fr) minmax(280px,350px);gap:0 28px;align-items:start;max-width:none}
   .xshell .xwrap{max-width:none;margin:0}
   .xtl-l,.xtl-r{display:block;position:sticky;top:90px;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Segoe UI","Noto Sans JP",sans-serif}
   .xl-in{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
@@ -497,7 +497,7 @@
   .xr-ft{font-size:13px;color:#536471;padding:0 16px;margin:0}
 }
 @media (min-width:1080px) and (max-width:1279px){
-  .xshell{grid-template-columns:64px 600px 290px;gap:0 20px}
+  .xshell{grid-template-columns:64px minmax(0,1fr) 290px;gap:0 20px}
   .xl-i span,.xl-me span{display:none}
   .xl-i{padding:12px}
   .xl-tw{width:52px;height:52px;padding:0;font-size:0;position:relative}
@@ -513,3 +513,6 @@
   .xr-t{padding:7px 16px}
   .xr-u{padding:7px 16px}
 }
+
+/* 横幅いっぱいでも画像は大きくなりすぎないように */
+.xp-md{max-width:600px}

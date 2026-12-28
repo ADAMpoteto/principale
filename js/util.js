@@ -80,3 +80,10 @@ async function fetchSheet(key) {
   }
   throw last;
 }
+
+/* レンタルの終了日：開始日から月数ぶん（前日まで）。FCではシーズン終わり（6/30）か年末（12/31）で終わるので、
+   その区切りを過ぎて2か月以内なら区切りの日にそろえる（例：1/31から6ヵ月 → 6/30） */
+const loanEnd = (st, m) => { const e = new Date(st.getFullYear(), st.getMonth() + m, st.getDate() - 1);
+  for (const b of [new Date(e.getFullYear(), 5, 30), new Date(e.getFullYear(), 11, 31), new Date(e.getFullYear() - 1, 11, 31)])
+    if (b <= e && b > st && e - b <= 62 * 864e5) return b;
+  return e; };

@@ -85,7 +85,7 @@ function trRow(t, toNews) {
   const loan = /レンタル(移籍|加入)/.test(t.kind), s0 = t.start || t.date, sy = parseInt(t.season, 10);
   const len = t.months ? (t.months % 12 ? t.months + "ヵ月" : t.months / 12 + "年") : "";
   const addM = m => new Date(s0.getFullYear(), s0.getMonth() + m, s0.getDate() - 1);
-  const end = !t.months || !s0 ? null : loan || t.months % 12 || !sy ? addM(t.months) : new Date(sy + t.months / 12, 5, 30);
+  const end = !t.months || !s0 ? null : loan ? loanEnd(s0, t.months) : t.months % 12 || !sy ? addM(t.months) : new Date(sy + t.months / 12, 5, 30);
   /* 契約更新の期間は、発表日ではなくそのシーズンの初日（7月1日）から */
   const from = t.kind === "契約延長" && sy ? new Date(sy, 6, 1) : s0;
   const per = !s0 || t.kind === "レンタル復帰" ? "" : end ? `${dotY(from)}〜${dotY(end)}（${len}）` : cls !== "etc" ? `${dotY(s0)}〜` : "";
