@@ -165,7 +165,7 @@ async function loadAll() {
     months: (n => n ? (/[ヵヶか]月/.test(F(o, "契約年数")) ? n : n * 12) : null)(parseInt(half(F(o, "契約年数")), 10)), memo: F(o, "メモ") })).filter(t => t.name);
   /* 契約満了・引退で開始日が空なら、シーズン終わりの次の7月1日にチームを離れる */
   D.trans.forEach(t => { if (!t.start && /^(契約満了|引退)$/.test(t.kind) && t.date) { const y = parseInt(t.season, 10) || (t.date.getMonth() >= 6 ? t.date.getFullYear() : t.date.getFullYear() - 1); t.start = new Date(y + 1, 6, 1); } });
-  D.table = [];
+  D.table = []; D.clinch = {};
   /* 他クラブの試合が入っている大会は、自分の試合と合わせて順位表を自動で計算する（順位表シートより優先） */
   const ox = OX;
   [...new Set(ox.map(r => r.season + "\t" + r.comp))].forEach(k => {
@@ -187,6 +187,19 @@ async function loadAll() {
       return rows;
     };
     D.table = D.table.filter(r => !(r.season === season && r.comp === comp)).concat(build(null));
+    /* 優勝・昇格の決定：その日までの結果で、ほかのクラブが残りを全部勝っても届かなくなった最初の日 */
+    const tt = tier(comp), spots = { 4: 3, 3: 2, 2: 2 }[tt] || 0;
+    if (tt) {
+      const ds = [...new Set(G.filter(g => g.d).map(g => +g.d))].sort((a, b) => a - b), C = D.clinch[k] = {}, all = build(null).map(r => r.club), tot = (all.length - 1) * 2;
+      for (const d0 of ds) {
+        const rows = build(new Date(d0)), me = rows.find(r => isMe(r.club)); if (!me || all.length < 2) continue;
+        const by = c => rows.find(r => same(r.club, c)) || { pts: 0, p: 0 };
+        const can = all.filter(c => !isMe(c)).map(by).filter(r => r.pts + 3 * Math.max(0, tot - r.p) >= me.pts).length;
+        const at = { d: new Date(d0), m: (G.find(g => g.m && +g.d === d0) || {}).m || null, left: tot - me.p, pts: me.pts, w: me.w, dr: me.d, l: me.l };
+        if (!C.promo && spots && can < spots) C.promo = at;
+        if (!C.title && can === 0) { C.title = at; break; }
+      }
+    }
     /* 自分の順位の推移（自分の試合ごと） */
     D.rankHist[k] = G.filter(g => g.m).map(g => ({ m: g.m, rank: (build(g.d).find(r => isMe(r.club)) || {}).rank })).filter(x => x.rank);
   });

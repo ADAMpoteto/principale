@@ -83,6 +83,11 @@ function buildPosts() {
     const t = n.at || xAt(n.d, 18);  /* ニュースと同じ時刻 */
     const EM = { CLUB: "📢", ACADEMY: "🎓", CONTRACT: "✍️", LOAN: "✈️", TRANSFER: "👋", FIRST: "🎉", TEAMREC: "📊", RECORD: "📊", AWARD: "🏆", MEDICAL: "🏥", RUMOR: "📢" }, c = ncat(n);
     const lab = `${EM[c] || "📢"} ${NCAT[c] || "お知らせ"}`;  /* ニュースのカテゴリーと同じ名前 */
+    /* 優勝決定・昇格決定：専用の文 */
+    if (/^r-(clinch|promo)-/.test(n.id)) { const ch = /^r-clinch/.test(n.id), lg = String(n.t).replace(/ 優勝決定$|への昇格が決定$/, "");
+      add(`n-${n.id}`, t, ch ? 6000 : 4000, ch ? `🏆🏆🏆 CHAMPIONS 🏆🏆🏆\n\n${lg} 優勝決定！！\n\nたくさんのご声援、本当にありがとうございました！\n残りの試合も応援よろしくお願いします🔥\n#${xClubTag()} #${lg.replace(/[\s・]/g, "")} #CHAMPIONS`
+        : `🎉 PROMOTED 🎉\n\n来季の${lg}昇格が決定しました！\n\nたくさんのご声援、ありがとうございます！\n目指すは優勝、残りの試合も応援よろしくお願いします🔥\n#${xClubTag()}`, { kind: "news", news: n, link: `#/news/${encodeURIComponent(n.id)}` });
+      return; }
     if (n.ms && n.ms.totw && n.m0) { const P = n.ms.totw, m0 = n.m0;  /* TOTW：専用の文 */
       add(`n-${n.id}`, t, 1200, `【🏆 TEAM OF THE WEEK】\n${roundTitle(m0)} ${m0.opp}戦での活躍が評価され、\n${P.map(x => `${posGroup(x.pos) ? posGroup(x.pos) + " " : ""}${x.name}選手`).join("\n")}\nがチーム・オブ・ザ・ウィークに選出されました！\n\nおめでとうございます👏\n#${xClubTag()} #TOTW ${xPT(...P.map(x => x.name))}`, { kind: "news", news: n, link: `#/news/${encodeURIComponent(n.id)}` });
       return; }
