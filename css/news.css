@@ -132,7 +132,7 @@
 .nm-t .logo.ph{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.3);color:#fff}
 .nm-t b{font-family:var(--en);font-weight:800;font-size:3.6cqw;letter-spacing:.1em}
 .nm-c{text-align:center}
-.nm-s{font-family:var(--en);font-weight:800;font-style:italic;font-size:14cqw;line-height:1;white-space:nowrap}
+.nm-s{font-family:var(--en);font-weight:800;font-style:italic;font-size:13cqw;line-height:1.02;white-space:nowrap}
 .nm-c small{display:block;margin-top:1.5cqw;font-family:var(--en);font-weight:700;font-size:3.2cqw;letter-spacing:.14em;color:var(--sky)}
 /* ===== UIの整列まわり ===== */
 .ngrid.ng3{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -519,3 +519,29 @@
 
 /* クラブ月間MVPの平均評価ランキング */
 .mvp-rk{margin-bottom:18px}.mvp-rk td,.mvp-rk th{text-align:center}.mvp-rk td.l,.mvp-rk th.l{text-align:left}.mvp-rk tr.me td{font-weight:800}
+/* 優勝・昇格 */
+.nt-ch{display:block;padding:0;--g1:#fff4cf;--g2:#ffd36b;--g3:#b98428;--gl:255,196,80;background:radial-gradient(70% 90% at 50% 30%,#2a2210 0%,#120f08 55%,#060504 100%);color:#fff}
+.nt-ch.pro{--g1:#f2fbff;--g2:#9fd6f5;--g3:#3d8cc0;--gl:120,195,240;background:radial-gradient(70% 90% at 50% 30%,#0f2333 0%,#08121b 55%,#04080c 100%)}
+.nt-ch>*{position:absolute}
+.nt-ch::before,.nt-ch::after{content:none!important}
+.ch-ray{left:50%;top:30%;width:160cqw;height:160cqw;transform:translate(-50%,-50%);border-radius:50%;
+background:repeating-conic-gradient(from 0deg,rgba(var(--gl),.13) 0deg 5deg,transparent 5deg 15deg);
+-webkit-mask:radial-gradient(circle,#000 0,#000 18%,transparent 55%);mask:radial-gradient(circle,#000 0,#000 18%,transparent 55%)}
+.ch-glow{left:50%;top:30%;width:60cqw;height:60cqw;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(var(--gl),.55) 0%,rgba(var(--gl),.12) 40%,transparent 70%)}
+.ch-cf{inset:0;overflow:hidden}
+.ch-cf i{position:absolute;width:1cqw;height:2.2cqw;background:linear-gradient(var(--g1),var(--g3));opacity:.75;border-radius:.15cqw}
+.ch-cf i.k1{width:.6cqw;height:1.4cqw;opacity:.5}
+.ch-cf i.k2{width:1.4cqw;height:.7cqw;background:#fff;opacity:.35}
+.ch-crest{left:50%;top:4.5%;width:24cqw;height:24cqw;transform:translateX(-50%);filter:drop-shadow(0 0 3cqw rgba(var(--gl),.6)) drop-shadow(0 1cqw 2cqw rgba(0,0,0,.6))}
+.ch-crest .logo{width:100%;height:100%}
+.ch-t{left:0;right:0;top:52%;display:flex;flex-direction:column;align-items:center;text-align:center}
+.ch-cp{display:flex;align-items:center;gap:1.2cqw;font-family:var(--en);font-weight:700;font-size:2.4cqw;letter-spacing:.14em;color:var(--g2);line-height:1}
+.ch-cp .clogo{height:3.6cqw;width:auto;filter:drop-shadow(0 0 .6cqw rgba(0,0,0,.6))}
+.ch-cp i{width:.3cqw;height:2.4cqw;background:currentColor;opacity:.6;transform:skewX(-18deg)}
+.ch-h{margin-top:.6cqw;font-family:var(--en);font-weight:900;font-style:italic;font-size:13cqw;line-height:1.02;letter-spacing:.01em;padding:0 2cqw;
+background:linear-gradient(180deg,var(--g1) 0%,var(--g2) 38%,var(--g3) 62%,var(--g2) 80%,var(--g1) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+filter:drop-shadow(0 .4cqw 0 rgba(0,0,0,.55)) drop-shadow(0 0 2.4cqw rgba(var(--gl),.45))}
+.ch-r{display:flex;align-items:baseline;gap:2.2cqw;margin-top:.8cqw;font-family:var(--en);font-weight:700;font-size:2.2cqw;letter-spacing:.12em;color:rgba(255,255,255,.7)}
+.ch-r b{font-size:3.6cqw;color:#fff;margin-right:.4cqw;letter-spacing:0}
+.ch-r i{align-self:center;width:.3cqw;height:3cqw;background:var(--g2);transform:skewX(-18deg)}
+.ch-bar{left:0;right:0;bottom:0;height:1.1cqw;background:linear-gradient(90deg,transparent,var(--g3),var(--g1),var(--g3),transparent)}

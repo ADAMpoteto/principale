@@ -37,6 +37,15 @@ function newsThumb(n) {
       レンタル移籍: ["blue", "LOAN", "ON LOAN"], レンタル復帰: ["blue", "BACK FROM LOAN", "WELCOME BACK"], 退団: ["gray", "FAREWELL", "THANK YOU"], 契約満了: ["gray", "CONTRACT EXPIRY", "THANK YOU"], 引退: ["gray", "RETIREMENT", "THANK YOU"] }[t.kind] || ["blue", "NEWS", "NEWS"];
     const x = /^(加入|レンタル加入)$/.test(t.kind) ? clubLine("from", t.club) : /^(レンタル移籍|退団)$/.test(t.kind) ? clubLine("to", t.club) : "";
     return V({ ac: c[0], kick: c[1], head: c[2], who: t.name, x }); }
+  if (n.ms && n.ms.cr && (n.ms.en === "CHAMPIONS" || n.ms.en === "PROMOTED")) { const s = n.ms, r = s.cr, ch = s.en === "CHAMPIONS";
+    const cf = Array.from({ length: 26 }, (_, i) => { const x = (i * 37 + 11) % 100, y = (i * 53 + 7) % 100, rt = (i * 47) % 180, k = i % 3;
+      return `<i style="left:${x}%;top:${y}%;transform:rotate(${rt}deg)" class="k${k}"></i>`; }).join("");
+    return `<div class="nt nt-ch ${ch ? "" : "pro"}"><i class="ch-ray"></i><i class="ch-glow"></i><span class="ch-cf" aria-hidden="true">${cf}</span>
+      <div class="ch-crest">${logo(clubName(), "")}</div>
+      <div class="ch-t"><span class="ch-cp">${compLogo(s.lg, "")}<span>${esc(s.lg)}</span><i></i><span>${esc(String(n.m0 && n.m0.season || ""))}</span></span>
+      <b class="ch-h">${ch ? "CHAMPIONS" : "PROMOTED"}</b>
+      <span class="ch-r"><span><b>${r.w}</b>W</span><span><b>${r.dr}</b>D</span><span><b>${r.l}</b>L</span><i></i><span><b>${r.pts}</b>PTS</span></span></div>
+      <i class="ch-bar"></i></div>`; }
   if (n.ms) { const s = n.ms, m0 = n.m0, vs = m0 && m0.opp ? clubLine("vs", m0.opp) : "";
     if (s.firsts || (s.v === 1 && s.def && s.def.fe && !s.club)) return V({ ac: "green", kick: "MILESTONE", head: s.def.fe, who: s.who, x: vs });
     if (s.en === "MONTHLY MVP") { const mi = s.club_mvp ? s.club_mvp - 1 : MON_EN.findIndex(x => String(s.tag || "").includes(x)), lg = s.club_mvp ? "" : String(s.tag || "").split("　")[0];
