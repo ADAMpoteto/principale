@@ -79,10 +79,11 @@ function milestones3() {
   const gt = gameToday(), nowK = `${gt.getFullYear()}-${pad(gt.getMonth() + 1)}`;
   months.filter(k => k < nowK).forEach(k => { const L = byM[k], R = {};
     L.forEach(m => m.lu.forEach(l => { if (l.rating == null) return; const r = R[nameKey(l.name)] || (R[nameKey(l.name)] = { name: l.name, s: 0, n: 0, g: 0, a: 0 }); r.s += l.rating; r.n++; r.g += l.s["得点"] || 0; r.a += l.s["アシスト"] || 0; }));
-    const need = Math.max(1, Math.ceil(L.length / 2)), top = Object.values(R).filter(r => r.n >= need).sort((a, b) => b.s / b.n - a.s / a.n)[0]; if (!top) return;
+    const need = Math.max(1, Math.ceil(L.length / 2)), rk = Object.values(R).filter(r => r.n >= need).sort((a, b) => b.s / b.n - a.s / a.n), top = rk[0]; if (!top) return;
+    const rank3 = rk.slice(0, 3).map(r => ({ name: r.name, n: r.n, g: r.g, a: r.a, avg: r.s / r.n }));
     const last = L[L.length - 1], mo = parseInt(k.slice(5), 10);
     const st = [`公式戦${top.n}試合に出場`, top.g ? `${top.g}ゴール` : "", top.a ? `${top.a}アシスト` : ""].filter(Boolean).join("、");
-    push(last, `r-mvp-${k}`, `${top.name}選手 ${mo}月度クラブ月間MVP受賞`, { who: top.name, en: "MONTHLY MVP", club_mvp: mo, st: { n: top.n, g: top.g, a: top.a, avg: top.s / top.n },
+    push(last, `r-mvp-${k}`, `${top.name}選手 ${mo}月度クラブ月間MVP受賞`, { who: top.name, en: "MONTHLY MVP", club_mvp: mo, rank3, st: { n: top.n, g: top.g, a: top.a, avg: top.s / top.n },
       html: `<p>${esc(clubName())}の${mo}月のクラブ月間MVPに、${esc(top.name)}選手が選ばれました。${mo}月は${st}しました。</p><p class="nbtn"><a class="btn" href="#/player/${pslug(top.name)}">PLAYER PROFILE</a></p>` }, new Date(parseInt(k, 10), mo, 1)); });
   /* シーズン途中の優勝決定・昇格決定（data.js の D.clinch） */
   const UP = { 4: "EFLリーグ1", 3: "EFLチャンピオンシップ", 2: "プレミアリーグ" };
@@ -179,7 +180,7 @@ function buildNews() {
   /* 個人タイトル（リーグの月間MVPなど）：発表日が入っている行をニュースに */
   (D.awards || []).forEach((a, i) => { if (!a.date) return; const mon = parseInt(String(a.month).replace(/\D/g, ""), 10), lg = a.comp || "", mo = mon ? `${mon}月の` : "";
     const monthly = /月間/.test(a.title);
-    N.push({ id: "aw" + i, d: a.date, cat: "RECORD", ms: { who: a.name, en: monthly ? "MONTHLY MVP" : "AWARD", tag: [lg, mon && monthly ? MON_EN[mon - 1] : ""].filter(Boolean).join("　"),
+    N.push({ id: "aw" + i, d: a.date, cat: "RECORD", ms: { who: a.name, en: monthly ? "MONTHLY MVP" : "AWARD", awm: monthly && mon ? { mon, y: a.date.getMonth() + 1 >= mon ? a.date.getFullYear() : a.date.getFullYear() - 1, comp: lg } : null, tag: [lg, mon && monthly ? MON_EN[mon - 1] : ""].filter(Boolean).join("　"),
       html: `<p>${esc(a.name)}選手が、${esc(lg)}${lg ? "の" : ""}${mo}${esc(a.title)}に選ばれました。${a.memo ? esc(a.memo) : ""}</p><p class="nbtn"><a class="btn" href="#/player/${pslug(a.name)}">PLAYER PROFILE</a></p>` },
       t: `${a.name}選手 ${lg ? lg + " " : ""}${mon ? `${mon}月度` : ""}${a.title}受賞のお知らせ` }); });
   /* 買収・クラブ名変更（最初のニュース） */

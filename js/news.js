@@ -81,9 +81,17 @@ function newsBody(n) {
   if (n.ms && n.ms.club_mvp) { const s = n.ms;
     /* その月の成績：出場・得点・アシスト・平均評価 */
     const t = s.st, box = t ? `<div class="mvp-st">${[["出場", t.n, "試合"], ["得点", t.g, ""], ["アシスト", t.a, ""], ["平均評価", t.avg.toFixed(2), ""]].map(([k, v, u]) => `<div><span>${k}</span><b>${v}${u ? `<small>${u}</small>` : ""}</b></div>`).join("")}</div>` : "";
-    return P(`${s.club_mvp}月度のクラブ月間MVPに、${esc(s.who)}選手が選ばれました！`) + (t ? `<p class="mvp-lb">${s.club_mvp}月の成績</p>` + box : "") + rel(null, [s.who]); }
+    /* 2位・3位も（平均評価の順） */
+    const rk = (s.rank3 || []).length > 1 ? `<p class="mvp-lb">${s.club_mvp}月の平均評価ランキング</p><table class="t mvp-rk"><thead><tr><th>順位</th><th class="l">選手</th><th>試合</th><th>得点</th><th>アシスト</th><th>平均評価</th></tr></thead><tbody>${s.rank3.map((r, i) => `<tr${i ? "" : ' class="me"'}><td>${i + 1}</td><td class="l"><a href="#/player/${pslug(r.name)}">${esc(r.name)}</a></td><td>${r.n}</td><td>${r.g}</td><td>${r.a}</td><td>${r.avg.toFixed(2)}</td></tr>`).join("")}</tbody></table>` : "";
+    return P(`${s.club_mvp}月度のクラブ月間MVPに、${esc(s.who)}選手が選ばれました！`) + (t ? `<p class="mvp-lb">${s.club_mvp}月の成績</p>` + box : "") + rk + rel(null, [s.who]); }
   if (n.ms && /^(AWARD|MONTHLY MVP)$/.test(n.ms.en || "") && !n.ms.totw) { const s = n.ms, aw = (D.awards || []).find(a => same(a.name, s.who) && a.date && dKey(a.date) === dKey(n.d)) || {};
-    return P(`${esc(s.who)}選手が、${esc(aw.comp || "")}${aw.comp ? "の" : ""}${aw.month ? esc(aw.month) + "の" : ""}${esc(aw.title || "賞")}を受賞しました！`) + (aw.memo ? P(esc(aw.memo)) : "") + rel(null, [s.who]); }
+    /* リーグの月間MVP：その月のリーグ戦の成績 */
+    let box = ""; const w = s.awm;
+    if (w) { const L = D.played.filter(m => m.date && m.date.getFullYear() === w.y && m.date.getMonth() + 1 === w.mon && (!w.comp || m.comp === w.comp));
+      const E = L.map(m => (m.lu || []).find(l => same(l.name, s.who))).filter(Boolean);
+      if (E.length) { const r = E.filter(l => l.rating != null), g = E.reduce((a, l) => a + ((l.s || {})["得点"] || 0), 0), as = E.reduce((a, l) => a + ((l.s || {})["アシスト"] || 0), 0);
+        box = `<p class="mvp-lb">${w.mon}月の${esc(w.comp || "公式戦")}の成績</p><div class="mvp-st">${[["出場", E.length, "試合"], ["得点", g, ""], ["アシスト", as, ""], ["平均評価", r.length ? (r.reduce((a, l) => a + l.rating, 0) / r.length).toFixed(2) : "-", ""]].map(([k, v, u]) => `<div><span>${k}</span><b>${v}${u ? `<small>${u}</small>` : ""}</b></div>`).join("")}</div>`; } }
+    return P(`${esc(s.who)}選手が、${esc(aw.comp || "")}${aw.comp ? "の" : ""}${aw.month ? esc(aw.month) + "の" : ""}${esc(aw.title || "賞")}を受賞しました！`) + (aw.memo ? P(esc(aw.memo)) : "") + box + rel(null, [s.who]); }
   if (n.ms && n.ms.html) return n.ms.html;
   if (n.ms) { const s = n.ms, m = n.m0;
     if (s.club) { const what = s.txt ? esc(s.txt.replace(/^.+?は/, "")) : `公式戦通算${s.v}${s.def.u}を達成しました。`;

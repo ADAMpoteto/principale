@@ -516,3 +516,6 @@
 
 /* 横幅いっぱいでも画像は大きくなりすぎないように */
 .xp-md{max-width:600px}
+
+/* クラブ月間MVPの平均評価ランキング */
+.mvp-rk{margin-bottom:18px}.mvp-rk td,.mvp-rk th{text-align:center}.mvp-rk td.l,.mvp-rk th.l{text-align:left}.mvp-rk tr.me td{font-weight:800}
