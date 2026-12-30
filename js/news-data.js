@@ -92,9 +92,9 @@ function milestones3() {
     const lead = x => `${esc(clubName())}は、${x.m ? `${jd(x.m.date)}の${esc(x.m.opp)}戦の結果、` : `${jd(x.d)}の他会場の結果により、`}リーグ戦を${x.left}試合残して`;
     const rec = x => `（ここまで${x.w}勝${x.dr}分${x.l}敗・勝点${x.pts}）`;
     const both = C.title && C.promo && +C.title.d === +C.promo.d, jd = d => `${d.getMonth() + 1}月${d.getDate()}日`, nx2 = x => { const y = parseInt(x, 10) + 1; return `${y}-${String(y + 1).slice(2)}`; };
-    if (C.promo && !both && base(C.promo)) push(base(C.promo), `r-promo-${se}`, `${up}への昇格が決定`, { club: true, big: "", en: "PROMOTED",
+    if (C.promo && !both && base(C.promo)) push(base(C.promo), `r-promo-${se}`, `${up}への昇格が決定`, { club: true, big: "", en: "PROMOTED", lg, cr: C.promo, up,
       html: `<p>${lead(C.promo)}、${esc(nx2(se))}シーズンの${esc(up)}昇格が決まりました！${rec(C.promo)}</p><p>たくさんのご声援、ありがとうございます。優勝に向けて、残りの試合も応援よろしくお願いします。</p><p class="nbtn"><a class="btn" href="#/table">STANDINGS</a></p>` }, C.promo.d);
-    if (C.title && base(C.title)) push(base(C.title), `r-clinch-${se}`, `${lg} 優勝決定`, { club: true, big: "", en: "CHAMPIONS",
+    if (C.title && base(C.title)) push(base(C.title), `r-clinch-${se}`, `${lg} 優勝決定`, { club: true, big: "", en: "CHAMPIONS", lg, cr: C.title,
       html: `<p>${lead(C.title)}、${esc(se)}シーズンの${esc(lg)}優勝${both && UP[tier(lg)] ? `と${esc(up)}への昇格` : ""}が決まりました！${rec(C.title)}</p><p>たくさんのご声援、ありがとうございました。残りの試合も応援よろしくお願いします。</p><p class="nbtn"><a class="btn" href="#/table">STANDINGS</a></p>` }, C.title.d);
   });
   /* シーズン終了のまとめと、昇格／優勝／降格（次のシーズンの試合が入ったら） */
