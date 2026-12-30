@@ -43,8 +43,7 @@ function newsThumb(n) {
     return `<div class="nt nt-ch ${ch ? "" : "pro"}"><i class="ch-ray"></i><i class="ch-glow"></i><span class="ch-cf" aria-hidden="true">${cf}</span>
       <div class="ch-crest">${logo(clubName(), "")}</div>
       <div class="ch-t"><span class="ch-cp">${compLogo(s.lg, "")}<span>${esc(s.lg)}</span><i></i><span>${esc(String(n.m0 && n.m0.season || ""))}</span></span>
-      <b class="ch-h">${ch ? "CHAMPIONS" : "PROMOTED"}</b>
-      <span class="ch-r"><span><b>${r.w}</b>W</span><span><b>${r.dr}</b>D</span><span><b>${r.l}</b>L</span><i></i><span><b>${r.pts}</b>PTS</span></span></div>
+      <b class="ch-h">${ch ? "CHAMPIONS" : "PROMOTED"}</b></div>
       <i class="ch-bar"></i></div>`; }
   if (n.ms) { const s = n.ms, m0 = n.m0, vs = m0 && m0.opp ? clubLine("vs", m0.opp) : "";
     if (s.firsts || (s.v === 1 && s.def && s.def.fe && !s.club)) return V({ ac: "green", kick: "MILESTONE", head: s.def.fe, who: s.who, x: vs });
